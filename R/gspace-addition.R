@@ -277,7 +277,7 @@ setReplaceMethod("gs_add_nodes", "GraphSpaceInterface", function(x, value) {
   # integer codes): keep the factors, rebuilt from the labels saved here
   fct <- Filter(is.factor, 
     lapply(stats::setNames(nm = igraph::vertex_attr_names(g)),
-    function(a) igraph::vertex_attr(g, a)))
+      function(a) igraph::vertex_attr(g, a)))
   g <- igraph::add_vertices(g, nv = nrow(value), attr = as.list(value))
   for (att in names(fct)) {
     # new vertices are appended after the existing ones
@@ -517,12 +517,16 @@ setReplaceMethod("gs_add_edges", "GraphSpaceInterface", function(x, value) {
 #' \code{\link{gs_add_edges}}; \code{NULL} removes all edges.
 #' @param directed A single logical value setting whether the graph is
 #' directed. If \code{NULL} (default), the graph keeps its current type.
+#' @param simplify A single logical value setting whether the graph is
+#' simplified, i.e. without loops or parallel edges. If \code{NULL}
+#' (default), the graph keeps its current setting.
 #' @param ... Additional arguments (currently unused).
 #'
 #' @details
-#' In a directed graph, the edges \code{A -> B} and \code{B -> A} are 
-#' distinct; in an undirected graph, they are parallel edges, which are 
-#' dropped with a warning in simplified objects.
+#' In a directed graph, the edges \code{A -> B} and \code{B -> A} are
+#' distinct; in an undirected graph, they are parallel edges. In simplified
+#' objects, loops and parallel edges are dropped with a warning; use
+#' \code{simplify = FALSE} to keep them.
 #'
 #' @return A \code{\link{GraphSpace}} object with the new edges.
 #'
@@ -549,18 +553,23 @@ NULL
 #-------------------------------------------------------------------------------
 #' @rdname gs_set_edges
 #' @export
-setMethod("gs_set_edges", "GraphSpaceInterface", 
-  function(x, value, directed = NULL, ...) {
-    `gs_set_edges<-`(x, directed = directed, value = value)
+setMethod("gs_set_edges", "GraphSpaceInterface",
+  function(x, value, directed = NULL, simplify = NULL, ...) {
+    `gs_set_edges<-`(x, directed = directed, simplify = simplify,
+      value = value)
   })
 
 #-------------------------------------------------------------------------------
 #' @rdname gs_set_edges
 #' @export
 setReplaceMethod("gs_set_edges", "GraphSpaceInterface", 
-  function(x, directed = NULL, ..., value) {
+  function(x, directed = NULL, simplify = NULL, ..., value) {
     if (!is.null(directed)) {
       .validate_gs_args("singleLogical", "directed", directed)
+    }
+    if (!is.null(simplify)) {
+      .validate_gs_args("singleLogical", "simplify", simplify)
+      x@pars$is.simplified <- simplify
     }
     # Remove all edges and their attributes
     g <- gs_graph(x)
@@ -668,7 +677,7 @@ setReplaceMethod("gs_set_edges", "GraphSpaceInterface",
     if(!.is_integerVector(value$to)){
       rlang::abort(c(x = "Endpoints with non-integer values.",
         i = "When provided as vertex indices, all endpoints must be integers."))
-      }
+    }
     if(any(value$to < 1) || any(value$to > nn) ){
       rlang::abort(c(
         x = sprintf("Endpoints must be between 1 and %d.", nn),
@@ -699,26 +708,26 @@ setReplaceMethod("gs_set_edges", "GraphSpaceInterface",
 # value are inadmissible. Rather than aborting, inadmissible rows are dropped
 # and a warning is issued. Returns the filtered value (may have 0 rows).
 .validate_adde_simpl <- function(g, value, simplified) {
-
+  
   if (!simplified) return(value)
-
+  
   is_dir <- igraph::is_directed(g)
-
+  
   #--- loops
   is_loop <- value$from == value$to
   if (any(is_loop)) {
     ms <- .gs_preview(paste0(value$from[is_loop], " -> ", value$to[is_loop]))
     rlang::warn(c(
       sprintf("%d loop edge(s) ignored: %s", sum(is_loop), ms ),
-      "i" = "Simplified GraphSpace do not allow loop edges.",
-      "*" = "Rebuild with GraphSpace(g, simplify = FALSE) to allow loops."
+      "i" = "Simplified graphs do not allow loop edges.",
+      "*" = "Use `gs_set_edges(x, simplify = FALSE) <- value` to allow them."
     ))
     value <- value[!is_loop, , drop = FALSE]
     rownames(value) <- NULL
   }
-
+  
   if (nrow(value) == 0L) return(value)
-
+  
   #--- duplicates within value
   if (is_dir) {
     pair_keys <- paste(value$from, value$to, sep = "\x01")
@@ -733,15 +742,15 @@ setReplaceMethod("gs_set_edges", "GraphSpaceInterface",
     rlang::warn(c(
       sprintf("%d duplicate edge(s) ignored: %s", sum(is_dup), ms ),
       "!" = "Each (from, to) pair is kept only once.",
-      "i" = "Simplified GraphSpace do not allow duplicate edges.",
-      "*" = "Rebuild with GraphSpace(g, simplify = FALSE) to allow duplicates."
+      "i" = "Simplified graphs do not allow duplicate edges.",
+      "*" = "Use `gs_set_edges(x, simplify = FALSE) <- value` to allow them."
     ))
     value <- value[!is_dup, , drop = FALSE]
     rownames(value) <- NULL
   }
-
+  
   if (nrow(value) == 0L) return(value)
-
+  
   #--- parallel edges (against existing graph)
   is_parallel <- vapply(seq_len(nrow(value)), function(i) {
     n1 <- value$from[i]
@@ -753,19 +762,19 @@ setReplaceMethod("gs_set_edges", "GraphSpaceInterface",
         g, vp = c(n1, n2), directed = FALSE, error = FALSE) > 0L
     }
   }, logical(1L))
-
+  
   if (any(is_parallel)) {
     ms <- .gs_preview(paste0(value$from[is_parallel], " -> ", value$to[is_parallel]))
     rlang::warn(c(
       sprintf("%d parallel edge(s) ignored: %s", sum(is_parallel), ms ),
       "!" = "Only the first occurrence of each is kept.",
-      "i" = "Simplified GraphSpace do not allow parallel edges.",
-      "*" = "Rebuild with GraphSpace(g, simplify = FALSE) to allow parallel edges."
+      "i" = "Simplified graphs do not allow parallel edges.",
+      "*" = "Use `gs_set_edges(x, simplify = FALSE) <- value` to allow them."
     ))
     value <- value[!is_parallel, , drop = FALSE]
     rownames(value) <- NULL
   }
-
+  
   value
-
+  
 }

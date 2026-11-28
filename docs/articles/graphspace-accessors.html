@@ -45,7 +45,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -116,7 +116,7 @@ Team</h4>
 
     
     
-<p><br><strong>Package</strong>: RGraphSpace 1.5.8</p>
+<p><br><strong>Package</strong>: RGraphSpace 1.5.8.1</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Check required version</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"RGraphSpace"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="st">"1.5.8"</span><span class="op">)</span><span class="op">{</span></span>
@@ -207,7 +207,7 @@ graph representation and propagating the result to all
 <span></span>
 <span><span class="va">gs</span></span>
 <span><span class="co">#&gt; A GraphSpace-class object for:</span></span>
-<span><span class="co">#&gt; IGRAPH 269dd2e UN-- 90 329 -- </span></span>
+<span><span class="co">#&gt; IGRAPH 7b7a4f4 UN-- 90 329 -- </span></span>
 <span><span class="co">#&gt; + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span></span>
 <span><span class="co">#&gt; | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),</span></span>
 <span><span class="co">#&gt; | arrowType (e/c), edge_var (e/n)</span></span>
@@ -234,7 +234,7 @@ graph representation and propagating the result to all
 <span></span>
 <span><span class="va">gs</span></span>
 <span><span class="co">#&gt; A GraphSpace-class object for:</span></span>
-<span><span class="co">#&gt; IGRAPH 269dd2e UN-- 90 329 -- </span></span>
+<span><span class="co">#&gt; IGRAPH 7b7a4f4 UN-- 90 329 -- </span></span>
 <span><span class="co">#&gt; + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span></span>
 <span><span class="co">#&gt; | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),</span></span>
 <span><span class="co">#&gt; | edgeColor (e/c), arrowType (e/c), edge_var (e/n)</span></span>
@@ -356,7 +356,7 @@ The result is propagated to all <code>GraphSpace</code> components.</p>
 <span>  <span class="fu"><a href="../reference/gs_subset.html">gs_subset_nodes</a></span><span class="op">(</span><span class="va">node_group</span> <span class="op">==</span> <span class="st">"C"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/gs_subset.html">gs_subset_edges</a></span><span class="op">(</span><span class="va">edge_var</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="co">#&gt; A GraphSpace-class object for:</span></span>
-<span><span class="co">#&gt; IGRAPH ac943d0 UN-- 30 53 -- </span></span>
+<span><span class="co">#&gt; IGRAPH 763dcac UN-- 30 53 -- </span></span>
 <span><span class="co">#&gt; + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span></span>
 <span><span class="co">#&gt; | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),</span></span>
 <span><span class="co">#&gt; | edgeColor (e/c), arrowType (e/c), edge_var (e/n)</span></span>
@@ -419,7 +419,7 @@ survived node filtering.</li>
 <code class="sourceCode R"><span><span class="co"># Node-induced subgraph: keep named nodes, prune dangling edges</span></span>
 <span><span class="va">gs</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"n1"</span>, <span class="st">"n2"</span>, <span class="st">"n3"</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="co">#&gt; A GraphSpace-class object for:</span></span>
-<span><span class="co">#&gt; IGRAPH c2f24a9 UN-- 3 1 -- </span></span>
+<span><span class="co">#&gt; IGRAPH e227f3a UN-- 3 1 -- </span></span>
 <span><span class="co">#&gt; + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span></span>
 <span><span class="co">#&gt; | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),</span></span>
 <span><span class="co">#&gt; | edgeColor (e/c), arrowType (e/c), edge_var (e/n)</span></span>
@@ -430,7 +430,7 @@ survived node filtering.</li>
 <span><span class="co"># Node-induced subgraph by integer position</span></span>
 <span><span class="va">gs</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, <span class="op">]</span></span>
 <span><span class="co">#&gt; A GraphSpace-class object for:</span></span>
-<span><span class="co">#&gt; IGRAPH 5427fb0 UN-- 4 3 -- </span></span>
+<span><span class="co">#&gt; IGRAPH ab21414 UN-- 4 3 -- </span></span>
 <span><span class="co">#&gt; + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span></span>
 <span><span class="co">#&gt; | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),</span></span>
 <span><span class="co">#&gt; | edgeColor (e/c), arrowType (e/c), edge_var (e/n)</span></span>
@@ -441,7 +441,7 @@ survived node filtering.</li>
 <span><span class="co"># Node-induced subgraph by pre-evaluated logical mask</span></span>
 <span><span class="va">gs</span><span class="op">[</span><span class="va">gs</span><span class="op">$</span><span class="va">node_var</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="op">]</span></span>
 <span><span class="co">#&gt; A GraphSpace-class object for:</span></span>
-<span><span class="co">#&gt; IGRAPH 79bba1c UN-- 39 70 -- </span></span>
+<span><span class="co">#&gt; IGRAPH 832a782 UN-- 39 70 -- </span></span>
 <span><span class="co">#&gt; + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span></span>
 <span><span class="co">#&gt; | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),</span></span>
 <span><span class="co">#&gt; | edgeColor (e/c), arrowType (e/c), edge_var (e/n)</span></span>
@@ -452,7 +452,7 @@ survived node filtering.</li>
 <span><span class="co"># Edge selection only: keep all nodes</span></span>
 <span><span class="va">gs</span><span class="op">[</span>, <span class="fu"><a href="../reference/GraphSpace-accessors.html">gs_edges</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span><span class="op">$</span><span class="va">edge_var</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">]</span></span>
 <span><span class="co">#&gt; A GraphSpace-class object for:</span></span>
-<span><span class="co">#&gt; IGRAPH 92ef22d UN-- 96 161 -- </span></span>
+<span><span class="co">#&gt; IGRAPH ce367fc UN-- 96 161 -- </span></span>
 <span><span class="co">#&gt; + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span></span>
 <span><span class="co">#&gt; | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),</span></span>
 <span><span class="co">#&gt; | edgeColor (e/c), arrowType (e/c), edge_var (e/n)</span></span>
@@ -463,7 +463,7 @@ survived node filtering.</li>
 <span><span class="co"># Edge selection by endpoint: predicates must be pre-evaluated</span></span>
 <span><span class="va">gs</span><span class="op">[</span>, <span class="fu"><a href="../reference/GraphSpace-accessors.html">gs_edges</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span><span class="op">$</span><span class="va">name1</span> <span class="op">==</span> <span class="st">"n1"</span><span class="op">]</span></span>
 <span><span class="co">#&gt; A GraphSpace-class object for:</span></span>
-<span><span class="co">#&gt; IGRAPH 8319c9c UN-- 96 10 -- </span></span>
+<span><span class="co">#&gt; IGRAPH 6bcb991 UN-- 96 10 -- </span></span>
 <span><span class="co">#&gt; + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span></span>
 <span><span class="co">#&gt; | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),</span></span>
 <span><span class="co">#&gt; | edgeColor (e/c), arrowType (e/c), edge_var (e/n)</span></span>
@@ -474,7 +474,7 @@ survived node filtering.</li>
 <span><span class="co"># Alternatively, wrap the predicate in quote()</span></span>
 <span><span class="va">gs</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/substitute.html" class="external-link">quote</a></span><span class="op">(</span><span class="va">name1</span> <span class="op">==</span> <span class="st">"n1"</span> <span class="op">&amp;</span> <span class="va">edge_var</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; A GraphSpace-class object for:</span></span>
-<span><span class="co">#&gt; IGRAPH 7ee7944 UN-- 96 3 -- </span></span>
+<span><span class="co">#&gt; IGRAPH c043e32 UN-- 96 3 -- </span></span>
 <span><span class="co">#&gt; + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span></span>
 <span><span class="co">#&gt; | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),</span></span>
 <span><span class="co">#&gt; | edgeColor (e/c), arrowType (e/c), edge_var (e/n)</span></span>
@@ -485,7 +485,7 @@ survived node filtering.</li>
 <span><span class="co"># Combined: node filter first, then edge intersection</span></span>
 <span><span class="va">gs</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/substitute.html" class="external-link">quote</a></span><span class="op">(</span><span class="va">node_group</span> <span class="op">==</span> <span class="st">"A"</span><span class="op">)</span>, <span class="fu"><a href="../reference/GraphSpace-accessors.html">gs_edges</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span><span class="op">$</span><span class="va">edge_var</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">]</span></span>
 <span><span class="co">#&gt; A GraphSpace-class object for:</span></span>
-<span><span class="co">#&gt; IGRAPH 5026719 UN-- 30 49 -- </span></span>
+<span><span class="co">#&gt; IGRAPH fbfd1f4 UN-- 30 49 -- </span></span>
 <span><span class="co">#&gt; + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span></span>
 <span><span class="co">#&gt; | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),</span></span>
 <span><span class="co">#&gt; | edgeColor (e/c), arrowType (e/c), edge_var (e/n)</span></span>
@@ -580,7 +580,7 @@ vertex attribute, as payload, or as a nested table.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gs</span></span>
 <span><span class="co">#&gt; A GraphSpace-class object for:</span></span>
-<span><span class="co">#&gt; IGRAPH fa064b9 UN-- 96 333 -- </span></span>
+<span><span class="co">#&gt; IGRAPH 98415ed UN-- 96 333 -- </span></span>
 <span><span class="co">#&gt; + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span></span>
 <span><span class="co">#&gt; | nodeFillColor (v/c), nodeLineColor (v/c), module (v/n), node_group</span></span>
 <span><span class="co">#&gt; | (v/c), node_var (v/n), edgeColor (e/c), arrowType (e/c), edge_var</span></span>
@@ -601,7 +601,7 @@ vertex attribute, as payload, or as a nested table.</p>
 <span></span>
 <span><span class="va">gs</span></span>
 <span><span class="co">#&gt; A GraphSpace-class object for:</span></span>
-<span><span class="co">#&gt; IGRAPH fa064b9 UN-- 96 333 -- </span></span>
+<span><span class="co">#&gt; IGRAPH 98415ed UN-- 96 333 -- </span></span>
 <span><span class="co">#&gt; + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span></span>
 <span><span class="co">#&gt; | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),</span></span>
 <span><span class="co">#&gt; | edgeColor (e/c), arrowType (e/c), edge_var (e/n)</span></span>
@@ -795,7 +795,7 @@ updating them is a standard data-frame operation.</p>
 <span></span>
 <span><span class="va">gs</span></span>
 <span><span class="co">#&gt; A GraphSpace-class object for:</span></span>
-<span><span class="co">#&gt; IGRAPH bcc053d UN-- 30 435 -- </span></span>
+<span><span class="co">#&gt; IGRAPH 9df80bd UN-- 30 435 -- </span></span>
 <span><span class="co">#&gt; + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span></span>
 <span><span class="co">#&gt; | arrowType (e/c)</span></span>
 <span><span class="co">#&gt; + geometry: 1 (geometry)</span></span>
@@ -861,7 +861,7 @@ the <code><a href="../reference/GraphSpace-methods.html">GraphSpace()</a></code>
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] igraph_2.3.4      RGraphSpace_1.5.8 ggplot2_4.0.4    </span></span>
+<span><span class="co">#&gt; [1] igraph_2.3.4        RGraphSpace_1.5.8.1 ggplot2_4.0.4      </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] sass_0.5.0         generics_0.1.4     tidyr_1.3.2        class_7.3-24      </span></span>

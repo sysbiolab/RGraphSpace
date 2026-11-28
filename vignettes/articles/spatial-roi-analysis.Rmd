@@ -133,8 +133,8 @@ The ROI covers about 1 × 1 mm of the tissue section described in the [previous 
 ```{r , eval=FALSE}
 # Size of the ROI (width and height), in millimeters
 gs_coords_extent(gse_roi2, unit = "mm")
-#>    width   height 
-#> 1.019503 1.019503 
+#>    width   height
+#> 1.019503 1.019503
 ```
 
 We first plot the cells, each outline filled by its annotated cell type.
@@ -369,11 +369,12 @@ colnames(gse_roi2$sender)
 P <- ad$obsp[[paste0("commot-CellChatDB-", pathway)]]
 e <- Matrix::summary(P)
 
-# Strongest 5% of signals between different cells
-e <- e[e$i != e$j & e$x > quantile(e$x, 0.95), ]
+# Strongest 5% of signals
+e <- e[e$x > quantile(e$x, 0.95), ]
 
 # Set edges from sender to receiver
-gs_set_edges(gse_roi2, directed = TRUE) <- data.frame(
+gs_set_edges(gse_roi2, directed = TRUE, 
+  simplify = FALSE) <- data.frame(
   from = colnames(gse_roi2)[e$i],
   to = colnames(gse_roi2)[e$j],
   weight = e$x,
@@ -382,7 +383,7 @@ gs_set_edges(gse_roi2, directed = TRUE) <- data.frame(
 
 # The graph now holds the signals as directed, weighted edges
 gs_graph(gse_roi2)
-#> IGRAPH dc1b405 DNW- 8771 2134 -- 
+#> IGRAPH dc1b405 DNW- 8771 2168 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n), arrowType (e/c), weight (e/n),
 #> | sender_type (e/x), receiver_type (e/x)
 #> + edges from dc1b405 (vertex names):
@@ -391,8 +392,8 @@ gs_graph(gse_roi2)
 #>  [5] cellid_000006823-1->cellid_000049976-1 cellid_000006823-1->cellid_000054938-1
 #>  [7] cellid_000006823-1->cellid_000054960-1 cellid_000007137-1->cellid_000048212-1
 #>  [9] cellid_000007137-1->cellid_000052835-1 cellid_000007137-1->cellid_000054012-1
-#> [11] cellid_000007137-1->cellid_000055027-1 cellid_000007781-1->cellid_000050042-1
-#> [13] cellid_000007781-1->cellid_000050426-1 cellid_000007781-1->cellid_000050428-1
+#> [11] cellid_000007137-1->cellid_000055027-1 cellid_000007781-1->cellid_000007781-1
+#> [13] cellid_000007781-1->cellid_000050042-1 cellid_000007781-1->cellid_000050426-1
 #> + ... omitted several edges
 ```
 
@@ -593,7 +594,7 @@ p1 + p2
 ```{r gs_roi7.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
 p <- p1 + p2
 ggsave(filename = "./vignettes/articles/figs_dev/gs_roi7.png",
-  height=6, width=12, units="in", device="png", dpi=200, plot=p)
+  height=8, width=15, units="in", device="png", dpi=200, plot=p)
 ```
 
 ```{r gs_roi7, echo=FALSE, out.width = '100%', purl=FALSE}

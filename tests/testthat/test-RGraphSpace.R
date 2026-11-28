@@ -323,6 +323,9 @@ test_that("gs_set_edges replaces all edges and can set the graph type", {
   # NULL removes all edges
   gs_set_edges(gs2) <- NULL
   expect_equal(gs_ecount(gs2), 0L)
+  # simplify = FALSE keeps loops
+  gs_set_edges(gs2, simplify = FALSE) <- data.frame(from = "n1", to = "n1")
+  expect_true(gs_edges(gs2)$is_loop)
 })
 
 #-------------------------------------------------------------------------------
@@ -892,6 +895,16 @@ test_that("a cell-cell graph is imported as edges and exported back", {
   expect_equal(as.matrix(seu2[["RNA_snn"]]), as.matrix(Matrix::drop0(snn_out)))
   sce2 <- suppressMessages(gs_to_sce(gs))
   expect_equal(SingleCellExperiment::colPairNames(sce2), "RNA_snn")
+  # directed = TRUE: one edge per value; simplify = FALSE: the diagonal as
+  # loops, exported back unchanged
+  gs <- suppressMessages(as.GraphSpace(seu, layer = "counts",
+    graph = "RNA_snn", directed = TRUE))
+  expect_equal(gs_ecount(gs), 4L)
+  gs <- suppressMessages(as.GraphSpace(seu, layer = "counts",
+    graph = "RNA_snn", simplify = FALSE))
+  expect_equal(sum(gs_edges(gs)$is_loop), 3L)
+  seu2 <- suppressMessages(gs_to_seurat(gs))
+  expect_equal(as.matrix(seu2[["RNA_snn"]]), as.matrix(snn))
 })
 
 test_that("SpatialFeatureExperiment round trip keeps geometries and unit", {
@@ -993,4 +1006,3 @@ test_that("GraphSpace extends GraphSpaceInterface", {
   expect_true(isVirtualClass("GraphSpaceInterface"))
   expect_identical(gs_names(gs), colnames(gs))
 })
-

@@ -1,7 +1,7 @@
 # Mapping Graphs to Images
 
 \
-**Package**: RGraphSpace 1.5.8
+**Package**: RGraphSpace 1.5.8.1
 
 ``` r
 
@@ -214,7 +214,7 @@ gs <- normalizeGraphSpace(gs)
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH de0a1af DN-- 39 0 -- 
+#> IGRAPH 5de0dbd DN-- 39 0 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), arrowType (e/c)
 #> + node spatial boundaries: normalized to image space
@@ -333,7 +333,8 @@ tutorial for examples using a reference image.
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] patchwork_1.3.2   igraph_2.3.4      RGraphSpace_1.5.8 ggplot2_4.0.4    
+    #> [1] patchwork_1.3.2     igraph_2.3.4        RGraphSpace_1.5.8.1
+    #> [4] ggplot2_4.0.4      
     #> 
     #> loaded via a namespace (and not attached):
     #>  [1] sass_0.5.0         generics_0.1.4     tidyr_1.3.2        class_7.3-24      

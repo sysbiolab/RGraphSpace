@@ -7,9 +7,9 @@
 \alias{gs_set_edges<-,GraphSpaceInterface-method}
 \title{Set the edges of a GraphSpace object}
 \usage{
-\S4method{gs_set_edges}{GraphSpaceInterface}(x, value, directed = NULL, ...)
+\S4method{gs_set_edges}{GraphSpaceInterface}(x, value, directed = NULL, simplify = NULL, ...)
 
-\S4method{gs_set_edges}{GraphSpaceInterface}(x, directed = NULL, ...) <- value
+\S4method{gs_set_edges}{GraphSpaceInterface}(x, directed = NULL, simplify = NULL, ...) <- value
 }
 \arguments{
 \item{x}{A \code{\link{GraphSpace}} object.}
@@ -19,6 +19,10 @@
 
 \item{directed}{A single logical value setting whether the graph is
 directed. If \code{NULL} (default), the graph keeps its current type.}
+
+\item{simplify}{A single logical value setting whether the graph is
+simplified, i.e. without loops or parallel edges. If \code{NULL}
+(default), the graph keeps its current setting.}
 
 \item{...}{Additional arguments (currently unused).}
 }
@@ -32,8 +36,9 @@ image and geometries are not affected.
 }
 \details{
 In a directed graph, the edges \code{A -> B} and \code{B -> A} are
-distinct; in an undirected graph, they are parallel edges, which are
-dropped with a warning in simplified objects.
+distinct; in an undirected graph, they are parallel edges. In simplified
+objects, loops and parallel edges are dropped with a warning; use
+\code{simplify = FALSE} to keep them.
 }
 \examples{
 library(RGraphSpace)

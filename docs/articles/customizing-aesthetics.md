@@ -1,7 +1,7 @@
 # Customizing Aesthetics
 
 \
-**Package**: RGraphSpace 1.5.8
+**Package**: RGraphSpace 1.5.8.1
 
 ``` r
 
@@ -97,7 +97,7 @@ gs <- GraphSpace(gtoy2)
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH 0ca98ea UN-- 90 329 -- 
+#> IGRAPH c376b02 UN-- 90 329 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | arrowType (e/c), edge_var (e/n)
@@ -217,7 +217,8 @@ ggplot(data = gs) +
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] ggnewscale_0.5.2  igraph_2.3.4      RGraphSpace_1.5.8 ggplot2_4.0.4    
+    #> [1] ggnewscale_0.5.2    igraph_2.3.4        RGraphSpace_1.5.8.1
+    #> [4] ggplot2_4.0.4      
     #> 
     #> loaded via a namespace (and not attached):
     #>  [1] sass_0.5.0         generics_0.1.4     tidyr_1.3.2        class_7.3-24      

@@ -2,7 +2,7 @@
 
 \
 
-**Package**: RGraphSpace 1.5.8
+**Package**: RGraphSpace 1.5.8.1
 
 ``` r
 
@@ -238,8 +238,8 @@ ggplot(gs_star2_norm) +
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] patchwork_1.3.2   sf_1.1-3          igraph_2.3.4      RGraphSpace_1.5.8
-    #> [5] ggplot2_4.0.4    
+    #> [1] patchwork_1.3.2     sf_1.1-3            igraph_2.3.4       
+    #> [4] RGraphSpace_1.5.8.1 ggplot2_4.0.4      
     #> 
     #> loaded via a namespace (and not attached):
     #>  [1] tidyr_1.3.2        sass_0.5.0         generics_0.1.4     class_7.3-24      

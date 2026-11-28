@@ -1,7 +1,7 @@
 # Interactive visualization
 
 \
-**Package**: RGraphSpace 1.5.8
+**Package**: RGraphSpace 1.5.8.1
 
 ``` r
 
@@ -216,7 +216,8 @@ plotGraphSpace(gtoy2_2, node.labels = FALSE)
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] igraph_2.3.4      RedeR_3.8.1       RGraphSpace_1.5.8 ggplot2_4.0.4    
+    #> [1] igraph_2.3.4        RedeR_3.8.1         RGraphSpace_1.5.8.1
+    #> [4] ggplot2_4.0.4      
     #> 
     #> loaded via a namespace (and not attached):
     #>  [1] sass_0.5.0         generics_0.1.4     tidyr_1.3.2        class_7.3-24      

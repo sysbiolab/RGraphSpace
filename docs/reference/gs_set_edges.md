@@ -9,10 +9,10 @@ not affected.
 
 ``` r
 # S4 method for class 'GraphSpaceInterface'
-gs_set_edges(x, value, directed = NULL, ...)
+gs_set_edges(x, value, directed = NULL, simplify = NULL, ...)
 
 # S4 method for class 'GraphSpaceInterface'
-gs_set_edges(x, directed = NULL, ...) <- value
+gs_set_edges(x, directed = NULL, simplify = NULL, ...) <- value
 ```
 
 ## Arguments
@@ -34,6 +34,12 @@ gs_set_edges(x, directed = NULL, ...) <- value
   A single logical value setting whether the graph is directed. If
   `NULL` (default), the graph keeps its current type.
 
+- simplify:
+
+  A single logical value setting whether the graph is simplified, i.e.
+  without loops or parallel edges. If `NULL` (default), the graph keeps
+  its current setting.
+
 - ...:
 
   Additional arguments (currently unused).
@@ -47,8 +53,9 @@ object with the new edges.
 ## Details
 
 In a directed graph, the edges `A -> B` and `B -> A` are distinct; in an
-undirected graph, they are parallel edges, which are dropped with a
-warning in simplified objects.
+undirected graph, they are parallel edges. In simplified objects, loops
+and parallel edges are dropped with a warning; use `simplify = FALSE` to
+keep them.
 
 ## See also
 

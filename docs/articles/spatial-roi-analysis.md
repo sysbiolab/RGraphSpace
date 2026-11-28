@@ -1,6 +1,6 @@
 # Downstream analysis of a spatial region of interest
 
-**Packages**: RGraphSpace 1.5.8; RGraphSpaceExperiment 0.1.0\
+**Packages**: RGraphSpace 1.5.8.1; RGraphSpaceExperiment 0.1.0\
 
 ## Overview
 
@@ -34,8 +34,11 @@ cropping. Familiarity with
 
 - Hardware: Desktop or laptop with RAM \>= 16 GB
 
-- Software: R (\>=4.5); RStudio recommended; Python 3.10 for the
-  cell-cell communication analysis (installed from R, see below)
+- Software:
+
+  - R (\>= 4.5); RStudio recommended
+  - Python 3.10, for the cell-cell communication analysis (installed
+    from R, see below)
 
 ## Required packages
 
@@ -127,8 +130,8 @@ in an area enriched in tumor cells.
 
 # Size of the ROI (width and height), in millimeters
 gs_coords_extent(gse_roi2, unit = "mm")
-#>    width   height 
-#> 1.019503 1.019503 
+#>    width   height
+#> 1.019503 1.019503
 ```
 
 We first plot the cells, each outline filled by its annotated cell type.
@@ -192,7 +195,11 @@ if (py_available(initialize = FALSE)) {
 
 ### Set up the Python environment
 
-**Option 1: Automatically managed environment**
+![](data:image/svg+xml;base64,PHN2ZyBhcmlhLWhpZGRlbj0idHJ1ZSIgcm9sZT0iaW1nIiB2aWV3Ym94PSIwIDAgNTEyIDUxMiIgc3R5bGU9ImhlaWdodDoxZW07d2lkdGg6MWVtO3ZlcnRpY2FsLWFsaWduOi0wLjEyNWVtO21hcmdpbi1sZWZ0OmF1dG87bWFyZ2luLXJpZ2h0OjAuNWVtO2ZvbnQtc2l6ZTppbmhlcml0O2ZpbGw6I2NjMDBmZmZmO292ZXJmbG93OnZpc2libGU7cG9zaXRpb246cmVsYXRpdmU7Ij48cGF0aCBkPSJNNDQ4IDEyOGwtMTc3LjYgMGMxIDUuMiAxLjYgMTAuNSAxLjYgMTZsMCAxNiAzMiAwIDE0NCAwYzguOCAwIDE2LTcuMiAxNi0xNnMtNy4yLTE2LTE2LTE2ek0yMjQgMTQ0YzAtMTcuNy0xNC4zLTMyLTMyLTMyYzAgMCAwIDAgMCAwbC0yNCAwYy02Ni4zIDAtMTIwIDUzLjctMTIwIDEyMGwwIDQ4YzAgNTIuNSAzMy43IDk3LjEgODAuNyAxMTMuNGMtLjUtMy4xLS43LTYuMi0uNy05LjRjMC0yMCA5LjItMzcuOSAyMy42LTQ5LjdjLTQuOS05LTcuNi0xOS40LTcuNi0zMC4zYzAtMTUuMSA1LjMtMjkgMTQtNDBjLTguOC0xMS0xNC0yNC45LTE0LTQwbDAtNDBjMC0xMy4zIDEwLjctMjQgMjQtMjRzMjQgMTAuNyAyNCAyNGwwIDQwYzAgOC44IDcuMiAxNiAxNiAxNnMxNi03LjIgMTYtMTZsMC00MCAwLTQwek0xOTIgNjRzMCAwIDAgMGMxOCAwIDM0LjYgNiA0OCAxNmwyMDggMGMzNS4zIDAgNjQgMjguNyA2NCA2NHMtMjguNyA2NC02NCA2NGwtODIgMGMxLjMgNS4xIDIgMTAuNSAyIDE2YzAgMjUuMy0xNC43IDQ3LjItMzYgNTcuNmMyLjYgNyA0IDE0LjUgNCAyMi40YzAgMjAtOS4yIDM3LjktMjMuNiA0OS43YzQuOSA5IDcuNiAxOS40IDcuNiAzMC4zYzAgMzUuMy0yOC43IDY0LTY0IDY0bC02NCAwLTI0IDBDNzUuMiA0NDggMCAzNzIuOCAwIDI4MGwwLTQ4QzAgMTM5LjIgNzUuMiA2NCAxNjggNjRsMjQgMHptNjQgMzM2YzguOCAwIDE2LTcuMiAxNi0xNnMtNy4yLTE2LTE2LTE2bC00OCAwLTE2IDBjLTguOCAwLTE2IDcuMi0xNiAxNnM3LjIgMTYgMTYgMTZsNjQgMHptMTYtMTc2YzAgNS41LS43IDEwLjktMiAxNmwyIDAgMzIgMGM4LjggMCAxNi03LjIgMTYtMTZzLTcuMi0xNi0xNi0xNmwtMzIgMCAwIDE2em0tMjQgNjRsLTQwIDBjLTguOCAwLTE2IDcuMi0xNiAxNnM3LjIgMTYgMTYgMTZsNDggMCAxNiAwYzguOCAwIDE2LTcuMiAxNi0xNnMtNy4yLTE2LTE2LTE2bC0yNCAweiIgLz48L3N2Zz4=)**Choose
+one of the two options below.**
+
+![](data:image/svg+xml;base64,PHN2ZyBhcmlhLWhpZGRlbj0idHJ1ZSIgcm9sZT0iaW1nIiB2aWV3Ym94PSIwIDAgNTc2IDUxMiIgc3R5bGU9ImhlaWdodDoxZW07d2lkdGg6MS4xMmVtO3ZlcnRpY2FsLWFsaWduOi0wLjEyNWVtO21hcmdpbi1sZWZ0OmF1dG87bWFyZ2luLXJpZ2h0OjAuNWVtO2ZvbnQtc2l6ZTppbmhlcml0O2ZpbGw6I2NjMDBmZmZmO292ZXJmbG93OnZpc2libGU7cG9zaXRpb246cmVsYXRpdmU7Ij48cGF0aCBkPSJNMjM0LjcgNDIuN0wxOTcgNTYuOGMtMyAxLjEtNSA0LTUgNy4yczIgNi4xIDUgNy4ybDM3LjcgMTQuMUwyNDguOCAxMjNjMS4xIDMgNCA1IDcuMiA1czYuMS0yIDcuMi01bDE0LjEtMzcuN0wzMTUgNzEuMmMzLTEuMSA1LTQgNS03LjJzLTItNi4xLTUtNy4yTDI3Ny4zIDQyLjcgMjYzLjIgNWMtMS4xLTMtNC01LTcuMi01cy02LjEgMi03LjIgNUwyMzQuNyA0Mi43ek00Ni4xIDM5NS40Yy0xOC43IDE4LjctMTguNyA0OS4xIDAgNjcuOWwzNC42IDM0LjZjMTguNyAxOC43IDQ5LjEgMTguNyA2Ny45IDBMNTI5LjkgMTE2LjVjMTguNy0xOC43IDE4LjctNDkuMSAwLTY3LjlMNDk1LjMgMTQuMWMtMTguNy0xOC43LTQ5LjEtMTguNy02Ny45IDBMNDYuMSAzOTUuNHpNNDg0LjYgODIuNmwtMTA1IDEwNS0yMy4zLTIzLjMgMTA1LTEwNSAyMy4zIDIzLjN6TTcuNSAxMTcuMkMzIDExOC45IDAgMTIzLjIgMCAxMjhzMyA5LjEgNy41IDEwLjhMNjQgMTYwbDIxLjIgNTYuNWMxLjcgNC41IDYgNy41IDEwLjggNy41czkuMS0zIDEwLjgtNy41TDEyOCAxNjBsNTYuNS0yMS4yYzQuNS0xLjcgNy41LTYgNy41LTEwLjhzLTMtOS4xLTcuNS0xMC44TDEyOCA5NiAxMDYuOCAzOS41QzEwNS4xIDM1IDEwMC44IDMyIDk2IDMycy05LjEgMy0xMC44IDcuNUw2NCA5NiA3LjUgMTE3LjJ6bTM1MiAyNTZjLTQuNSAxLjctNy41IDYtNy41IDEwLjhzMyA5LjEgNy41IDEwLjhMNDE2IDQxNmwyMS4yIDU2LjVjMS43IDQuNSA2IDcuNSAxMC44IDcuNXM5LjEtMyAxMC44LTcuNUw0ODAgNDE2bDU2LjUtMjEuMmM0LjUtMS43IDcuNS02IDcuNS0xMC44cy0zLTkuMS03LjUtMTAuOEw0ODAgMzUybC0yMS4yLTU2LjVjLTEuNy00LjUtNi03LjUtMTAuOC03LjVzLTkuMSAzLTEwLjggNy41TDQxNiAzNTJsLTU2LjUgMjEuMnoiIC8+PC9zdmc+)**Option
+1: Automatically managed environment**
 
 - Requires *reticulate* \>= 1.41;
 - Restart R before running, so Python isn’t already loaded.
@@ -206,7 +213,8 @@ Show the code
 py_require(c("commot", "numpy<2"), python_version = "3.10")
 ```
 
-**Option 2: A named virtual environment**
+![](data:image/svg+xml;base64,PHN2ZyBhcmlhLWhpZGRlbj0idHJ1ZSIgcm9sZT0iaW1nIiB2aWV3Ym94PSIwIDAgNTc2IDUxMiIgc3R5bGU9ImhlaWdodDoxZW07d2lkdGg6MS4xMmVtO3ZlcnRpY2FsLWFsaWduOi0wLjEyNWVtO21hcmdpbi1sZWZ0OmF1dG87bWFyZ2luLXJpZ2h0OjAuNWVtO2ZvbnQtc2l6ZTppbmhlcml0O2ZpbGw6I2NjMDBmZmZmO292ZXJmbG93OnZpc2libGU7cG9zaXRpb246cmVsYXRpdmU7Ij48cGF0aCBkPSJNMjM0LjcgNDIuN0wxOTcgNTYuOGMtMyAxLjEtNSA0LTUgNy4yczIgNi4xIDUgNy4ybDM3LjcgMTQuMUwyNDguOCAxMjNjMS4xIDMgNCA1IDcuMiA1czYuMS0yIDcuMi01bDE0LjEtMzcuN0wzMTUgNzEuMmMzLTEuMSA1LTQgNS03LjJzLTItNi4xLTUtNy4yTDI3Ny4zIDQyLjcgMjYzLjIgNWMtMS4xLTMtNC01LTcuMi01cy02LjEgMi03LjIgNUwyMzQuNyA0Mi43ek00Ni4xIDM5NS40Yy0xOC43IDE4LjctMTguNyA0OS4xIDAgNjcuOWwzNC42IDM0LjZjMTguNyAxOC43IDQ5LjEgMTguNyA2Ny45IDBMNTI5LjkgMTE2LjVjMTguNy0xOC43IDE4LjctNDkuMSAwLTY3LjlMNDk1LjMgMTQuMWMtMTguNy0xOC43LTQ5LjEtMTguNy02Ny45IDBMNDYuMSAzOTUuNHpNNDg0LjYgODIuNmwtMTA1IDEwNS0yMy4zLTIzLjMgMTA1LTEwNSAyMy4zIDIzLjN6TTcuNSAxMTcuMkMzIDExOC45IDAgMTIzLjIgMCAxMjhzMyA5LjEgNy41IDEwLjhMNjQgMTYwbDIxLjIgNTYuNWMxLjcgNC41IDYgNy41IDEwLjggNy41czkuMS0zIDEwLjgtNy41TDEyOCAxNjBsNTYuNS0yMS4yYzQuNS0xLjcgNy41LTYgNy41LTEwLjhzLTMtOS4xLTcuNS0xMC44TDEyOCA5NiAxMDYuOCAzOS41QzEwNS4xIDM1IDEwMC44IDMyIDk2IDMycy05LjEgMy0xMC44IDcuNUw2NCA5NiA3LjUgMTE3LjJ6bTM1MiAyNTZjLTQuNSAxLjctNy41IDYtNy41IDEwLjhzMyA5LjEgNy41IDEwLjhMNDE2IDQxNmwyMS4yIDU2LjVjMS43IDQuNSA2IDcuNSAxMC44IDcuNXM5LjEtMyAxMC44LTcuNUw0ODAgNDE2bDU2LjUtMjEuMmM0LjUtMS43IDcuNS02IDcuNS0xMC44cy0zLTkuMS03LjUtMTAuOEw0ODAgMzUybC0yMS4yLTU2LjVjLTEuNy00LjUtNi03LjUtMTAuOC03LjVzLTkuMSAzLTEwLjggNy41TDQxNiAzNTJsLTU2LjUgMjEuMnoiIC8+PC9zdmc+)**Option
+2: A named virtual environment**
 
 - This should work with any *reticulate* version;
 - Restart R before running, so Python isn’t already loaded.
@@ -375,11 +383,11 @@ inferred communication.
 P <- ad$obsp[[paste0("commot-CellChatDB-", pathway)]]
 e <- Matrix::summary(P)
 
-# Strongest 5% of signals between different cells
-e <- e[e$i != e$j & e$x > quantile(e$x, 0.95), ]
+# Strongest 5% of signals
+e <- e[e$x > quantile(e$x, 0.95), ]
 
 # Set edges from sender to receiver
-gs_set_edges(gse_roi2, directed = TRUE) <- data.frame(
+gs_set_edges(gse_roi2, directed = TRUE, simplify = FALSE) <- data.frame(
   from = colnames(gse_roi2)[e$i],
   to = colnames(gse_roi2)[e$j],
   weight = e$x,
@@ -388,7 +396,7 @@ gs_set_edges(gse_roi2, directed = TRUE) <- data.frame(
 
 # The graph now holds the signals as directed, weighted edges
 gs_graph(gse_roi2)
-#> IGRAPH dc1b405 DNW- 8771 2134 -- 
+#> IGRAPH dc1b405 DNW- 8771 2168 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n), arrowType (e/c), weight (e/n),
 #> | sender_type (e/x), receiver_type (e/x)
 #> + edges from dc1b405 (vertex names):
@@ -397,8 +405,8 @@ gs_graph(gse_roi2)
 #>  [5] cellid_000006823-1->cellid_000049976-1 cellid_000006823-1->cellid_000054938-1
 #>  [7] cellid_000006823-1->cellid_000054960-1 cellid_000007137-1->cellid_000048212-1
 #>  [9] cellid_000007137-1->cellid_000052835-1 cellid_000007137-1->cellid_000054012-1
-#> [11] cellid_000007137-1->cellid_000055027-1 cellid_000007781-1->cellid_000050042-1
-#> [13] cellid_000007781-1->cellid_000050426-1 cellid_000007781-1->cellid_000050428-1
+#> [11] cellid_000007137-1->cellid_000055027-1 cellid_000007781-1->cellid_000007781-1
+#> [13] cellid_000007781-1->cellid_000050042-1 cellid_000007781-1->cellid_000050426-1
 #> + ... omitted several edges
 ```
 
@@ -692,7 +700,7 @@ region; long arrows mark senders whose signal goes mostly one way.
     #> [11] IRanges_2.48.0              S4Vectors_0.52.0           
     #> [13] BiocGenerics_0.60.0         generics_0.1.4             
     #> [15] MatrixGenerics_1.26.0       matrixStats_1.5.0          
-    #> [17] RGraphSpaceExperiment_0.1.0 RGraphSpace_1.5.8          
+    #> [17] RGraphSpaceExperiment_0.1.0 RGraphSpace_1.5.8.1        
     #> [19] ggplot2_4.0.4              
     #> 
     #> loaded via a namespace (and not attached):

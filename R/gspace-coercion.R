@@ -1,3 +1,4 @@
+
 #-------------------------------------------------------------------------------
 #' Convert objects to GraphSpace
 #' 
@@ -8,8 +9,10 @@
 #' data into a \code{GraphSpace} object.
 #' 
 #' Graph objects are imported either through native methods or via
-#' \link[tidygraph]{as_tbl_graph} when available.
-#' 
+#' \link[tidygraph]{as_tbl_graph} when available. They keep their
+#' direction; loops and multiple edges are removed unless
+#' \code{simplify = FALSE} is passed on to \code{\link{GraphSpace}}.
+#'
 #' For \code{SummarizedExperiment}, \code{SingleCellExperiment}, 
 #' \code{SpatialExperiment}, \code{SpatialFeatureExperiment} and 
 #' \code{Seurat} objects, cells become nodes, 
@@ -224,17 +227,22 @@ as.GraphSpace.SummarizedExperiment <- function(x, assay = "counts", ...) {
 #' \code{space = "embedding"}. If \code{NULL} (default), see details.
 #' @param graph Optional name of a cell-cell graph to import as edges: one 
 #' of \code{\link[SeuratObject]{Graphs}} for \code{Seurat} objects (e.g. 
-#' \code{"RNA_snn"}, from \code{FindNeighbors()}), or one of 
-#' \code{\link[SingleCellExperiment]{colPairNames}} for 
-#' \code{SingleCellExperiment} and \code{SpatialExperiment} objects. Edges 
-#' are undirected, one per pair of cells, with the graph values as edge 
-#' attribute \code{weight}; self-loops are left out. Such graphs can be 
-#' dense; use \code{\link{gs_subset_edges}} to keep the strongest edges 
-#' (e.g. \code{gs_subset_edges(gs, weight > 0.3)}). If \code{NULL} 
-#' (default), no edges are imported.
+#' \code{"RNA_snn"}), or one of \code{\link[SingleCellExperiment]{colPairNames}} 
+#' for \code{SingleCellExperiment} and \code{SpatialExperiment} objects. 
+#' Values become edge attribute \code{weight}; to keep the strongest edges, 
+#' see \code{\link{gs_subset_edges}}. If \code{NULL} (default), no edges 
+#' are imported.
+#' @param directed For \code{graph}: if \code{FALSE} (default), one 
+#' undirected edge per pair of cells, with the larger value; if \code{TRUE}, 
+#' one edge \code{i -> j} per value.
+#' @param simplify For \code{graph}: if \code{TRUE} (default), the diagonal 
+#' (values of a cell to itself) is left out; if \code{FALSE}, it becomes 
+#' loops. In nearest-neighbor graphs, the diagonal is usually an artifact 
+#' (each cell is its own neighbor); a message is shown when it may be 
+#' genuine.
 #' @export
 as.GraphSpace.SingleCellExperiment <- function(x, assay = "counts", 
-  reduction = NULL, graph = NULL, ...) {
+  reduction = NULL, graph = NULL, directed = FALSE, simplify = TRUE, ...) {
   
   rlang::inform("Coercing 'SingleCellExperiment' to 'GraphSpace'...")
   
@@ -247,7 +255,8 @@ as.GraphSpace.SingleCellExperiment <- function(x, assay = "counts",
   emb <- .gs_sce_embedding(x, reduction)
   
   gs <- .gs_from_se(x, emb$coordinates, assay, 
-    edges = .gs_sce_graph_edges(x, graph))
+    edges = .gs_sce_graph_edges(x, graph, directed, simplify),
+    directed = directed, simplify = simplify)
   
   # Record what the coordinates represent, for the reverse coercion
   .gs_coercion_set(gs, coord.type = "embedding", coord.name = emb$name,
@@ -259,7 +268,8 @@ as.GraphSpace.SingleCellExperiment <- function(x, assay = "counts",
 #' @rdname as.GraphSpace
 #' @export
 as.GraphSpace.SpatialExperiment <- function(x, assay = "counts", 
-  space = c("spatial", "embedding"), reduction = NULL, graph = NULL, ...) {
+  space = c("spatial", "embedding"), reduction = NULL, graph = NULL, 
+  directed = FALSE, simplify = TRUE, ...) {
   
   space <- rlang::arg_match(space)
   
@@ -275,7 +285,8 @@ as.GraphSpace.SpatialExperiment <- function(x, assay = "counts",
   if (space == "embedding") {
     emb <- .gs_sce_embedding(x, reduction)
     gs <- .gs_from_se(x, emb$coordinates, assay, 
-      edges = .gs_sce_graph_edges(x, graph))
+      edges = .gs_sce_graph_edges(x, graph, directed, simplify),
+      directed = directed, simplify = simplify)
     return(.gs_coercion_set(gs, coord.type = "embedding", 
       coord.name = emb$name, graph = graph))
   }
@@ -291,7 +302,8 @@ as.GraphSpace.SpatialExperiment <- function(x, assay = "counts",
   coordinates <- .gs_spatial_xy(coordinates)
   
   gs <- .gs_from_se(x, coordinates, assay, 
-    edges = .gs_sce_graph_edges(x, graph))
+    edges = .gs_sce_graph_edges(x, graph, directed, simplify),
+    directed = directed, simplify = simplify)
   
   # Record what the coordinates represent, for the reverse coercion
   .gs_coercion_set(gs, coord.type = "spatial", graph = graph)
@@ -302,12 +314,14 @@ as.GraphSpace.SpatialExperiment <- function(x, assay = "counts",
 #' @rdname as.GraphSpace
 #' @export
 as.GraphSpace.SpatialFeatureExperiment <- function(x, assay = "counts", 
-  space = c("spatial", "embedding"), reduction = NULL, graph = NULL, ...) {
+  space = c("spatial", "embedding"), reduction = NULL, graph = NULL, 
+  directed = FALSE, simplify = TRUE, ...) {
   
   space <- rlang::arg_match(space)
   
   gs <- as.GraphSpace.SpatialExperiment(x, assay = assay, space = space, 
-    reduction = reduction, graph = graph, ...)
+    reduction = reduction, graph = graph, directed = directed, 
+    simplify = simplify, ...)
   
   # Geometries and unit belong to the tissue coordinates
   if (space == "embedding") return(gs)
@@ -353,7 +367,7 @@ as.GraphSpace.SpatialFeatureExperiment <- function(x, assay = "counts",
 #' @export
 as.GraphSpace.Seurat <- function(x, layer = NULL,
   space = NULL, reduction = NULL, fov = NULL, 
-  graph = NULL, ...) {
+  graph = NULL, directed = FALSE, simplify = TRUE, ...) {
   
   rlang::inform("Coercing 'Seurat' to 'GraphSpace'...")
   
@@ -418,12 +432,12 @@ as.GraphSpace.Seurat <- function(x, layer = NULL,
         "i" = sprintf("Available graphs: %s.", 
           .gs_preview(SeuratObject::Graphs(x)))))
     }
-    edges <- .gs_graph_edges(x[[graph]], colnames(x))
+    edges <- .gs_graph_edges(x[[graph]], colnames(x), directed, simplify)
   }
   
   # Create GraphSpace
   coordinates$nodeSize <- 1
-  gs <- .gs_build(coordinates, edges)
+  gs <- .gs_build(coordinates, edges, directed, simplify)
   
   # Add cell metadata
   gs <- .gs_add_cdata(gs, x[[]], ids = colnames(x))
@@ -518,7 +532,7 @@ as.GraphSpace.Seurat <- function(x, layer = NULL,
 # recording what it holds. The caller records what the coordinates 
 # represent
 .gs_from_se <- function(x, coordinates, assay = "counts", skip = NULL,
-  edges = NULL) {
+  edges = NULL, directed = FALSE, simplify = TRUE) {
   
   .check_id_alignment(
     ids = rownames(coordinates), ref_ids = colnames(x),
@@ -529,7 +543,7 @@ as.GraphSpace.Seurat <- function(x, layer = NULL,
   
   # Create GraphSpace
   coordinates$nodeSize <- 1
-  gs <- .gs_build(coordinates, edges)
+  gs <- .gs_build(coordinates, edges, directed, simplify)
   
   # Add colData, keeping column names as they are (no make.names())
   cdata <- .gs_coldata_df(x)
@@ -610,35 +624,88 @@ as.GraphSpace.Seurat <- function(x, layer = NULL,
 # GraphSpace from node data ('coordinates', one row per node, named by node)
 # and, optionally, an edge list ('from', 'to', 'weight'). The graph is built 
 # with its edges at once, as adding many edges afterwards is slow
-.gs_build <- function(coordinates, edges = NULL) {
-  if (is.null(edges)) return(GraphSpace(coordinates))
+.gs_build <- function(coordinates, edges = NULL, directed = FALSE, 
+  simplify = TRUE) {
+  if (is.null(edges)) {
+    gs <- GraphSpace(coordinates, simplify = simplify)
+    if (directed) gs <- gs_set_edges(gs, NULL, directed = TRUE)
+    return(gs)
+  }
   vertices <- cbind(name = rownames(coordinates), coordinates)
-  GraphSpace(igraph::graph_from_data_frame(edges, directed = FALSE, 
-    vertices = vertices))
+  GraphSpace(igraph::graph_from_data_frame(edges, directed = directed, 
+    vertices = vertices), simplify = simplify)
 }
 
 #-------------------------------------------------------------------------------
 # Edge list of a cell x cell graph matrix (e.g. a Seurat SNN graph or an SCE 
-# colPair): one undirected edge per pair of cells, weighted by the larger 
-# of its two values; self-loops are left out. Cells are named by the matrix
-# dimnames, else by 'ids' (column-aligned with the cells)
-.gs_graph_edges <- function(m, ids) {
+# colPair), with the graph values as 'weight'. Undirected (default): one edge 
+# per pair of cells, with the larger of its two values; directed: one edge 
+# i -> j per value. Simplified (default): the diagonal is left out. Cells are 
+# named by the matrix dimnames, else by 'ids' (column-aligned with the cells)
+.gs_graph_edges <- function(m, ids, directed = FALSE, simplify = TRUE) {
+  .validate_gs_args("singleLogical", "directed", directed)
+  .validate_gs_args("singleLogical", "simplify", simplify)
+  m <- .gs_as_dgc(m)
   tr <- Matrix::mat2triplet(m)
-  keep <- tr$i != tr$j
-  a <- pmin(tr$i, tr$j)[keep]
-  b <- pmax(tr$i, tr$j)[keep]
-  w <- as.numeric(tr$x[keep])
-  key <- (a - 1) * length(ids) + b
-  o <- order(key, -w)
-  o <- o[!duplicated(key[o])]
+  a <- tr$i
+  b <- tr$j
+  w <- as.numeric(tr$x)
+  if (simplify) {
+    self <- a == b
+    .gs_note_self(w[self & w != 0], length(ids))
+    a <- a[!self]
+    b <- b[!self]
+    w <- w[!self]
+  }
+  if (!directed) {
+    .gs_note_asymmetric(m)
+    lo <- pmin(a, b)
+    hi <- pmax(a, b)
+    key <- (lo - 1) * length(ids) + hi
+    o <- order(key, -w)
+    o <- o[!duplicated(key[o])]
+    a <- lo[o]
+    b <- hi[o]
+    w <- w[o]
+  }
   nms <- rownames(m) %||% ids
-  data.frame(from = nms[a[o]], to = nms[b[o]], weight = w[o])
+  data.frame(from = nms[a], to = nms[b], weight = w)
+}
+
+# A diagonal left out is noted unless it looks like the self-neighbor 
+# convention of nearest-neighbor graphs: one equal value on nearly every cell
+.gs_note_self <- function(d, n) {
+  if (length(d) == 0L) return(invisible(NULL))
+  convention <- length(d) >= 0.9 * n && 
+    diff(range(d)) <= sqrt(.Machine$double.eps) * max(abs(d))
+  if (!convention) {
+    rlang::inform(c(
+      sprintf("%d self-association(s) left out; they may be genuine.", 
+        length(d)),
+      "*" = "Use `simplify = FALSE` to keep them as loops."))
+  }
+  invisible(NULL)
+}
+
+# An asymmetric graph made undirected is noted: its two directions merge
+.gs_note_asymmetric <- function(m) {
+  if (length(m@x) == 0L) return(invisible(NULL))
+  d <- m - Matrix::t(m)
+  if (length(d@x) > 0L && 
+      max(abs(d@x)) > sqrt(.Machine$double.eps) * max(abs(m@x))) {
+    rlang::inform(c(
+      "Asymmetric graph: values in both directions of a pair were merged.",
+      "i" = "Each pair keeps the larger value.",
+      "*" = "Use `directed = TRUE` to keep both directions."))
+  }
+  invisible(NULL)
 }
 
 #-------------------------------------------------------------------------------
 # Edge list of a colPair of a SingleCellExperiment (or subclass); NULL when 
 # 'graph' is NULL
-.gs_sce_graph_edges <- function(x, graph = NULL) {
+.gs_sce_graph_edges <- function(x, graph = NULL, directed = FALSE, 
+  simplify = TRUE) {
   if (is.null(graph)) return(NULL)
   pairs <- SingleCellExperiment::colPairNames(x)
   if (!graph %in% pairs) {
@@ -646,7 +713,7 @@ as.GraphSpace.Seurat <- function(x, layer = NULL,
       graph), "i" = sprintf("Available: %s.", .gs_preview(pairs))))
   }
   .gs_graph_edges(SingleCellExperiment::colPair(x, graph, asSparse = TRUE),
-    colnames(x))
+    colnames(x), directed, simplify)
 }
 
 #-------------------------------------------------------------------------------

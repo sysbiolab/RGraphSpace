@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -113,7 +113,15 @@
 <span><span class="fu">as.GraphSpace</span><span class="op">(</span><span class="va">x</span>, assay <span class="op">=</span> <span class="st">"counts"</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'SingleCellExperiment'</span></span>
-<span><span class="fu">as.GraphSpace</span><span class="op">(</span><span class="va">x</span>, assay <span class="op">=</span> <span class="st">"counts"</span>, reduction <span class="op">=</span> <span class="cn">NULL</span>, graph <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">as.GraphSpace</span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  assay <span class="op">=</span> <span class="st">"counts"</span>,</span>
+<span>  reduction <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  graph <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  directed <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  simplify <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'SpatialExperiment'</span></span>
 <span><span class="fu">as.GraphSpace</span><span class="op">(</span></span>
@@ -122,6 +130,8 @@
 <span>  space <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"spatial"</span>, <span class="st">"embedding"</span><span class="op">)</span>,</span>
 <span>  reduction <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  graph <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  directed <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  simplify <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -132,6 +142,8 @@
 <span>  space <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"spatial"</span>, <span class="st">"embedding"</span><span class="op">)</span>,</span>
 <span>  reduction <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  graph <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  directed <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  simplify <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -143,6 +155,8 @@
 <span>  reduction <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fov <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  graph <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  directed <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  simplify <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -175,14 +189,25 @@ with <code>space = "embedding"</code>, and <code>Seurat</code> objects with
 <dt id="arg-graph">graph<a class="anchor" aria-label="anchor" href="#arg-graph"></a></dt>
 <dd><p>Optional name of a cell-cell graph to import as edges: one
 of <code><a href="https://satijalab.github.io/seurat-object/reference/ObjectAccess.html" class="external-link">Graphs</a></code> for <code>Seurat</code> objects (e.g.
-<code>"RNA_snn"</code>, from <code>FindNeighbors()</code>), or one of
-<code><a href="https://rdrr.io/pkg/SingleCellExperiment/man/colPairs.html" class="external-link">colPairNames</a></code> for
-<code>SingleCellExperiment</code> and <code>SpatialExperiment</code> objects. Edges
-are undirected, one per pair of cells, with the graph values as edge
-attribute <code>weight</code>; self-loops are left out. Such graphs can be
-dense; use <code><a href="gs_subset.html">gs_subset_edges</a></code> to keep the strongest edges
-(e.g. <code>gs_subset_edges(gs, weight &gt; 0.3)</code>). If <code>NULL</code>
-(default), no edges are imported.</p></dd>
+<code>"RNA_snn"</code>), or one of <code><a href="https://rdrr.io/pkg/SingleCellExperiment/man/colPairs.html" class="external-link">colPairNames</a></code>
+for <code>SingleCellExperiment</code> and <code>SpatialExperiment</code> objects.
+Values become edge attribute <code>weight</code>; to keep the strongest edges,
+see <code><a href="gs_subset.html">gs_subset_edges</a></code>. If <code>NULL</code> (default), no edges
+are imported.</p></dd>
+
+
+<dt id="arg-directed">directed<a class="anchor" aria-label="anchor" href="#arg-directed"></a></dt>
+<dd><p>For <code>graph</code>: if <code>FALSE</code> (default), one
+undirected edge per pair of cells, with the larger value; if <code>TRUE</code>,
+one edge <code>i -&gt; j</code> per value.</p></dd>
+
+
+<dt id="arg-simplify">simplify<a class="anchor" aria-label="anchor" href="#arg-simplify"></a></dt>
+<dd><p>For <code>graph</code>: if <code>TRUE</code> (default), the diagonal
+(values of a cell to itself) is left out; if <code>FALSE</code>, it becomes
+loops. In nearest-neighbor graphs, the diagonal is usually an artifact
+(each cell is its own neighbor); a message is shown when it may be
+genuine.</p></dd>
 
 
 <dt id="arg-space">space<a class="anchor" aria-label="anchor" href="#arg-space"></a></dt>
@@ -219,7 +244,9 @@ coordinates are imported, not images.</p></dd>
     <p>Unified entry point for converting graph, spatial, and high-dimensional
 data into a <code>GraphSpace</code> object.</p>
 <p>Graph objects are imported either through native methods or via
-<a href="https://tidygraph.data-imaginist.com/reference/tbl_graph.html" class="external-link">as_tbl_graph</a> when available.</p>
+<a href="https://tidygraph.data-imaginist.com/reference/tbl_graph.html" class="external-link">as_tbl_graph</a> when available. They keep their
+direction; loops and multiple edges are removed unless
+<code>simplify = FALSE</code> is passed on to <code><a href="GraphSpace-methods.html">GraphSpace</a></code>.</p>
 <p>For <code>SummarizedExperiment</code>, <code>SingleCellExperiment</code>,
 <code>SpatialExperiment</code>, <code>SpatialFeatureExperiment</code> and
 <code>Seurat</code> objects, cells become nodes,

@@ -31,7 +31,15 @@ as.GraphSpace(x, ...)
 
 \method{as.GraphSpace}{SummarizedExperiment}(x, assay = "counts", ...)
 
-\method{as.GraphSpace}{SingleCellExperiment}(x, assay = "counts", reduction = NULL, graph = NULL, ...)
+\method{as.GraphSpace}{SingleCellExperiment}(
+  x,
+  assay = "counts",
+  reduction = NULL,
+  graph = NULL,
+  directed = FALSE,
+  simplify = TRUE,
+  ...
+)
 
 \method{as.GraphSpace}{SpatialExperiment}(
   x,
@@ -39,6 +47,8 @@ as.GraphSpace(x, ...)
   space = c("spatial", "embedding"),
   reduction = NULL,
   graph = NULL,
+  directed = FALSE,
+  simplify = TRUE,
   ...
 )
 
@@ -48,6 +58,8 @@ as.GraphSpace(x, ...)
   space = c("spatial", "embedding"),
   reduction = NULL,
   graph = NULL,
+  directed = FALSE,
+  simplify = TRUE,
   ...
 )
 
@@ -58,6 +70,8 @@ as.GraphSpace(x, ...)
   reduction = NULL,
   fov = NULL,
   graph = NULL,
+  directed = FALSE,
+  simplify = TRUE,
   ...
 )
 }
@@ -77,14 +91,21 @@ with \code{space = "embedding"}, and \code{Seurat} objects with
 
 \item{graph}{Optional name of a cell-cell graph to import as edges: one
 of \code{\link[SeuratObject]{Graphs}} for \code{Seurat} objects (e.g.
-\code{"RNA_snn"}, from \code{FindNeighbors()}), or one of
-\code{\link[SingleCellExperiment]{colPairNames}} for
-\code{SingleCellExperiment} and \code{SpatialExperiment} objects. Edges
-are undirected, one per pair of cells, with the graph values as edge
-attribute \code{weight}; self-loops are left out. Such graphs can be
-dense; use \code{\link{gs_subset_edges}} to keep the strongest edges
-(e.g. \code{gs_subset_edges(gs, weight > 0.3)}). If \code{NULL}
-(default), no edges are imported.}
+\code{"RNA_snn"}), or one of \code{\link[SingleCellExperiment]{colPairNames}}
+for \code{SingleCellExperiment} and \code{SpatialExperiment} objects.
+Values become edge attribute \code{weight}; to keep the strongest edges,
+see \code{\link{gs_subset_edges}}. If \code{NULL} (default), no edges
+are imported.}
+
+\item{directed}{For \code{graph}: if \code{FALSE} (default), one
+undirected edge per pair of cells, with the larger value; if \code{TRUE},
+one edge \code{i -> j} per value.}
+
+\item{simplify}{For \code{graph}: if \code{TRUE} (default), the diagonal
+(values of a cell to itself) is left out; if \code{FALSE}, it becomes
+loops. In nearest-neighbor graphs, the diagonal is usually an artifact
+(each cell is its own neighbor); a message is shown when it may be
+genuine.}
 
 \item{space}{What the node coordinates are: \code{"embedding"} or
 \code{"spatial"} (tissue coordinates).
@@ -116,7 +137,9 @@ Unified entry point for converting graph, spatial, and high-dimensional
 data into a \code{GraphSpace} object.
 
 Graph objects are imported either through native methods or via
-\link[tidygraph]{as_tbl_graph} when available.
+\link[tidygraph]{as_tbl_graph} when available. They keep their
+direction; loops and multiple edges are removed unless
+\code{simplify = FALSE} is passed on to \code{\link{GraphSpace}}.
 
 For \code{SummarizedExperiment}, \code{SingleCellExperiment},
 \code{SpatialExperiment}, \code{SpatialFeatureExperiment} and

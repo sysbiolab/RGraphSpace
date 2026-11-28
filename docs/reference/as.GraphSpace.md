@@ -29,7 +29,15 @@ as.GraphSpace(x, ...)
 as.GraphSpace(x, assay = "counts", ...)
 
 # S3 method for class 'SingleCellExperiment'
-as.GraphSpace(x, assay = "counts", reduction = NULL, graph = NULL, ...)
+as.GraphSpace(
+  x,
+  assay = "counts",
+  reduction = NULL,
+  graph = NULL,
+  directed = FALSE,
+  simplify = TRUE,
+  ...
+)
 
 # S3 method for class 'SpatialExperiment'
 as.GraphSpace(
@@ -38,6 +46,8 @@ as.GraphSpace(
   space = c("spatial", "embedding"),
   reduction = NULL,
   graph = NULL,
+  directed = FALSE,
+  simplify = TRUE,
   ...
 )
 
@@ -48,6 +58,8 @@ as.GraphSpace(
   space = c("spatial", "embedding"),
   reduction = NULL,
   graph = NULL,
+  directed = FALSE,
+  simplify = TRUE,
   ...
 )
 
@@ -59,6 +71,8 @@ as.GraphSpace(
   reduction = NULL,
   fov = NULL,
   graph = NULL,
+  directed = FALSE,
+  simplify = TRUE,
   ...
 )
 ```
@@ -90,17 +104,24 @@ as.GraphSpace(
 
   Optional name of a cell-cell graph to import as edges: one of
   [`Graphs`](https://satijalab.github.io/seurat-object/reference/ObjectAccess.html)
-  for `Seurat` objects (e.g. `"RNA_snn"`, from `FindNeighbors()`), or
-  one of
+  for `Seurat` objects (e.g. `"RNA_snn"`), or one of
   [`colPairNames`](https://rdrr.io/pkg/SingleCellExperiment/man/colPairs.html)
-  for `SingleCellExperiment` and `SpatialExperiment` objects. Edges are
-  undirected, one per pair of cells, with the graph values as edge
-  attribute `weight`; self-loops are left out. Such graphs can be dense;
-  use
-  [`gs_subset_edges`](https://sysbiolab.github.io/RGraphSpace/reference/gs_subset.md)
-  to keep the strongest edges (e.g.
-  `gs_subset_edges(gs, weight > 0.3)`). If `NULL` (default), no edges
-  are imported.
+  for `SingleCellExperiment` and `SpatialExperiment` objects. Values
+  become edge attribute `weight`; to keep the strongest edges, see
+  [`gs_subset_edges`](https://sysbiolab.github.io/RGraphSpace/reference/gs_subset.md).
+  If `NULL` (default), no edges are imported.
+
+- directed:
+
+  For `graph`: if `FALSE` (default), one undirected edge per pair of
+  cells, with the larger value; if `TRUE`, one edge `i -> j` per value.
+
+- simplify:
+
+  For `graph`: if `TRUE` (default), the diagonal (values of a cell to
+  itself) is left out; if `FALSE`, it becomes loops. In nearest-neighbor
+  graphs, the diagonal is usually an artifact (each cell is its own
+  neighbor); a message is shown when it may be genuine.
 
 - space:
 
@@ -141,7 +162,9 @@ data into a `GraphSpace` object.
 
 Graph objects are imported either through native methods or via
 [as_tbl_graph](https://tidygraph.data-imaginist.com/reference/tbl_graph.html)
-when available.
+when available. They keep their direction; loops and multiple edges are
+removed unless `simplify = FALSE` is passed on to
+[`GraphSpace`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-methods.md).
 
 For `SummarizedExperiment`, `SingleCellExperiment`, `SpatialExperiment`,
 `SpatialFeatureExperiment` and `Seurat` objects, cells become nodes,

@@ -34,7 +34,7 @@ image and geometries are not affected."><style>
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -96,10 +96,10 @@ image and geometries are not affected.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># S4 method for class 'GraphSpaceInterface'</span></span>
-<span><span class="fu">gs_set_edges</span><span class="op">(</span><span class="va">x</span>, <span class="va">value</span>, directed <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">gs_set_edges</span><span class="op">(</span><span class="va">x</span>, <span class="va">value</span>, directed <span class="op">=</span> <span class="cn">NULL</span>, simplify <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S4 method for class 'GraphSpaceInterface'</span></span>
-<span><span class="fu">gs_set_edges</span><span class="op">(</span><span class="va">x</span>, directed <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">value</span></span></code></pre></div>
+<span><span class="fu">gs_set_edges</span><span class="op">(</span><span class="va">x</span>, directed <span class="op">=</span> <span class="cn">NULL</span>, simplify <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">value</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -120,6 +120,12 @@ image and geometries are not affected.</p>
 directed. If <code>NULL</code> (default), the graph keeps its current type.</p></dd>
 
 
+<dt id="arg-simplify">simplify<a class="anchor" aria-label="anchor" href="#arg-simplify"></a></dt>
+<dd><p>A single logical value setting whether the graph is
+simplified, i.e. without loops or parallel edges. If <code>NULL</code>
+(default), the graph keeps its current setting.</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Additional arguments (currently unused).</p></dd>
 
@@ -131,8 +137,9 @@ directed. If <code>NULL</code> (default), the graph keeps its current type.</p><
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>In a directed graph, the edges <code>A -&gt; B</code> and <code>B -&gt; A</code> are
-distinct; in an undirected graph, they are parallel edges, which are
-dropped with a warning in simplified objects.</p>
+distinct; in an undirected graph, they are parallel edges. In simplified
+objects, loops and parallel edges are dropped with a warning; use
+<code>simplify = FALSE</code> to keep them.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
