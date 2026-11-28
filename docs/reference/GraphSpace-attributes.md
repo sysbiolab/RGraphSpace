@@ -8,17 +8,17 @@ representation and propagated to downstream components.
 ## Usage
 
 ``` r
-# S4 method for class 'GraphSpace'
-gs_vertex_attr(x, name, ..., value)
+# S4 method for class 'GraphSpaceInterface'
+gs_vertex_attr(x, name, value)
 
-# S4 method for class 'GraphSpace'
-gs_vertex_attr(x, name, ...) <- value
+# S4 method for class 'GraphSpaceInterface'
+gs_vertex_attr(x, name) <- value
 
-# S4 method for class 'GraphSpace'
-gs_edge_attr(x, name, ..., value)
+# S4 method for class 'GraphSpaceInterface'
+gs_edge_attr(x, name, value)
 
-# S4 method for class 'GraphSpace'
-gs_edge_attr(x, name, ...) <- value
+# S4 method for class 'GraphSpaceInterface'
+gs_edge_attr(x, name) <- value
 ```
 
 ## Arguments
@@ -33,13 +33,15 @@ gs_edge_attr(x, name, ...) <- value
 
   Name of the attribute.
 
-- ...:
-
-  Additional arguments passed to extraction methods.
-
 - value:
 
   Replacement value for the selected slot or attribute.
+
+## Details
+
+Setting the `"name"` vertex attribute renames the nodes, by position,
+wherever node names are used (graph, edges, coordinates, feature data);
+names must be unique and non-missing.
 
 ## Examples
 
@@ -113,6 +115,9 @@ gs_vertex_attr(gs, "node_var1") <- rnorm(gs_vcount(gs))
 
 # Delete a vertex attribute
 gs_vertex_attr(gs, "node_var1") <- NULL
+
+# Rename nodes
+gs_vertex_attr(gs, "name") <- toupper(gs_vertex_attr(gs, "name"))
 
 # Access a specific edge attribute
 gs_edge_attr(gs, "edgeColor")

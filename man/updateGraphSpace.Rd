@@ -3,9 +3,12 @@
 \name{updateGraphSpace,GraphSpace-method}
 \alias{updateGraphSpace,GraphSpace-method}
 \alias{updateGraphSpace}
+\alias{updateGraphSpace,GraphSpaceInterface-method}
 \title{Update a GraphSpace object}
 \usage{
 \S4method{updateGraphSpace}{GraphSpace}(x, verbose = TRUE)
+
+\S4method{updateGraphSpace}{GraphSpaceInterface}(x, verbose = TRUE)
 }
 \arguments{
 \item{x}{A \code{GraphSpace} object.}

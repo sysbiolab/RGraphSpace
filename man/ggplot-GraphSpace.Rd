@@ -2,10 +2,16 @@
 % Please edit documentation in R/gspace-ggplot-constructor.R
 \name{ggplot-GraphSpace}
 \alias{ggplot-GraphSpace}
-\alias{ggplot.GraphSpace}
+\alias{ggplot.GraphSpaceInterface}
+\alias{gs_ggplot}
+\alias{gs_fortify}
 \title{Using ggplot2 with GraphSpace objects}
 \usage{
-\method{ggplot}{GraphSpace}(data, mapping = NULL, ...)
+\method{ggplot}{GraphSpaceInterface}(data, mapping = aes(), ..., environment = parent.frame())
+
+gs_ggplot(data, mapping = aes(), ..., environment = parent.frame())
+
+gs_fortify(model, data, ...)
 }
 \arguments{
 \item{data}{A \link{GraphSpace} object.}
@@ -14,6 +20,11 @@
 Passed to \link[ggplot2]{ggplot}.}
 
 \item{...}{Additional arguments passed to \link[ggplot2]{ggplot}.}
+
+\item{environment}{Environment in which the plot is evaluated; see
+\link[ggplot2]{ggplot}.}
+
+\item{model}{A \link{GraphSpace} object.}
 }
 \value{
 A \code{gspace_plot} object extending \link[ggplot2]{ggplot}.
@@ -39,6 +50,12 @@ rendering.
 
 When using \code{ggplot()}, neither \link{nodespace_handler} nor
 \link{inject_nodespace} need to be called explicitly.
+
+\code{gs_ggplot()} and \code{gs_fortify()} do the work of \code{ggplot()}
+and \code{fortify()} for GraphSpace objects. Classes that extend
+\code{\link{GraphSpaceInterface-class}} can register them as their own
+S3 methods (e.g. \code{ggplot.MyClass <- RGraphSpace::gs_ggplot}), so
+that methods for their other parent classes are not used.
 }
 \examples{
 library(RGraphSpace)

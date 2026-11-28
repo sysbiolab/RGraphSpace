@@ -34,7 +34,7 @@ This vignette assumes familiarity with [*Seurat*](https://satijalab.org/seurat/)
 
 `r fontawesome::fa("exclamation-triangle", fill = "orange")` **Note:** If you are new to *Seurat*, we recommend reviewing its [spatial segmentation tutorials](https://satijalab.org/seurat/articles/seurat5_spatial_vignette_2){target="_blank" rel="noopener"} before proceeding.
 
-**Computational requirement:**
+**Computational requirements:**
 
 * Hardware: Workstation with RAM >= 32 GB for large datasets
 
@@ -46,7 +46,7 @@ This vignette assumes familiarity with [*Seurat*](https://satijalab.org/seurat/)
 
 ```{r Check required versions, eval=TRUE, message=FALSE}
 # Check versions
-if (packageVersion("RGraphSpace") < "1.5.7"){
+if (packageVersion("RGraphSpace") < "1.5.8"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -107,36 +107,41 @@ xenium.obj <- LoadXenium(localdir, fov = "fov", segmentations = "cell")
 
 Seurat offers several downstream pre-processing steps at this stage, such as `SCTransform` normalization and dimensionality reduction. These are thoroughly documented in Seurat's own tutorials, so we do not repeat them here. This vignette focuses instead on using `RGraphSpace` to manipulate and visualize the segmented data directly, for which the raw data is sufficient.
 
-```{r , eval=FALSE, message=FALSE, results='hide'}
-## Optional: run the variance‐stabilizing transformation to use normalized data
-# xenium.obj <- subset(xenium.obj, subset = nCount_Xenium > 0)
-# xenium.obj <- SCTransform(xenium.obj, assay = "Xenium")
-```
-
 # Creating a GraphSpace object
 
-Convert the `Seurat` object into a `GraphSpace`.
+Convert the `Seurat` object into a `GraphSpace`. Xenium reports cell positions in micrometers ([Xenium output documentation](https://www.10xgenomics.com/support/software/xenium-onboard-analysis/1.9/analysis/outputs/xoa-output-understanding-outputs){target="_blank" rel="noopener"}), and *Seurat* keeps them unchanged, so one coordinate unit is one micrometer; we record this with `gs_coords_unit()`, for the scale bars used later (see [*physical scales*](physical-scales.html)).
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # Coerce 'Seurat' to 'GraphSpace'
 gs <- as.GraphSpace(xenium.obj, space = "spatial", layer = "counts")
+
+# Optionally, set a physical unit; Xenium coordinates are in micrometers
+gs_coords_unit(gs) <- "um"
 ```
 
-Extract the cell segmentation polygons from the `Seurat` object as an `sf` geometry column, attach it to the nodes, and normalize both the graph and the geometry together; since this geometry is real, spatially meaningful data (not arbitrary shapes), `normalizeGeometry()` is the right tool here, not `fitGeometry()`. We also rotate and flip the result to match the orientation used in Seurat's own related vignette.
+```{r , eval=FALSE, message=FALSE, results='hide'}
+gs
+#> A GraphSpace-class object for:
+#> IGRAPH 8e5d27c UN-- 36602 0 -- 
+#> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n), orig.ident (v/x),
+#> | nCount_Xenium (v/n), nFeature_Xenium (v/n), segmentation_method (v/c),
+#> | nCount_BlankCodeword (v/n), nFeature_BlankCodeword (v/n), nCount_ControlCodeword (v/n),
+#> | nFeature_ControlCodeword (v/n), nCount_ControlProbe (v/n), nFeature_ControlProbe (v/n),
+#> | arrowType (e/c)
+#> + geometry: 1 (segmentations)
+#> + features: 248 (2010300C02Rik, Acsbg1, Acta2, ...) from logcounts
+#> + samples: 36602 (1, 2, ...)
+#> + node spatial boundaries: raw graph
+#> | x: [234, 5447] (cols)
+#> | y: [181, 3534] (rows)
+#> + coordinate unit: 1 um
+```
+
+The coercing also extracted the cell segmentation polygons from the `Seurat` object as an `sf` geometry column. Next, we will normalize both the graph and the geometry together, rotating and flipping the result to match the orientation used in Seurat's own related vignette.
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
-# If available, add geometry
-Images(xenium.obj)
-cellseg <- xenium.obj[["fov"]]
-cellseg <- cellseg$segmentations@polygons
-cellseg <- SpatialPolygons(cellseg)
-cellseg <- sf::st_as_sfc(cellseg)
-cellseg <- sf::st_make_valid(cellseg)
-gs_geometry(gs) <- cellseg
-
 # Normalize graph and geometry coordinates
-gs <- normalizeGraphSpace(gs, mar = 0)
-gs <- normalizeGeometry(gs)
+gs <- normalizeGraphSpace(gs, mar = 0, norm.geometry = TRUE)
 
 # Rotate and flip to follow Seurat's related vignette
 gs <- rotateGraphSpace(gs)
@@ -150,18 +155,21 @@ With the full tissue now laid out, plot gene expression across all cells, markin
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # Set color palette and data range for use across plots
 cpal <- hcl.colors(100, palette = "Geyser", rev = FALSE)
-data_range <- range(log2(gs[["fdata"]] + 1))
+data_range <- range(log2(gs_fdata(gs) + 1))
 
+# Set a reusable theme
+my_theme <- theme_gspace_coords(theme = "th3", is_norm = TRUE, 
+  xlab = "Tissue coordinates 1", ylab = "Tissue coordinates 2")
+  
 # Main plot, expression counts of a feature (Slc17a7);
 # a box marks a region of interest
 p <- ggplot(gs) + 
   geom_nodespace(mapping = aes(colour = log2(Slc17a7 + 1)), 
     size = 0.4, pch = 16) +
   scale_colour_continuous(palette = cpal, limits = data_range) +
-  theme_gspace_coords(theme = "th3", is_norm = TRUE, 
-    xlab = "Tissue coordinates 1", ylab = "Tissue coordinates 2") +
   annotate("rect", xmin = 0.55, xmax = 0.75, ymin = 0.45, ymax = 0.65, 
-    fill = NA, colour = "white", lty = "21", lwd = 1)
+    fill = NA, colour = "white", lty = "21", lwd = 1) +
+  annotation_gspace_scalebar() + my_theme
 p
 ```
 
@@ -178,18 +186,19 @@ Crop to the marked region. Cropping does not automatically re-align coordinates,
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # Crop the region of interest
-gs_crop <- cropGraphSpace(gs, xmin = 0.55, xmax = 0.75, ymin = 0.45, ymax = 0.65)
+gs_crop <- cropGraphSpace(gs, xmin = 0.55, xmax = 0.75, 
+  ymin = 0.45, ymax = 0.65)
 
 # Re-normalize coordinates for cropping region
-gs_crop <- normalizeGraphSpace(gs_crop, mar = 0)
-gs_crop <- normalizeGeometry(gs_crop)
+gs_crop <- normalizeGraphSpace(gs_crop, mar = 0, 
+  norm.geometry = TRUE)
 
 # Rotate and flip to follow the main plot orientation
 gs_crop <- rotateGraphSpace(gs_crop)
 gs_crop <- flipGraphSpace(gs_crop)
 ```
 
-Finally, compare the two representations side by side: nodes alone versus the real cell segmentation shapes, with node centroids overlaid for reference.
+Finally, compare the two representations side by side: nodes alone versus the real cell segmentation shapes, with node centroids overlaid for reference. The scale bar shows the physical size of the cropped region.
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # Plot nodes, representing cells
@@ -197,18 +206,17 @@ p1 <- ggplot(gs_crop) +
   geom_nodespace(mapping = aes(colour = log2(Slc17a7 + 1)), 
     size = 1.5, pch = 19) +
   scale_colour_continuous(palette = cpal, limits = data_range) +
-  theme_gspace_coords(theme = "th3", is_norm = TRUE, 
-    xlab = "Tissue coordinates 1", 
-    ylab = "Tissue coordinates 2")
+  annotation_gspace_scalebar(box = TRUE) + 
+  my_theme
 
 # Plot geometries, representing cells
 p2 <- ggplot(gs_crop) + 
-  geom_sf(mapping = aes(geometry = geometry, fill = log2(Slc17a7 + 1) )) +
+  geom_sf(mapping = aes(geometry = segmentations, 
+    fill = log2(Slc17a7 + 1) )) +
   scale_fill_continuous(palette = cpal, limits = data_range) +
   geom_nodespace(colour = "black", size = 0.2, pch = 19) +
-  theme_gspace_coords(theme = "th3", is_norm = TRUE, 
-    xlab = "Tissue coordinates 1", 
-    ylab = "Tissue coordinates 2")
+  annotation_gspace_scalebar(box = TRUE) + 
+  my_theme
 
 p1 + p2 +
   patchwork::plot_annotation(

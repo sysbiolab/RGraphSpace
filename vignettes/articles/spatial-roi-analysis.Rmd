@@ -1,0 +1,679 @@
+---
+title: "Downstream analysis of a spatial region of interest"
+author: "Sysbiolab Team"
+date: "`r Sys.Date()`"
+bibliography: ../bibliography.bib
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+---
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  collapse = TRUE,
+  comment = "#>",
+  fig.align = "center",
+  fig.width = 7,
+  fig.height = 5
+  )
+```
+
+```{css, echo=FALSE}
+details.aside {
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-left: 4px solid rgba(128, 128, 128, 0.6);
+  border-radius: 6px;
+  background: rgba(128, 128, 128, 0.06);
+  padding: 0.6em 1em;
+  margin: 1em 0;
+}
+details.aside summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+details.aside[open] summary {
+  margin-bottom: 0.8em;
+}
+```
+
+**Packages**: RGraphSpace `r packageVersion('RGraphSpace')`; RGraphSpaceExperiment `r packageVersion('RGraphSpaceExperiment')`
+<br/>
+
+# Overview
+
+This vignette continues from [Spatial-segmented data with SpatialExperiment and RGraphSpace](spatial-segmentation2.html), which ends by saving a region of interest (ROI) of a Visium HD spatial gene expression dataset from formalin-fixed paraffin-embedded (FFPE) human colorectal cancer (CRC) tissue [@oliveira2025]. Here, we start with a pre-extracted ROI enriched in tumor cells, provided as a ready-to-use `GraphSpaceExperiment`, and infer cell-cell communication within the region with *COMMOT* and the *CellChatDB* ligand-receptor database. The inferred signals are stored back in the object as directed edges between cells, which can be drawn over the tissue, counted and filtered like any graph. Because the object is both a `SingleCellExperiment` and a `GraphSpaceInterface` (the class behind the *RGraphSpace* methods), the same data feed Bioconductor tools and *ggplot2* plots, with no conversion between them.
+
+# Before you start
+
+This vignette assumes familiarity with the [previous vignette](spatial-segmentation2.html), where the dataset was prepared: the tissue image, scale factor, physical unit and cell outlines were set, and the region was selected by cropping. Familiarity with [*SpatialExperiment*](https://www.bioconductor.org/packages/SpatialExperiment/){target="_blank" rel="noopener"} [@Righelli2022] is also assumed.
+
+**Computational requirements:**
+
+* Hardware: Desktop or laptop with RAM >= 16 GB
+
+* Software: R (>=4.5); RStudio recommended; Python 3.10 for the cell-cell communication analysis (installed from R, see below)
+
+# Required packages
+
+`r fontawesome::fa("exclamation-triangle", fill = "orange")` Before proceeding, ensure that all packages described in the [*Installation Instructions*](install.html) are installed.
+
+```{r Check required versions, eval=TRUE, message=FALSE}
+# Check versions
+if (packageVersion("RGraphSpace") < "1.5.8"){
+  message("Need to update 'RGraphSpace' for this vignette")
+  remotes::install_github("sysbiolab/RGraphSpace")
+}
+if (!requireNamespace("RGraphSpaceExperiment", quietly = TRUE)){
+  remotes::install_github("sysbiolab/RGraphSpaceExperiment")
+}
+```
+
+# Setting input data
+
+```{r Load packages, eval=TRUE, message=FALSE}
+# Load packages
+library("RGraphSpaceExperiment")
+library("SpatialExperiment")
+library("patchwork")
+library("scater")
+library("pheatmap")
+```
+
+## Loading the data
+
+The ROI is available from the [RGraphSpace-data](https://github.com/sysbiolab/RGraphSpace-data){target="_blank" rel="noopener"} repository. The file holds `gse_roi2`, a `GraphSpaceExperiment` with its assays, cell data, outlines, tissue image and coordinates, all aligned.
+
+```{r Download ROI data, eval=FALSE}
+# Download the demonstration data
+url <- paste0("https://github.com/sysbiolab/RGraphSpace-data/releases/download/",
+  "v1/gs_spatial_roi2.RData")
+f <- tempfile(fileext = ".RData")
+download.file(url, f, mode = "wb")
+
+# Load 'gse_roi2'
+load(f)
+```
+
+```{r, eval=FALSE}
+gse_roi2
+#> class: GraphSpaceExperiment 
+#> dim: 18132 8771 
+#> metadata(6): resouces spatialList ... scalefactors PCA
+#> assays(2): counts logcounts
+#> rownames(18132): SAMD11 NOC2L ... MT-ND6 MT-CYB
+#> rowData names(3): ID Symbol Type
+#> colnames(8771): cellid_000004100-1 cellid_000004316-1 ... cellid_000106479-1 cellid_000106522-1
+#> colData names(5): map sample_id celltype celltype_detailed clusters
+#> reducedDimNames(2): PCA UMAP
+#> mainExpName: NULL
+#> altExpNames(0):
+#> + graph: 8771 nodes, 0 edges
+#> + node attributes(4): x y nodeLabel nodeSize
+#> + geometries(1): cellseg
+#> + feature source: counts
+#> + node spatial boundaries: normalized to image space
+#> | x: [4511, 4807] -> [0, 1] (cols)
+#> | y: [315, 611] -> [0, 1] (rows)
+#> + image spatial boundaries: cropped to graph space
+#> | x: [1, 6000] -> [1, 297] (cols)
+#> | y: [1, 3886] -> [1, 297] (rows)
+#> + scale factor: 0.07973
+#> + coordinate unit: 0.2737 um
+```
+
+## Overview of cell types
+
+The ROI covers about 1 × 1 mm of the tissue section described in the [previous vignette](spatial-segmentation2.html), in an area enriched in tumor cells.
+
+```{r , eval=FALSE}
+# Size of the ROI (width and height), in millimeters
+gs_coords_extent(gse_roi2, unit = "mm")
+#>    width   height 
+#> 1.019503 1.019503 
+```
+
+We first plot the cells, each outline filled by its annotated cell type.
+
+```{r , eval=FALSE}
+# Set a reusable theme
+my_theme <- theme_gspace_coords(theme = "th3", is_norm = TRUE, 
+  xlab = "Tissue coordinates 1", ylab = "Tissue coordinates 2")
+
+# Set cell type colors
+types <- c("Tumor", "Endothelial", "Fibroblast", "Myeloid", 
+  "B cells", "T cells", "Intestinal Epithelial", "Smooth Muscle",
+  "Neuronal", "Unassigned")
+ct_pal <- c(palette.colors(9, "Paired"), "grey")
+ct_pal <- setNames(ct_pal, types)
+```
+
+```{r , eval=FALSE}
+# Fill each segmented shape by cell type
+p <- ggplot(gse_roi2) +
+  geom_sf(aes(geometry = cellseg, fill = celltype), colour = "white") +
+  geom_nodespace(colour = "grey50", size = 0.1, pch = 19) +
+  scale_fill_manual(values = ct_pal, name = "Cell type") +
+  annotation_gspace_scalebar(box = TRUE) +
+  my_theme
+
+p
+```
+
+```{r gs_roi1.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+ggsave(filename = "./vignettes/articles/figs_dev/gs_roi1.png",
+  height=6, width=7, units="in", device="png", dpi=200, plot=p)
+```
+
+```{r gs_roi1, echo=FALSE, out.width = '100%', purl=FALSE}
+knitr::include_graphics("figs_dev/gs_roi1.png")
+```
+
+# Cell-cell communication
+
+Next, we infer cell-cell communication with *COMMOT* [@Cang2023], using ligand-receptor (LR) pairs from the *CellChatDB* database [@Jin2021]. *COMMOT* uses collective optimal transport: each cell's ligand signal is distributed to nearby cells expressing the receptor, within a set distance. *COMMOT* runs in Python, which we call from R with *reticulate*; the `GraphSpaceExperiment` provides the log-expression values and the cell coordinates in micrometers.
+
+We will first set up Python and load the LR database, then select a pathway and check that its genes are expressed in the ROI. After running *COMMOT*, we will add the results to the object, as cell data and as edges of the graph, then visualize them across cells, by cell type and over the tissue.
+
+```{r , eval=FALSE}
+# Load reticulate, the R <-> Python bridge
+library("reticulate")
+library("anndataR")
+
+# Stop early if Python was already started in this session with another environment
+if (py_available(initialize = FALSE)) {
+  stop("Python is already running in this session. Restart R and run this chunk first.")
+}
+```
+
+## Set up the Python environment
+
+**Option 1: Automatically managed environment**
+
+- Requires *reticulate* >= 1.41;
+- Restart R before running, so Python isn't already loaded.
+
+<details class="aside">
+<summary>`r fontawesome::fa("code")` Show the code</summary>
+
+```{r , eval=FALSE}
+# Declare Python and packages: COMMOT and NumPy 1.x (COMMOT breaks on NumPy 2)
+py_require(c("commot", "numpy<2"), python_version = "3.10")
+```
+
+</details>
+
+**Option 2: A named virtual environment**
+
+- This should work with any *reticulate* version;
+- Restart R before running, so Python isn't already loaded.
+
+<details class="aside">
+<summary>`r fontawesome::fa("code")` Show the code</summary>
+
+```{r , eval=FALSE}
+# Install Python 3.10 (skipped if already installed)
+py_path <- install_python(version = "3.10:latest")
+
+# Environment name
+env <- "commot_env"
+
+# Start clean: remove any previous environment with this name
+if (virtualenv_exists(env)) virtualenv_remove(env, confirm = FALSE)
+
+# Create the environment with NumPy 1.x (COMMOT breaks on NumPy 2)
+virtualenv_create(envname = env, python = py_path, packages = "numpy<2")
+
+# Install COMMOT, keeping NumPy 1.x and using a prebuilt POT
+virtualenv_install(env, packages = c("numpy<2", "pot", "commot"),
+  pip_options = "--only-binary=pot")
+
+# Use the environment in this session
+use_virtualenv(env, required = TRUE)
+```
+
+</details>
+
+## Load the LR database
+
+```{r , eval=FALSE}
+# Check Python is in use
+py_config()
+
+# Check that commot is importable (should print TRUE)
+print(py_module_available("commot"))
+
+# Import COMMOT into R (used to retrieve LR interactions from CellChatDB)
+ct <- reticulate::import("commot")
+
+# Retrieve LR interactions from CellChatDB
+db <- ct$pp$ligand_receptor_database(
+  species = "human", 
+  database = "CellChat", 
+  signaling_type = NULL)
+
+names(db) <- c("ligand", "receptor", "pathway", "type")
+
+nrow(db)
+#> [1] 1939
+
+head(db)
+#>   ligand      receptor pathway               type
+#> 0  TGFB1 TGFBR1_TGFBR2    TGFb Secreted Signaling
+#> 1  TGFB2 TGFBR1_TGFBR2    TGFb Secreted Signaling
+#> 2  TGFB3 TGFBR1_TGFBR2    TGFb Secreted Signaling
+#> 3  TGFB1 ACVR1B_TGFBR2    TGFb Secreted Signaling
+#> 4  TGFB1 ACVR1C_TGFBR2    TGFb Secreted Signaling
+#> 5  TGFB2 ACVR1B_TGFBR2    TGFb Secreted Signaling
+```
+
+## Select a pathway
+
+We focus on one signaling pathway, TGF-β, and ask which cell types send and receive it in this ROI.
+
+```{r , eval=FALSE}
+# Which cell types produce and receive TGFb signals in this ROI?
+pathway <- "TGFb"
+db_question <- db[db$pathway==pathway,]
+nrow(db_question)
+#> [1] 12
+```
+
+Before running the analysis, we check that the pathway's ligands and receptors are expressed in the ROI. Since the `GraphSpaceExperiment` is a `SingleCellExperiment`, *scater* functions such as `plotDots()` work on it directly.
+
+```{r , eval=FALSE}
+# Parse ligand and receptor genes
+parse_genes <- function(x, genes) {
+  intersect(unique(unlist(strsplit(x, "_"))), genes)
+}
+ligands <- parse_genes(db_question$ligand, rownames(gse_roi2))
+receptors <- parse_genes(db_question$receptor, rownames(gse_roi2))
+
+# Check ligand expression
+p1 <- plotDots(gse_roi2, features = ligands, group = "celltype") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+# Check receptor expression
+p2 <- plotDots(gse_roi2, features = receptors, group = "celltype") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+p1 + p2
+```
+
+```{r gs_roi2.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+p <- p1 + p2
+ggsave(filename = "./vignettes/articles/figs_dev/gs_roi2.png",
+  height=4, width=10, units="in", device="png", dpi=200, plot=p)
+```
+
+```{r gs_roi2, echo=FALSE, out.width = '100%', purl=FALSE}
+knitr::include_graphics("figs_dev/gs_roi2.png")
+```
+
+## Infer communication
+
+We pass the log-expression values and the cell coordinates, in micrometers, to *COMMOT*. The physical unit set in the previous vignette makes the signaling range a real distance: here, 250 µm.
+
+```{r , eval=FALSE}
+# Build AnnData: log-expression and coordinates
+ad <- AnnData(
+  X = Matrix::t(logcounts(gse_roi2)),
+  obsm = list(spatial = gs_coords(gse_roi2, unit = "um"))
+)
+ad <- ad$as_ReticulateAnnData()
+
+# Signaling range, in the units of the coordinates 
+# (here micrometers)
+dis_thr <- 250
+
+# Run CCC
+ct$tl$spatial_communication(ad,
+  database_name = "CellChatDB",
+  dis_thr = dis_thr,  
+  df_ligrec = db_question,
+  heteromeric = TRUE,
+  pathway_sum = TRUE,
+  heteromeric_rule = "min",
+  heteromeric_delimiter = "_")
+```
+
+## Add results to GraphSpaceExperiment
+
+*COMMOT* returns, for each cell, a sender and a receiver score for every LR pair and for the pathway as a whole. We add these tables to `colData()`, where their columns can be used by name in plots, as with any cell data.
+
+```{r , eval=FALSE}
+# Add CCC inference results to colData
+gse_roi2$sender <- ad$obsm$`commot-CellChatDB-sum-sender`
+gse_roi2$receiver <- ad$obsm$`commot-CellChatDB-sum-receiver`
+
+colnames(gse_roi2$sender)
+#>  [1] "s-TGFB3-ACVR1_TGFBR1_TGFBR2" "s-TGFB3-ACVR1C_TGFBR2"       "s-TGFB3-ACVR1B_TGFBR2"      
+#>  [4] "s-TGFB3-TGFBR1_TGFBR2"       "s-TGFB2-ACVR1_TGFBR1_TGFBR2" "s-TGFB2-ACVR1C_TGFBR2"      
+#>  [7] "s-TGFB2-ACVR1B_TGFBR2"       "s-TGFB2-TGFBR1_TGFBR2"       "s-TGFB1-ACVR1_TGFBR1_TGFBR2"
+#> [10] "s-TGFB1-ACVR1C_TGFBR2"       "s-TGFB1-ACVR1B_TGFBR2"       "s-TGFB1-TGFBR1_TGFBR2"      
+#> [13] "s-total-total"               "s-TGFb"  
+```
+
+*COMMOT* also keeps the signal sent from each cell to each other cell, as a cell-by-cell matrix. We take the strongest signals and set them as directed edges of the graph, from sender to receiver, with the cell types of both cells as edge attributes. The graph of cells now holds the inferred communication.
+
+```{r , eval=FALSE}
+# Signals sent from cell to cell for the pathway: senders (rows) to receivers (columns)
+P <- ad$obsp[[paste0("commot-CellChatDB-", pathway)]]
+e <- Matrix::summary(P)
+
+# Strongest 5% of signals between different cells
+e <- e[e$i != e$j & e$x > quantile(e$x, 0.95), ]
+
+# Set edges from sender to receiver
+gs_set_edges(gse_roi2, directed = TRUE) <- data.frame(
+  from = colnames(gse_roi2)[e$i],
+  to = colnames(gse_roi2)[e$j],
+  weight = e$x,
+  sender_type = gse_roi2$celltype[e$i],
+  receiver_type = gse_roi2$celltype[e$j])
+
+# The graph now holds the signals as directed, weighted edges
+gs_graph(gse_roi2)
+#> IGRAPH dc1b405 DNW- 8771 2134 -- 
+#> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n), arrowType (e/c), weight (e/n),
+#> | sender_type (e/x), receiver_type (e/x)
+#> + edges from dc1b405 (vertex names):
+#>  [1] cellid_000006823-1->cellid_000007979-1 cellid_000006823-1->cellid_000047132-1
+#>  [3] cellid_000006823-1->cellid_000048513-1 cellid_000006823-1->cellid_000049922-1
+#>  [5] cellid_000006823-1->cellid_000049976-1 cellid_000006823-1->cellid_000054938-1
+#>  [7] cellid_000006823-1->cellid_000054960-1 cellid_000007137-1->cellid_000048212-1
+#>  [9] cellid_000007137-1->cellid_000052835-1 cellid_000007137-1->cellid_000054012-1
+#> [11] cellid_000007137-1->cellid_000055027-1 cellid_000007781-1->cellid_000050042-1
+#> [13] cellid_000007781-1->cellid_000050426-1 cellid_000007781-1->cellid_000050428-1
+#> + ... omitted several edges
+```
+
+# Exploring the communication
+
+## Signals between cells
+
+The edges can now be drawn over the tissue: each arrow is a signal from a sending cell to a receiving one, colored by the sender's cell type.
+
+```{r , eval=FALSE}
+# Signals over the cell outlines, colored by sending cell type
+p <- ggplot(gse_roi2) +
+  geom_sf(aes(geometry = cellseg, fill = celltype),
+    colour = "white", lwd = 0.2, alpha = 0.2) +
+  geom_edgespace(aes(colour = sender_type), linewidth = 0.3,
+    curve = 0.2, arrow_size = 0.5) +
+  scale_fill_manual(values = ct_pal, guide = "none") +
+  scale_colour_manual(values = ct_pal, name = "Sender type") +
+  annotation_gspace_scalebar(box = TRUE) + 
+  guides(colour = guide_legend(override.aes = list(linewidth = 2))) +
+  my_theme
+
+p
+```
+
+```{r gs_roi3.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+# ggsave(filename = "./vignettes/articles/cards/gs_ccc_roi.png",
+#   height=3.5, width=3.5, units="in", device="png", dpi=200, 
+#   plot=p + theme(legend.position = "none"))
+
+ggsave(filename = "./vignettes/articles/figs_dev/gs_roi3.png",
+  height=6, width=7, units="in", device="png", dpi=200, plot=p)
+```
+
+```{r gs_roi3, echo=FALSE, out.width = '100%', purl=FALSE}
+knitr::include_graphics("figs_dev/gs_roi3.png")
+```
+
+## Signals between cell types
+
+The edges are data as well as lines on the plot: each records the cell types of its sender and receiver. Counting the edges by these two attributes gives the number of connections between cell types, among the strongest signals kept as edges.
+
+```{r , eval=FALSE}
+# Number of connections between cell types: senders (rows) to receivers (columns)
+links <- table(gs_edges(gse_roi2)[, c("sender_type", "receiver_type")])
+
+p <- ggplot(as.data.frame(links), 
+  aes(receiver_type, sender_type, fill = Freq)) +
+  geom_tile(colour = "white") +
+  geom_text(aes(label = Freq), size = 3, colour = "white") +
+  scale_fill_viridis_c(option = "H", end = 0.75, name = "Connections") +
+  labs(title = paste(pathway, "signaling between cell types"),
+    x = "Receiver cell type", y = "Sender cell type") +
+  coord_fixed() + theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+p
+```
+
+```{r gs_roi4.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+ggsave(filename = "./vignettes/articles/figs_dev/gs_roi4.png",
+  height=5, width=6, units="in", device="png", dpi=200, plot=p)
+```
+
+```{r gs_roi4, echo=FALSE, out.width = '80%', purl=FALSE}
+knitr::include_graphics("figs_dev/gs_roi4.png")
+```
+
+
+## Signaling by LR pair and cell type
+
+We average the sender and receiver scores per cell type, for each LR pair and for the pathway as a whole.
+
+```{r , eval=FALSE}
+# Cell type
+cl <- droplevels(gse_roi2$celltype)
+
+# Mean sender and receiver score per cell type (rows) and LR pair/pathway (columns)
+s_score_mean <- rowsum(gse_roi2$sender, cl) / as.vector(table(cl))
+r_score_mean <- rowsum(gse_roi2$receiver, cl) / as.vector(table(cl))
+
+# Drop the "total" column: with one pathway, it equals the pathway sum
+s_score_mean <- s_score_mean[, colnames(s_score_mean) != "s-total-total"]
+r_score_mean <- r_score_mean[, colnames(r_score_mean) != "r-total-total"]
+
+# Heatmap of LR pairs (rows) across cell types (columns)
+pheatmap(t(s_score_mean), main = "sender")
+
+# Heatmap of LR pairs (rows) across cell types (columns)
+pheatmap(t(r_score_mean), main = "receiver")
+```
+
+```{r gs_roi5.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+# Heatmaps of LR pairs (rows) across cell types (columns), side by side
+p1 <- pheatmap(t(s_score_mean), main = "sender", silent = TRUE, 
+  treeheight_row = 20, treeheight_col = 20)
+p2 <- pheatmap(t(r_score_mean), main = "receiver", silent = TRUE,
+  treeheight_row = 20, treeheight_col = 20)
+p <- wrap_elements(p1$gtable) + wrap_elements(p2$gtable)
+ggsave(filename = "./vignettes/articles/figs_dev/gs_roi5.png",
+  height=5, width=12, units="in", device="png", dpi=200, plot=p)
+```
+
+```{r gs_roi5, echo=FALSE, out.width = '100%', purl=FALSE}
+knitr::include_graphics("figs_dev/gs_roi5.png")
+```
+
+## Interactions between cell types
+
+Each LR pair links a sending cell type to a receiving one. Unlike the counts above, which come from individual signals, this view scores each link from the cell-type means: the mean of the sender's and the receiver's scores. We show the top 5% in a circos plot.
+
+```{r , eval=FALSE}
+library("CCPlotR")
+
+# Remove the "s-" / "r-" prefixes so both share column names
+colnames(s_score_mean) <- sub("^s-", "", colnames(s_score_mean))
+colnames(r_score_mean) <- sub("^r-", "", colnames(r_score_mean))
+
+# LR pairs only (drop pathway)
+lr <- grep("-", colnames(s_score_mean), value = TRUE)
+
+# One row per LR pair, source and target cell types
+df <- expand.grid(lr = lr,
+  source = rownames(s_score_mean),
+  target = rownames(r_score_mean),
+  stringsAsFactors = FALSE)
+
+# Split LR pair names into ligand and receptor
+df$ligand <- sub("-.*", "", df$lr)
+df$receptor <- sub("^[^-]*-", "", df$lr)
+
+# Interaction score: average of the source's sender and 
+# the target's receiver means
+df$score <- s_score_mean[cbind(df$source, df$lr)] + 
+  r_score_mean[cbind(df$target, df$lr)]
+df$score <- df$score / 2
+```
+
+```{r , eval=FALSE}
+# Top 5% of interactions
+df_top <- df[df$score > quantile(df$score, 0.95), ]
+
+# Circos plot of cell-cell interactions
+cc_circos(df_top)
+```
+
+```{r gs_roi6.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+png("./vignettes/articles/figs_dev/gs_roi6.png",
+  width = 6, height = 6, units = "in", res = 150)
+CCPlotR::cc_circos(df_top)
+dev.off()
+```
+
+```{r gs_roi6, echo=FALSE, out.width = '75%', purl=FALSE}
+knitr::include_graphics("figs_dev/gs_roi6.png")
+```
+
+
+## Spatial maps of sending and receiving
+
+Next, we map the pathway's sender and receiver scores onto the cell outlines. Cells with no signal are left transparent.
+
+```{r , eval=FALSE}
+library("rlang")
+
+# Set color palette for the scores
+cpal <- hcl.colors(100, palette = "Spectral", rev = TRUE)
+
+# Set sender/receiver names
+sender <- paste("s", pathway, sep="-")
+receiver <- paste("r", pathway, sep="-")
+
+p1 <- ggplot(gse_roi2) + 
+  geom_sf( aes(geometry = cellseg, fill = !!sym(sender),
+    alpha = as.numeric(!!sym(sender) > 0)), 
+    colour = "white", lwd = 0.5) +
+  geom_nodespace(colour = "grey70", size = 0.1, pch = 19) +
+  annotation_gspace_scalebar(box = TRUE) +
+  scale_fill_continuous(palette = cpal, 
+    limits = c(0, 2), oob = scales::squish, 
+    name = paste(pathway, "sender")) +
+  scale_alpha_identity() + my_theme
+
+p2 <- ggplot(gse_roi2) + 
+  geom_sf( aes(geometry = cellseg, fill = !!sym(receiver),
+    alpha = as.numeric(!!sym(receiver) > 0)), 
+    colour = "white", lwd = 0.5) +
+  geom_nodespace(colour = "grey70", size = 0.1, pch = 19) +
+  annotation_gspace_scalebar(box = TRUE) +
+  scale_fill_continuous(palette = cpal, 
+    limits = c(0, 2), oob = scales::squish, 
+    name = paste(pathway, "receiver")) +
+  scale_alpha_identity() + my_theme
+
+p1 + p2
+```
+
+```{r gs_roi7.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+p <- p1 + p2
+ggsave(filename = "./vignettes/articles/figs_dev/gs_roi7.png",
+  height=6, width=12, units="in", device="png", dpi=200, plot=p)
+```
+
+```{r gs_roi7, echo=FALSE, out.width = '100%', purl=FALSE}
+knitr::include_graphics("figs_dev/gs_roi7.png")
+```
+
+## Direction of signaling
+
+The cell-to-cell signals also tell where each cell sends its signal. For each sending cell, we take the center of its signal: the average position of its receivers, weighted by the signal each one receives. An arrow pointing from the cell toward this center shows where its signal goes. *COMMOT* provides a related summary with `communication_direction()` [@Cang2023], which by default averages the directions to each cell's five strongest receivers, regardless of their distance; it points toward the nearest partners and varies more from cell to cell. As with the sender and receiver scores, we store the vectors in `colData()`.
+
+```{r , eval=FALSE}
+# Signals sent from cell to cell for the pathway: senders (rows) to receivers (columns)
+P <- ad$obsp[[paste0("commot-CellChatDB-", pathway)]]
+
+# Signal vector of each cell (dx, dy): an offset from the cell toward its
+# receivers, each weighted by the signal it gets, so that the cells
+# receiving most of the signal pull the direction more
+xy <- gs_coords(gse_roi2)
+v <- as.matrix(P %*% xy) - Matrix::rowSums(P) * xy
+colnames(v) <- c("dx", "dy")
+
+# Store the signal vectors as cell data
+gse_roi2$signal_vector <- v
+```
+
+Each arrow points in the direction of the cell's signal vector. Its length shows the coherence of the signal: how consistently the receivers lie in that direction, from balanced around the cell (short) to all on one side (long). We use the squared coherence, which stresses senders whose receivers lie mostly on one side.
+
+```{r , eval=FALSE}
+# Coherence: 1 = all receivers on one side, 0 = balanced around the cell
+#--- One row per signal: sender (i), receiver (j) and signal (x)
+s <- Matrix::summary(P)
+#--- Distance from each sender to its receiver
+d <- sqrt(rowSums((xy[s$j, ] - xy[s$i, ])^2))
+#--- Total signal x distance of each cell: the maximum magnitude of its signal vector
+reach <- Matrix::rowSums(Matrix::sparseMatrix(s$i, s$j, x = s$x * d, dims = dim(P)))
+
+# Arrows on the sending cells: direction of the signal vector, with
+# magnitude stretched over the observed coherence range
+#--- Senders only: cells that send nothing, or only to themselves, have reach = 0
+ok <- reach > 0
+#--- Coherence of each sender (0 to 1): magnitude of v relative to its maximum
+coh <- sqrt(rowSums(v[ok, ]^2)) / reach[ok]
+#--- Direction vector of each sender: v divided by its magnitude
+u <- v[ok, ] / sqrt(rowSums(v[ok, ]^2))
+#--- Arrow magnitude, from squared coherence (stresses strongly one-sided senders)
+len <- scales::rescale(coh^2, to = c(0.01, 0.04))
+#--- Arrows from each cell (x, y): direction u, magnitude len
+dir <- data.frame(x = xy[ok, 1], y = xy[ok, 2],
+  xend = xy[ok, 1] + len * u[, 1],
+  yend = xy[ok, 2] + len * u[, 2])
+```
+
+We then draw the arrows over the cell outlines.
+
+```{r , eval=FALSE}
+# Direction of signaling from each sending cell
+p <- ggplot(gse_roi2) +
+  geom_sf(aes(geometry = cellseg, fill = celltype), 
+    colour = "white", lwd = 0.2) +
+  geom_segment(data = dir, aes(x, y, xend = xend, yend = yend), 
+    colour = "black", arrow = arrow(length = unit(0.2, "cm")), 
+    linewidth = 0.5, inherit.aes = FALSE) +
+  scale_fill_manual(values = ct_pal, name = "Cell type") +
+  labs(title = paste("Direction of", pathway, "signaling")) +
+  annotation_gspace_scalebar(box = TRUE) +
+  my_theme
+
+p
+```
+
+```{r gs_roi8.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+ggsave(filename = "./vignettes/articles/figs_dev/gs_roi8.png",
+  height=8, width=9, units="in", device="png", dpi=200, plot=p)
+```
+
+```{r gs_roi8, echo=FALSE, out.width = '100%', purl=FALSE}
+knitr::include_graphics("figs_dev/gs_roi8.png")
+```
+
+Each arrow accounts for all receivers within the signaling range (here 250 µm), so together the arrows show where the signal goes across the region; long arrows mark senders whose signal goes mostly one way.
+
+# Session information
+
+```{r label='Session information', eval=TRUE, echo=FALSE}
+sessionInfo()
+```
+
+# References
+

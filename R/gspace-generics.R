@@ -19,6 +19,11 @@ setGeneric("normalizeGraphSpace", function(gs, ...)
   package = "RGraphSpace"
 )
 
+setGeneric("denormalizeGraphSpace", function(gs, ...) 
+  standardGeneric("denormalizeGraphSpace"),
+  package = "RGraphSpace"
+)
+
 setGeneric("cropGraphSpace", function(gs, ...) 
   standardGeneric("cropGraphSpace"),
   package = "RGraphSpace"
@@ -66,6 +71,21 @@ setGeneric("gs_scale_factor", function(x)
 
 setGeneric("gs_scale_factor<-", function(x, value) 
   standardGeneric("gs_scale_factor<-"),
+  package = "RGraphSpace"
+)
+
+setGeneric("gs_coords_unit", function(x, ...)
+  standardGeneric("gs_coords_unit"),
+  package = "RGraphSpace"
+)
+
+setGeneric("gs_coords_unit<-", function(x, ..., value)
+  standardGeneric("gs_coords_unit<-"),
+  package = "RGraphSpace"
+)
+
+setGeneric("gs_coords_extent", function(x, ...)
+  standardGeneric("gs_coords_extent"),
   package = "RGraphSpace"
 )
 
@@ -119,6 +139,16 @@ setGeneric("gs_add_nodes<-", function(x, value)
   package = "RGraphSpace"
 )
 
+setGeneric("gs_payload",  function(x, ...) 
+  standardGeneric("gs_payload"),  
+  package = "RGraphSpace"
+)
+
+setGeneric("gs_payload<-", function(x, ..., value)
+  standardGeneric("gs_payload<-"),
+  package = "RGraphSpace"
+)
+
 setGeneric("gs_fdata", function(x) 
   standardGeneric("gs_fdata"),
   package = "RGraphSpace"
@@ -141,6 +171,16 @@ setGeneric("gs_features", function(x)
 
 setGeneric("gs_vcount", function(x) 
   standardGeneric("gs_vcount"),
+  package = "RGraphSpace"
+)
+
+setGeneric("gs_coords", function(x, ...) 
+  standardGeneric("gs_coords"),
+  package = "RGraphSpace"
+)
+
+setGeneric("gs_coords<-", function(x, ..., value)
+  standardGeneric("gs_coords<-"),
   package = "RGraphSpace"
 )
 
@@ -178,3 +218,71 @@ setGeneric("gs_geometry<-", function(x, ..., value)
   standardGeneric("gs_geometry<-"),
   package = "RGraphSpace"
 )
+
+setGeneric("gs_fdata_type", function(x) 
+  standardGeneric("gs_fdata_type"),
+  package = "RGraphSpace"
+)
+
+setGeneric("gs_fdata_type<-", function(x, value)
+  standardGeneric("gs_fdata_type<-"),
+  package = "RGraphSpace"
+)
+
+setGeneric("gs_set_edges",  function(x, value, ...) 
+  standardGeneric("gs_set_edges"),  
+  package = "RGraphSpace"
+)
+
+setGeneric("gs_set_edges<-", function(x, ..., value)
+  standardGeneric("gs_set_edges<-"),
+  package = "RGraphSpace"
+)
+
+#-------------------------------------------------------------------------------
+#' Trimming hook
+#'
+#' Called after nodes are removed from a \code{GraphSpace} object (e.g. by
+#' \code{cropGraphSpace()}, \code{gs_subset_nodes()} or \code{[}). Does nothing
+#' for a \code{GraphSpace}; extending classes can add a method to keep
+#' their own data aligned with the remaining nodes.
+#'
+#' @param x A \code{GraphSpace} object, after trimming.
+#' @param ... Not used.
+#' @return The object \code{x}.
+#' @keywords internal
+#' @export
+setGeneric("gs_after_trim", function(x, ...) 
+  standardGeneric("gs_after_trim"),
+  package = "RGraphSpace"
+)
+
+#' @rdname gs_after_trim
+#' @export
+setMethod("gs_after_trim", "GraphSpaceInterface", function(x, ...) x)
+
+
+#-------------------------------------------------------------------------------
+#' Node data hook
+#'
+#' Returns node data held by a class that extends \code{GraphSpaceInterface} 
+#' (e.g. cell data), as a data frame with one row per node and node names 
+#' as row names. Its atomic columns are available in \code{aes()} and become 
+#' node payloads in \code{as.GraphSpace()}; node attributes take
+#' precedence over columns with the same name. Returns \code{NULL} for a 
+#' \code{GraphSpace}.
+#'
+#' @param x An object extending \code{GraphSpaceInterface}.
+#' @param ... Not used.
+#' @return A data frame, or \code{NULL}.
+#' @keywords internal
+#' @export
+setGeneric("gs_node_data", function(x, ...) 
+  standardGeneric("gs_node_data"),
+  package = "RGraphSpace"
+)
+
+#' @rdname gs_node_data
+#' @export
+setMethod("gs_node_data", "GraphSpaceInterface", function(x, ...) NULL)
+

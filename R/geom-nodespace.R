@@ -12,7 +12,9 @@
 #'
 #' @param mapping Set of aesthetic mappings created by [ggplot2::aes()].
 #' These mappings override global aesthetics and are not inherited 
-#' from the top-level plot.
+#' from the top-level plot. Variables can name node attributes or features 
+#' (see \code{\link{gs_features}}), also as strings with the \code{.data} 
+#' pronoun, e.g. \code{aes(fill = .data[[gene]])}.
 #' 
 #' @param data The data to be displayed in this layer. It can be a 
 #' \link{GraphSpace} object, an \link[igraph]{igraph} object, or the 
@@ -291,14 +293,17 @@ nodespace_handler <- function(mapping = NULL) {
     vars <- .detect_mapping_vars(mapping)
     if ( inherits(data, c("igraph", "layout_ggraph")) ) {
       data <- gs_nodes(GraphSpace(data, verbose = FALSE), render = TRUE)
-    } else if (inherits(data, "GraphSpace")){
+    } else if (inherits(data, c("GraphSpaceInterface", "GraphSpaceRender"))){
+      # As layer data, nodes also carry the node data, as in ggplot()
+      if (inherits(data, "GraphSpaceInterface")) data <- .gs_render_fortify(data)
       data <- gs_nodes(data, vars = vars, render = TRUE)
-    } else if (inherits(data, "gs_nodes")){
+    } else if (inherits(data, "gspace_data")){
       graph <- attr(data, ".gs_graph")
-      if(inherits(graph, "GraphSpace")){
+      if ( inherits(graph, c("GraphSpaceInterface", "GraphSpaceRender")) ){
         data <- gs_nodes(graph, vars = vars, render = TRUE)
       }
-    } else {
+    }
+    if (!inherits(data, "gs_nodes")){
       rlang::abort(
         message = c(
           "x" = "`nodespace_handler()` received an unsupported object type.",
@@ -307,9 +312,9 @@ nodespace_handler <- function(mapping = NULL) {
         )
       )
     }
-    
     data
   }
+  
   attr(fn, "gs_handler_type") <- "node"
   class(fn) <- c("nodespace_handler", class(fn))
   fn
@@ -322,10 +327,45 @@ nodespace_handler <- function(mapping = NULL) {
   }
   vars <- unique(unlist(
     lapply(mapping, function(x) {
-      tryCatch(all.vars(x), error = function(e) character())
+      tryCatch(.gs_expr_vars(x), error = function(e) character())
     })
   ))
   vars
+}
+
+#-------------------------------------------------------------------------------
+# Names an expression or quosure refers to: its variables, as all.vars(), 
+# with columns named through the .data pronoun (.data$x, .data[["x"]], or 
+# .data[[var]], with 'var' evaluated in the quosure's environment) in place 
+# of '.data' and of the variables used to name them
+.gs_expr_vars <- function(x) {
+  env <- if (rlang::is_quosure(x)) rlang::quo_get_env(x) else emptyenv()
+  expr <- if (rlang::is_quosure(x)) rlang::quo_get_expr(x) else x
+  vars <- character()
+  walk <- function(e) {
+    if (is.symbol(e)) {
+      nm <- as.character(e)
+      if (nzchar(nm) && nm != ".data") vars <<- c(vars, nm)
+    } else if (is.call(e)) {
+      if (length(e) == 3L && identical(e[[2L]], quote(.data))) {
+        if (identical(e[[1L]], quote(`$`))) {
+          vars <<- c(vars, as.character(e[[3L]]))
+          return(invisible())
+        }
+        if (identical(e[[1L]], quote(`[[`))) {
+          nm <- tryCatch(eval(e[[3L]], env), error = function(err) NULL)
+          if (is.character(nm) && length(nm) == 1L) vars <<- c(vars, nm)
+          return(invisible())
+        }
+      }
+      # as all.vars(), function names are not variables
+      if (is.call(e[[1L]])) walk(e[[1L]])
+      for (a in as.list(e)[-1L]) walk(a)
+    }
+    invisible()
+  }
+  walk(expr)
+  unique(vars)
 }
 
 #-------------------------------------------------------------------------------
@@ -487,7 +527,7 @@ GeomNodeSpace <- ggproto(
     label_size = 3,
     label_colour = "grey10"
   ),
-  
+  # .size_unit: grid unit name for node sizes, e.g. "npc"
   draw_panel = function(self, data, panel_params, coord, 
     na.rm = FALSE, .size_unit = "npc", raster = FALSE, 
     dpi = NULL, dev = "cairo", scale = 1) {

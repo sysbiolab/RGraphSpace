@@ -15,10 +15,10 @@ environment. Both forms are equivalent.
 ## Usage
 
 ``` r
-# S4 method for class 'GraphSpace'
+# S4 method for class 'GraphSpaceInterface'
 gs_add_edges(x, value, ...)
 
-# S4 method for class 'GraphSpace'
+# S4 method for class 'GraphSpaceInterface'
 gs_add_edges(x) <- value
 ```
 

@@ -8,7 +8,7 @@
 An S4 class object.
 }
 \description{
-GraphSpace: An S4 class for igraph objects
+Extends \code{\link{GraphSpaceInterface-class}}.
 }
 \section{Slots}{
 

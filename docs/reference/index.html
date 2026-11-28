@@ -5,7 +5,7 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Package index"><style>
+</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><script src="../extra.js"></script><meta property="og:title" content="Package index"><style>
   .contents h1, .page-header h1 {
     font-size: 2.2rem !important;
     font-weight: 700 !important;
@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.7</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.8</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,6 +53,7 @@
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
     <li><a class="dropdown-item" href="../articles/mapping-images.html">Mapping graphs to images</a></li>
+    <li><a class="dropdown-item" href="../articles/physical-scales.html">Metric scales and scale bars</a></li>
     <li><a class="dropdown-item" href="../articles/interoperability.html">Interoperability: ggraph &amp; sf</a></li>
     <li><a class="dropdown-item" href="../articles/interactive.html">Interactive visualization</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -62,6 +63,7 @@
     <li><a class="dropdown-item" href="../articles/spatial-segmentation1.html">Spatial segmentation with Seurat</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-segmentation2.html">Spatial segmentation with SpatialExperiment</a></li>
     <li><a class="dropdown-item" href="../articles/nested-geometries.html">Nested geometries and high-resolution images</a></li>
+    <li><a class="dropdown-item" href="../articles/spatial-roi-analysis.html">Downstream analysis of a spatial region of interest</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Index</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -98,17 +100,17 @@
 
         <dt>
 
+          <code><a href="GraphSpaceInterface-class.html">GraphSpaceInterface-class</a></code>
+
+        </dt>
+        <dd>GraphSpaceInterface: virtual class for graph-space objects</dd>
+
+        <dt>
+
           <code><a href="GraphSpace-methods.html">GraphSpace(<i>&lt;ANY&gt;</i>)</a></code> <code><a href="GraphSpace-methods.html">GraphSpace(<i>&lt;data.frame&gt;</i>)</a></code>
 
         </dt>
         <dd>Create a GraphSpace object</dd>
-
-        <dt>
-
-          <code><a href="as.GraphSpace.html">as.GraphSpace()</a></code>
-
-        </dt>
-        <dd>Convert objects to GraphSpace</dd>
 
         <dt>
 
@@ -119,33 +121,19 @@
 
         <dt>
 
-          <code><a href="updateGraphSpace.html">updateGraphSpace(<i>&lt;GraphSpace&gt;</i>)</a></code>
+          <code><a href="updateGraphSpace.html">updateGraphSpace(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="updateGraphSpace.html">updateGraphSpace(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
 
         </dt>
         <dd>Update a GraphSpace object</dd>
 
         <dt>
 
-          <code><a href="normalizeGraphSpace-methods.html">normalizeGraphSpace(<i>&lt;GraphSpace&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Normalize node coordinates to graph and image spaces</dd>
-
-        <dt>
-
-          <code><a href="GraphSpace-transform.html">cropGraphSpace(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-transform.html">flipGraphSpace(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-transform.html">rotateGraphSpace(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-transform.html">transposeGraphSpace(<i>&lt;GraphSpace&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Crop, rotate, flip, and transpose a GraphSpace</dd>
-
-        <dt>
-
-          <code><a href="summary-GraphSpace-method.html">summary(<i>&lt;GraphSpace&gt;</i>)</a></code>
+          <code><a href="summary-GraphSpaceInterface-method.html">summary(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
 
         </dt>
         <dd>Summarise a GraphSpace object</dd>
       </dl></div><div class="section level2">
-      <h2 id="accessors">Accessors<a class="anchor" aria-label="anchor" href="#accessors"></a></h2>
+      <h2 id="node-and-edge-attributes">Node and edge attributes<a class="anchor" aria-label="anchor" href="#node-and-edge-attributes"></a></h2>
 
 
 
@@ -156,63 +144,33 @@
 
       <dl><dt>
 
-          <code><a href="GraphSpace-accessors.html">names(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">gs_names(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">gs_nodes(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">gs_edges(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">gs_image(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">`gs_image&lt;-`(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">gs_image_maxpixels(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">`gs_image_maxpixels&lt;-`(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">gs_graph(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">gs_fdata(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">`gs_fdata&lt;-`(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">gs_nfeatures(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">gs_features(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">as.igraph(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">gs_vcount(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">gs_ecount(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">gs_scale_factor(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">`gs_scale_factor&lt;-`(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">gs_geometry(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">`gs_geometry&lt;-`(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">`$`(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">`$&lt;-`(<i>&lt;GraphSpace&gt;</i>)</a></code>
+          <code><a href="GraphSpace-attributes.html">gs_vertex_attr(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-attributes.html">`gs_vertex_attr&lt;-`(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-attributes.html">gs_edge_attr(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-attributes.html">`gs_edge_attr&lt;-`(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
 
         </dt>
-        <dd>Accessors for GraphSpace objects</dd>
-      </dl></div><div class="section level2">
-      <h2 id="graph-manipulation">Graph manipulation<a class="anchor" aria-label="anchor" href="#graph-manipulation"></a></h2>
-
-
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="gs_subset.html">gs_subset_nodes()</a></code> <code><a href="gs_subset.html">gs_subset_edges()</a></code>
-
-        </dt>
-        <dd>Filter nodes and edges in a GraphSpace object</dd>
+        <dd>Attribute utilities for GraphSpace objects</dd>
 
         <dt>
 
-          <code><a href="gs_add_nodes.html">gs_add_nodes(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="gs_add_nodes.html">`gs_add_nodes&lt;-`(<i>&lt;GraphSpace&gt;</i>)</a></code>
+          <code><a href="gs_add_nodes.html">gs_add_nodes(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="gs_add_nodes.html">`gs_add_nodes&lt;-`(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
 
         </dt>
         <dd>Add nodes to a GraphSpace object</dd>
 
         <dt>
 
-          <code><a href="gs_add_edges.html">gs_add_edges(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="gs_add_edges.html">`gs_add_edges&lt;-`(<i>&lt;GraphSpace&gt;</i>)</a></code>
+          <code><a href="gs_add_edges.html">gs_add_edges(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="gs_add_edges.html">`gs_add_edges&lt;-`(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
 
         </dt>
         <dd>Add edges to a GraphSpace object</dd>
 
         <dt>
 
-          <code><a href="gs_compute.html">gs_compute()</a></code>
+          <code><a href="gs_set_edges.html">gs_set_edges(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="gs_set_edges.html">`gs_set_edges&lt;-`(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
 
         </dt>
-        <dd>Apply igraph functions to the graph inside a GraphSpace</dd>
-
-        <dt>
-
-          <code><a href="GraphSpace-subscript.html">`[`(<i>&lt;GraphSpace&gt;</i>,<i>&lt;ANY&gt;</i>,<i>&lt;ANY&gt;</i>,<i>&lt;ANY&gt;</i>)</a></code> <code><a href="GraphSpace-subscript.html">`[[`(<i>&lt;GraphSpace&gt;</i>,<i>&lt;ANY&gt;</i>,<i>&lt;ANY&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Subscript operators for GraphSpace objects</dd>
-
-        <dt>
-
-          <code><a href="GraphSpace-attributes.html">gs_vertex_attr(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-attributes.html">`gs_vertex_attr&lt;-`(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-attributes.html">gs_edge_attr(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-attributes.html">`gs_edge_attr&lt;-`(<i>&lt;GraphSpace&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Attribute utilities for GraphSpace objects</dd>
+        <dd>Set the edges of a GraphSpace object</dd>
       </dl></div><div class="section level2">
-      <h2 id="features">Features<a class="anchor" aria-label="anchor" href="#features"></a></h2>
+      <h2 id="graph-related-accessors">Graph-related accessors<a class="anchor" aria-label="anchor" href="#graph-related-accessors"></a></h2>
 
 
 
@@ -223,12 +181,28 @@
 
       <dl><dt>
 
-          <code><a href="gs_features-utils.html">gs_fetch_features()</a></code> <code><a href="gs_features-utils.html">gs_add_features()</a></code>
+          <code><a href="GraphSpace-accessors.html">dimnames(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">gs_names(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">gs_vcount(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">gs_ecount(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">gs_graph(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">as.igraph(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">gs_nodes(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-accessors.html">gs_edges(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Accessors for GraphSpace objects</dd>
+      </dl></div><div class="section level2">
+      <h2 id="feature-related-accessors">Feature-related accessors<a class="anchor" aria-label="anchor" href="#feature-related-accessors"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="GraphSpace-features.html">gs_fdata(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-features.html">`gs_fdata&lt;-`(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-features.html">gs_nfeatures(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-features.html">gs_features(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-features.html">`gs_fdata&lt;-`(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-features.html">gs_fdata_type(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-features.html">`gs_fdata_type&lt;-`(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-features.html">gs_fetch_features()</a></code> <code><a href="GraphSpace-features.html">gs_add_features()</a></code>
 
         </dt>
         <dd>Manipulate node features in a GraphSpace object</dd>
       </dl></div><div class="section level2">
-      <h2 id="geometry-manipulation">Geometry manipulation<a class="anchor" aria-label="anchor" href="#geometry-manipulation"></a></h2>
+      <h2 id="image-related-accessors">Image-related accessors<a class="anchor" aria-label="anchor" href="#image-related-accessors"></a></h2>
 
 
 
@@ -239,10 +213,116 @@
 
       <dl><dt>
 
-          <code><a href="geometry-methods.html">normalizeGeometry(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="geometry-methods.html">fitGeometry(<i>&lt;GraphSpace&gt;</i>)</a></code>
+          <code><a href="GraphSpace-image.html">gs_image(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-image.html">`gs_image&lt;-`(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-image.html">gs_image_maxpixels(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-image.html">`gs_image_maxpixels&lt;-`(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Get or set the image of a GraphSpace object</dd>
+      </dl></div><div class="section level2">
+      <h2 id="payload-and-geometry-accessors">Payload and geometry accessors<a class="anchor" aria-label="anchor" href="#payload-and-geometry-accessors"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="GraphSpace-payload.html">gs_payload(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-payload.html">`gs_payload&lt;-`(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Get or set node payloads</dd>
+
+        <dt>
+
+          <code><a href="GraphSpace-geometry.html">gs_geometry(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-geometry.html">`gs_geometry&lt;-`(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Get or set node geometry</dd>
+      </dl></div><div class="section level2">
+      <h2 id="subscript-and-extraction-operators">Subscript and extraction operators<a class="anchor" aria-label="anchor" href="#subscript-and-extraction-operators"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="GraphSpace-subscript.html">`[`(<i>&lt;GraphSpace&gt;</i>,<i>&lt;ANY&gt;</i>,<i>&lt;ANY&gt;</i>,<i>&lt;ANY&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Subscript operator for GraphSpace objects</dd>
+
+        <dt>
+
+          <code><a href="GraphSpace-extraction.html">`[[`(<i>&lt;GraphSpace&gt;</i>,<i>&lt;ANY&gt;</i>,<i>&lt;ANY&gt;</i>)</a></code> <code><a href="GraphSpace-extraction.html">`[[&lt;-`(<i>&lt;GraphSpace&gt;</i>,<i>&lt;ANY&gt;</i>,<i>&lt;ANY&gt;</i>,<i>&lt;ANY&gt;</i>)</a></code> <code><a href="GraphSpace-extraction.html">`$`(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-extraction.html">`$&lt;-`(<i>&lt;GraphSpace&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Extraction operators for node attributes and payloads</dd>
+
+        <dt>
+
+          <code><a href="gs_subset.html">gs_subset_nodes()</a></code> <code><a href="gs_subset.html">gs_subset_edges()</a></code>
+
+        </dt>
+        <dd>Filter nodes and edges in a GraphSpace object</dd>
+      </dl></div><div class="section level2">
+      <h2 id="coordinate-transformations">Coordinate transformations<a class="anchor" aria-label="anchor" href="#coordinate-transformations"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="normalizeGraphSpace-methods.html">normalizeGraphSpace(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="normalizeGraphSpace-methods.html">denormalizeGraphSpace(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Normalize node coordinates to graph and image spaces</dd>
+
+        <dt>
+
+          <code><a href="GraphSpace-transform.html">cropGraphSpace(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-transform.html">flipGraphSpace(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-transform.html">rotateGraphSpace(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-transform.html">transposeGraphSpace(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Crop, rotate, flip, and transpose a GraphSpace</dd>
+
+        <dt>
+
+          <code><a href="geometry-methods.html">normalizeGeometry(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="geometry-methods.html">fitGeometry(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
 
         </dt>
         <dd>Normalize or fit node geometry</dd>
+      </dl></div><div class="section level2">
+      <h2 id="coordinate-scales">Coordinate scales<a class="anchor" aria-label="anchor" href="#coordinate-scales"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="GraphSpace-coords.html">gs_coords(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-coords.html">`gs_coords&lt;-`(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-coords.html">gs_scale_factor(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-coords.html">`gs_scale_factor&lt;-`(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Get or set node coordinates</dd>
+
+        <dt>
+
+          <code><a href="GraphSpace-unit.html">`gs_coords_unit&lt;-`(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-unit.html">gs_coords_unit(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-unit.html">gs_coords_extent(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Get or set the physical unit of a GraphSpace object</dd>
       </dl></div><div class="section level2">
       <h2 id="ggplot-integration">ggplot2 integration<a class="anchor" aria-label="anchor" href="#ggplot-integration"></a></h2>
 
@@ -255,7 +335,7 @@
 
       <dl><dt>
 
-          <code><a href="ggplot-GraphSpace.html">ggplot(<i>&lt;GraphSpace&gt;</i>)</a></code>
+          <code><a href="ggplot-GraphSpace.html">ggplot(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="ggplot-GraphSpace.html">gs_ggplot()</a></code> <code><a href="ggplot-GraphSpace.html">gs_fortify()</a></code>
 
         </dt>
         <dd>Using ggplot2 with GraphSpace objects</dd>
@@ -356,6 +436,13 @@
 
         </dt>
         <dd>Annotate a GraphSpace Plot with an Image</dd>
+
+        <dt>
+
+          <code><a href="annotation_gspace_scalebar.html">annotation_gspace_scalebar()</a></code>
+
+        </dt>
+        <dd>Add a scale bar to a GraphSpace plot</dd>
       </dl></div><div class="section level2">
       <h2 id="plotting">Plotting<a class="anchor" aria-label="anchor" href="#plotting"></a></h2>
 
@@ -368,14 +455,14 @@
 
       <dl><dt>
 
-          <code><a href="plotGraphSpace-methods.html">plotGraphSpace(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="plotGraphSpace-methods.html">plotGraphSpace(<i>&lt;igraph&gt;</i>)</a></code> <code><a href="plotGraphSpace-methods.html">plotGraphSpace(<i>&lt;tbl_graph&gt;</i>)</a></code> <code><a href="plotGraphSpace-methods.html">plotGraphSpace(<i>&lt;gs_graph&gt;</i>)</a></code>
+          <code><a href="plotGraphSpace-methods.html">plotGraphSpace(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="plotGraphSpace-methods.html">plotGraphSpace(<i>&lt;igraph&gt;</i>)</a></code> <code><a href="plotGraphSpace-methods.html">plotGraphSpace(<i>&lt;tbl_graph&gt;</i>)</a></code> <code><a href="plotGraphSpace-methods.html">plotGraphSpace(<i>&lt;gs_graph&gt;</i>)</a></code>
 
         </dt>
         <dd>Wrapper function to plot GraphSpace objects in ggplot2</dd>
 
         <dt>
 
-          <code><a href="plot.GraphSpace.html">plot(<i>&lt;GraphSpace&gt;</i>)</a></code>
+          <code><a href="plot.GraphSpaceInterface.html">plot(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
 
         </dt>
         <dd>Plot GraphSpace objects</dd>
@@ -407,6 +494,20 @@
 
       <dl><dt>
 
+          <code><a href="gs_compute.html">gs_compute()</a></code>
+
+        </dt>
+        <dd>Apply igraph functions to the graph inside a GraphSpace</dd>
+
+        <dt>
+
+          <code><a href="gs_distances.html">gs_distances()</a></code>
+
+        </dt>
+        <dd>Distances between nodes</dd>
+
+        <dt>
+
           <code><a href="as_colorraster.html">as_colorraster()</a></code>
 
         </dt>
@@ -425,6 +526,29 @@
 
         </dt>
         <dd>Build regular polygons</dd>
+      </dl></div><div class="section level2">
+      <h2 id="import-and-export">Import and export<a class="anchor" aria-label="anchor" href="#import-and-export"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="as.GraphSpace.html">as.GraphSpace()</a></code>
+
+        </dt>
+        <dd>Convert objects to GraphSpace</dd>
+
+        <dt>
+
+          <code><a href="GraphSpace-export.html">gs_to_spe()</a></code> <code><a href="GraphSpace-export.html">gs_to_sfe()</a></code> <code><a href="GraphSpace-export.html">gs_to_sce()</a></code> <code><a href="GraphSpace-export.html">gs_to_seurat()</a></code> <code><a href="GraphSpace-export.html">as.Seurat(<i>&lt;GraphSpace&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Convert GraphSpace objects to SpatialExperiment, SpatialFeatureExperiment, SingleCellExperiment or Seurat</dd>
       </dl></div><div class="section level2">
       <h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a></h2>
 
@@ -511,7 +635,7 @@
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer></div>

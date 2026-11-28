@@ -16,7 +16,8 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Using RGraphSpace with High-Dimensional Data">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<script src="../extra.js"></script><meta property="og:title" content="Using RGraphSpace with High-Dimensional Data">
 <style>
   .contents h1, .page-header h1 {
     font-size: 2.2rem !important;
@@ -44,7 +45,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.7</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.8</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +70,7 @@
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
     <li><a class="dropdown-item" href="../articles/mapping-images.html">Mapping graphs to images</a></li>
+    <li><a class="dropdown-item" href="../articles/physical-scales.html">Metric scales and scale bars</a></li>
     <li><a class="dropdown-item" href="../articles/interoperability.html">Interoperability: ggraph &amp; sf</a></li>
     <li><a class="dropdown-item" href="../articles/interactive.html">Interactive visualization</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -78,6 +80,7 @@
     <li><a class="dropdown-item" href="../articles/spatial-segmentation1.html">Spatial segmentation with Seurat</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-segmentation2.html">Spatial segmentation with SpatialExperiment</a></li>
     <li><a class="dropdown-item" href="../articles/nested-geometries.html">Nested geometries and high-resolution images</a></li>
+    <li><a class="dropdown-item" href="../articles/spatial-roi-analysis.html">Downstream analysis of a spatial region of interest</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Index</a></li>
@@ -105,7 +108,7 @@
                         <h4 data-toc-skip class="author">Sysbiolab
 Team</h4>
             
-            <h4 data-toc-skip class="date">2026-10-19</h4>
+            <h4 data-toc-skip class="date">2026-11-28</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sysbiolab/RGraphSpace/blob/HEAD/vignettes/articles/high-dimensional.Rmd" class="external-link"><code>vignettes/articles/high-dimensional.Rmd</code></a></small>
       <div class="d-none name"><code>high-dimensional.Rmd</code></div>
@@ -113,7 +116,7 @@ Team</h4>
 
     
     
-<p><strong>Package</strong>: RGraphSpace 1.5.7 <br></p>
+<p><strong>Package</strong>: RGraphSpace 1.5.8 <br></p>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
@@ -149,7 +152,7 @@ Before proceeding, ensure that all packages described in the <a href="install.ht
 installed.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Check versions</span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"RGraphSpace"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="st">"1.5.7"</span><span class="op">)</span><span class="op">{</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"RGraphSpace"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="st">"1.5.8"</span><span class="op">)</span><span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"Need to update 'RGraphSpace' for this vignette"</span><span class="op">)</span></span>
 <span>  <span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"sysbiolab/RGraphSpace"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -222,7 +225,7 @@ data</em></a> section).</p>
 <span><span class="co">#&gt; + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n), orig.ident</span></span>
 <span><span class="co">#&gt; | (v/x), nCount_RNA (v/n), nFeature_RNA (v/n), seurat_annotations (v/x), percent.mt</span></span>
 <span><span class="co">#&gt; | (v/n), RNA_snn_res.0.5 (v/x), seurat_clusters (v/x), arrowType (e/n)</span></span>
-<span><span class="co">#&gt; + features: 13714 (AL627309.1, AP006222.2, RP11-206L10.2, RP11-206L10.9, ...)</span></span>
+<span><span class="co">#&gt; + features: 13714 (AL627309.1, AP006222.2, RP11-206L10.2, ...) from logcounts</span></span>
 <span><span class="co">#&gt; + samples: 2638 (AAACATACAACCAC, AAACATTGAGCTAC, ...)</span></span>
 <span><span class="co">#&gt; + node spatial boundaries: raw graph</span></span>
 <span><span class="co">#&gt; | x: [-9, 13] (cols)</span></span>
@@ -289,7 +292,7 @@ tutorial.</p>
 <span></span>
 <span><span class="co"># Add high-dimensional feature data</span></span>
 <span><span class="co"># Stored separately for lazy aesthetic mapping</span></span>
-<span><span class="fu"><a href="../reference/GraphSpace-accessors.html">gs_fdata</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu">SeuratObject</span><span class="fu">::</span><span class="fu"><a href="https://satijalab.github.io/seurat-object/reference/Layers.html" class="external-link">LayerData</a></span><span class="op">(</span><span class="va">seurat_obj</span>, layer <span class="op">=</span> <span class="st">"data"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/GraphSpace-features.html">gs_fdata</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu">SeuratObject</span><span class="fu">::</span><span class="fu"><a href="https://satijalab.github.io/seurat-object/reference/Layers.html" class="external-link">LayerData</a></span><span class="op">(</span><span class="va">seurat_obj</span>, layer <span class="op">=</span> <span class="st">"data"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Optional: normalize node coordinates</span></span>
 <span><span class="va">gs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/normalizeGraphSpace-methods.html">normalizeGraphSpace</a></span><span class="op">(</span><span class="va">gs</span>, mar <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span></code></pre></div>
@@ -297,7 +300,7 @@ tutorial.</p>
 <div class="section level2">
 <h2 id="session-information">Session information<a class="anchor" aria-label="anchor" href="#session-information"></a>
 </h2>
-<pre><code><span><span class="co">#&gt; R version 4.6.1 (2026-06-24)</span></span>
+<pre><code><span><span class="co">#&gt; R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>
 <span><span class="co">#&gt; Running under: Ubuntu 24.04.5 LTS</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -322,53 +325,46 @@ tutorial.</p>
 <span><span class="co">#&gt; other attached packages:</span></span>
 <span><span class="co">#&gt;  [1] patchwork_1.3.2           stxBrain.SeuratData_0.1.2</span></span>
 <span><span class="co">#&gt;  [3] ssHippo.SeuratData_3.1.4  pbmc3k.SeuratData_3.1.4  </span></span>
-<span><span class="co">#&gt;  [5] SeuratData_0.2.2.9002     Seurat_5.5.1.9001        </span></span>
-<span><span class="co">#&gt;  [7] SeuratObject_5.4.0        sp_2.2-1                 </span></span>
-<span><span class="co">#&gt;  [9] RGraphSpace_1.5.7         ggplot2_4.0.3            </span></span>
+<span><span class="co">#&gt;  [5] SeuratData_0.2.2.9002     Seurat_6.0.1             </span></span>
+<span><span class="co">#&gt;  [7] SeuratObject_5.4.0        sp_2.2-4                 </span></span>
+<span><span class="co">#&gt;  [9] RGraphSpace_1.5.8         ggplot2_4.0.4            </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
-<span><span class="co">#&gt;   [1] RColorBrewer_1.1-3     rstudioapi_0.19.0      jsonlite_2.0.0        </span></span>
-<span><span class="co">#&gt;   [4] magrittr_2.0.5         spatstat.utils_3.2-3   ggbeeswarm_0.7.3      </span></span>
-<span><span class="co">#&gt;   [7] farver_2.1.2           rmarkdown_2.32         fs_2.1.0              </span></span>
-<span><span class="co">#&gt;  [10] ragg_1.5.2             vctrs_0.7.3            ROCR_1.0-12           </span></span>
-<span><span class="co">#&gt;  [13] spatstat.explore_3.8-1 htmltools_0.5.9        sass_0.4.10           </span></span>
-<span><span class="co">#&gt;  [16] sctransform_0.4.3      parallelly_1.47.0      KernSmooth_2.23-27    </span></span>
-<span><span class="co">#&gt;  [19] bslib_0.11.0           htmlwidgets_1.6.4      desc_1.4.3            </span></span>
-<span><span class="co">#&gt;  [22] ica_1.0-3              fontawesome_0.5.3      plyr_1.8.9            </span></span>
-<span><span class="co">#&gt;  [25] plotly_4.12.0          zoo_1.8-15             cachem_1.1.0          </span></span>
-<span><span class="co">#&gt;  [28] igraph_2.3.4           mime_0.13              lifecycle_1.0.5       </span></span>
-<span><span class="co">#&gt;  [31] pkgconfig_2.0.3        Matrix_1.7-6           R6_2.6.1              </span></span>
-<span><span class="co">#&gt;  [34] fastmap_1.2.0          fitdistrplus_1.2-6     future_1.70.0         </span></span>
-<span><span class="co">#&gt;  [37] shiny_1.14.0           digest_0.6.39          tensor_1.5.1          </span></span>
-<span><span class="co">#&gt;  [40] RSpectra_0.16-2        irlba_2.3.7            textshaping_1.0.5     </span></span>
-<span><span class="co">#&gt;  [43] progressr_0.19.0       spatstat.sparse_3.2-0  httr_1.4.8            </span></span>
-<span><span class="co">#&gt;  [46] polyclip_1.10-7        abind_1.4-8            compiler_4.6.1        </span></span>
-<span><span class="co">#&gt;  [49] withr_3.0.3            S7_0.2.2               fastDummies_1.7.6     </span></span>
-<span><span class="co">#&gt;  [52] MASS_7.3-66            rappdirs_0.3.4         tools_4.6.1           </span></span>
-<span><span class="co">#&gt;  [55] vipor_0.4.7            lmtest_0.9-40          otel_0.2.0            </span></span>
-<span><span class="co">#&gt;  [58] beeswarm_0.4.0         httpuv_1.6.17          future.apply_1.20.2   </span></span>
-<span><span class="co">#&gt;  [61] goftest_1.2-3          glue_1.8.1             nlme_3.1-171          </span></span>
-<span><span class="co">#&gt;  [64] promises_1.5.0         grid_4.6.1             Rtsne_0.17            </span></span>
-<span><span class="co">#&gt;  [67] cluster_2.1.8.2        reshape2_1.4.5         generics_0.1.4        </span></span>
-<span><span class="co">#&gt;  [70] gtable_0.3.6           spatstat.data_3.1-9    tidyr_1.3.2           </span></span>
-<span><span class="co">#&gt;  [73] data.table_1.18.4      tidygraph_1.3.1        spatstat.geom_3.8-1   </span></span>
-<span><span class="co">#&gt;  [76] RcppAnnoy_0.0.23       ggrepel_0.9.8          RANN_2.6.2            </span></span>
-<span><span class="co">#&gt;  [79] pillar_1.11.1          stringr_1.6.0          spam_2.11-4           </span></span>
-<span><span class="co">#&gt;  [82] RcppHNSW_0.7.0         later_1.4.8            splines_4.6.1         </span></span>
-<span><span class="co">#&gt;  [85] dplyr_1.2.1            lattice_0.23-1         survival_3.8-12       </span></span>
-<span><span class="co">#&gt;  [88] deldir_2.0-4           tidyselect_1.2.1       miniUI_0.1.2          </span></span>
-<span><span class="co">#&gt;  [91] pbapply_1.7-4          knitr_1.51             gridExtra_2.3.1       </span></span>
-<span><span class="co">#&gt;  [94] scattermore_1.2        xfun_0.59              matrixStats_1.5.0     </span></span>
-<span><span class="co">#&gt;  [97] stringi_1.8.9          lazyeval_0.2.3         yaml_2.3.12           </span></span>
-<span><span class="co">#&gt; [100] evaluate_1.0.5         codetools_0.2-20       tibble_3.3.1          </span></span>
-<span><span class="co">#&gt; [103] cli_3.6.6              uwot_0.2.4             xtable_1.8-8          </span></span>
-<span><span class="co">#&gt; [106] reticulate_1.46.0      systemfonts_1.3.2      jquerylib_0.1.4       </span></span>
-<span><span class="co">#&gt; [109] dichromat_2.0-1        Rcpp_1.1.2             globals_0.19.1        </span></span>
-<span><span class="co">#&gt; [112] spatstat.random_3.5-0  png_0.1-9              ggrastr_1.0.2         </span></span>
-<span><span class="co">#&gt; [115] spatstat.univar_3.2-0  parallel_4.6.1         pkgdown_2.2.0         </span></span>
-<span><span class="co">#&gt; [118] dotCall64_1.2          listenv_1.0.0          viridisLite_0.4.3     </span></span>
-<span><span class="co">#&gt; [121] scales_1.4.0           ggridges_0.5.7         crayon_1.5.3          </span></span>
-<span><span class="co">#&gt; [124] purrr_1.2.2            rlang_1.3.0            cowplot_1.2.0</span></span></code></pre>
+<span><span class="co">#&gt;   [1] DBI_1.3.0           pbapply_1.7-5       gridExtra_2.3.1    </span></span>
+<span><span class="co">#&gt;   [4] rlang_1.3.0         magrittr_2.0.5      RcppAnnoy_0.0.23   </span></span>
+<span><span class="co">#&gt;   [7] otel_0.3.0          matrixStats_1.5.0   ggridges_0.5.7     </span></span>
+<span><span class="co">#&gt;  [10] e1071_1.7-17        compiler_4.6.2      png_0.1-9          </span></span>
+<span><span class="co">#&gt;  [13] systemfonts_1.3.4   vctrs_0.7.3         reshape2_1.4.5     </span></span>
+<span><span class="co">#&gt;  [16] stringr_1.6.0       crayon_1.5.3        pkgconfig_2.0.3    </span></span>
+<span><span class="co">#&gt;  [19] fastmap_1.2.0       fontawesome_0.5.3   rmarkdown_2.32     </span></span>
+<span><span class="co">#&gt;  [22] ggbeeswarm_0.7.3    ragg_1.5.2          purrr_1.2.2        </span></span>
+<span><span class="co">#&gt;  [25] xfun_0.62           cachem_1.1.0        jsonlite_2.0.0     </span></span>
+<span><span class="co">#&gt;  [28] irlba_2.4.1         parallel_4.6.2      cluster_2.1.8.3    </span></span>
+<span><span class="co">#&gt;  [31] R6_2.6.1            ica_1.0-3           bslib_0.12.0       </span></span>
+<span><span class="co">#&gt;  [34] stringi_1.8.9       RColorBrewer_1.1-3  parallelly_1.50.0  </span></span>
+<span><span class="co">#&gt;  [37] jquerylib_0.1.4     scattermore_1.2     Rcpp_1.1.2         </span></span>
+<span><span class="co">#&gt;  [40] knitr_1.52          future.apply_1.21.0 sctransform_0.4.3  </span></span>
+<span><span class="co">#&gt;  [43] Matrix_1.7-6        igraph_2.3.4        tidyselect_1.2.1   </span></span>
+<span><span class="co">#&gt;  [46] rstudioapi_0.19.0   dichromat_2.0-1     yaml_2.3.12        </span></span>
+<span><span class="co">#&gt;  [49] codetools_0.2-20    listenv_1.1.0       lattice_0.23-1     </span></span>
+<span><span class="co">#&gt;  [52] tibble_3.3.1        plyr_1.8.9          withr_3.0.3        </span></span>
+<span><span class="co">#&gt;  [55] S7_1.0.0            evaluate_1.0.5      ggrastr_1.0.3      </span></span>
+<span><span class="co">#&gt;  [58] Rtsne_0.17          future_1.82.0       fastDummies_1.7.6  </span></span>
+<span><span class="co">#&gt;  [61] desc_1.4.3          sf_1.1-3            units_1.0-1        </span></span>
+<span><span class="co">#&gt;  [64] proxy_0.4-29        pillar_1.11.1       KernSmooth_2.23-27 </span></span>
+<span><span class="co">#&gt;  [67] generics_0.1.4      RcppHNSW_0.7.0      scales_1.4.0       </span></span>
+<span><span class="co">#&gt;  [70] globals_0.20.0      class_7.3-24        glue_1.8.1         </span></span>
+<span><span class="co">#&gt;  [73] tools_4.6.2         RSpectra_0.16-2     RANN_2.6.3         </span></span>
+<span><span class="co">#&gt;  [76] fs_2.1.0            dotCall64_1.2       tidygraph_1.3.1    </span></span>
+<span><span class="co">#&gt;  [79] cowplot_1.2.0       grid_4.6.2          tidyr_1.3.2        </span></span>
+<span><span class="co">#&gt;  [82] beeswarm_0.4.0      vipor_0.4.7         cli_3.6.6          </span></span>
+<span><span class="co">#&gt;  [85] rappdirs_0.3.4      textshaping_1.1.0   spam_2.11-4        </span></span>
+<span><span class="co">#&gt;  [88] dplyr_1.2.1         uwot_0.2.5          gtable_0.3.6       </span></span>
+<span><span class="co">#&gt;  [91] pls_2.9-0           sass_0.5.0          digest_0.6.39      </span></span>
+<span><span class="co">#&gt;  [94] progressr_1.1.0     classInt_0.4-11     ggrepel_0.9.8      </span></span>
+<span><span class="co">#&gt;  [97] htmlwidgets_1.6.4   farver_2.1.2        htmltools_0.5.9    </span></span>
+<span><span class="co">#&gt; [100] pkgdown_2.2.1       lifecycle_1.0.5     httr_1.4.9         </span></span>
+<span><span class="co">#&gt; [103] MASS_7.3-66</span></span></code></pre>
 </div>
 <div class="section level2">
 <h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -393,7 +389,7 @@ Single-Cell Analysis.”</span> <em>Nature Biotechnology</em> 42 (2):
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

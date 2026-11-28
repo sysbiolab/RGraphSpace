@@ -1,6 +1,6 @@
 # Working with nested geometries and high-resolution images
 
-**Package**: RGraphSpace 1.5.7\
+**Package**: RGraphSpace 1.5.8\
 
 ## Overview
 
@@ -29,7 +29,7 @@ If you are new to *SpatialExperiment*, we recommend reviewing the OSTA’s
 Workflow](https://bioconductor.org/books/release/OSTA/pages/img-workflow-xenium.html)
 before proceeding.
 
-**Computational requirement:**
+**Computational requirements:**
 
 - Hardware: Workstation with RAM ≥ 32 GB (≥ 64 GB for higher-resolution
   image levels)
@@ -47,7 +47,7 @@ are installed.
 ``` r
 
 # Check versions
-if (packageVersion("RGraphSpace") < "1.5.7"){
+if (packageVersion("RGraphSpace") < "1.5.8"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -95,7 +95,9 @@ gene symbols to the row names.
 localdir <- "path/to/data/directory"
 
 # Load data from 'localdir'
-sfe <- readXenium(localdir, segmentations = c("cell", "nucleus"), flip = "none")
+sfe <- readXenium(localdir, 
+  segmentations = c("cell", "nucleus"), 
+  flip = "none")
 
 # Assign unique symbols to rownames
 rownames(sfe) <-  make.unique(rowData(sfe)$Symbol)
@@ -118,7 +120,8 @@ false-color RGB image.
 
 # The downloaded image is an OME-TIFF pyramid consisting of four 
 # files, each containing multiple resolution levels
-bfi <- SpatialExperiment::getImg(sfe, image_id = "morphology_focus")
+bfi <- SpatialExperiment::getImg(sfe, 
+  image_id = "morphology_focus")
 
 # Check resolution levels: 
 # Smaller index = finer resolution (1L = full, 4L = coarse)
@@ -162,50 +165,59 @@ Convert the `SpatialFeatureExperiment` object into a `GraphSpace`.
 gs <- as.GraphSpace(sfe, assay = "counts")
 ```
 
-### Attach tissue image and geometries
+### Attach tissue image
 
 ``` r
 
 # Add tissue image
 gs_image(gs) <- r_spat
-
-# Add cell geometry 
-gs_geometry(gs, "cell_geometry") <- cellSeg(sfe)
-
-# Add nucleus geometry 
-gs_geometry(gs, "nucleus_geometry") <- nucSeg(sfe)
 ```
 
-Unlike datasets with pre-aligned image and coordinates, this Xenium data
-needs a pixel-per-micron scale factor to align the graph with the
-attached tissue image, converting between the node coordinates (in
-microns) and the image (in pixels). We derive this factor from the
-image’s extent and dimensions: the square root of the pixel-to-micron
-area ratio gives pixels per micron.
+### Set the scale factor
+
+Unlike datasets with pre-aligned image and coordinates, the tissue image
+of this Xenium dataset comes in pixels at several resolutions (the
+pyramid levels shown above), so the node coordinates, in micrometers,
+must be rescaled to the extracted level.
+
+The extracted image keeps its physical extent, so *terra* reports the
+size of a pixel in micrometers; two alternative derivations are shown in
+[other scale factor options](#supp-scale-factor).
 
 ``` r
 
-# Image area in microns (from the spatial extent)
-e <- terra::ext(r_spat)
-area_microns <- (e$xmax - e$xmin) * (e$ymax - e$ymin)
+# Micrometers per image pixel, from the image resolution
+um_per_px <- terra::xres(r_spat)
 
-# Image area in pixels (nrow x ncol)
-d <- dim(r_spat)
-area_pixels <- (d[1] * d[2])
+# Image pixels per coordinate unit (coordinates are in micrometers)
+px_per_um <- 1 / um_per_px
+px_per_um
+#> [1] 0.5882353
 
-# Linear scale factor: pixels per micron
-lsf <- sqrt( area_pixels / area_microns )
-
-#-- this print shows lsf computed for 4L resolution
-#-- (see Xenium image load)
-lsf
-#> 0.5882353
-
-# Set the scale factor on the GraphSpace object
-gs_scale_factor(gs) <- lsf
+# Scale factor: image pixels per coordinate unit
+gs_scale_factor(gs) <- px_per_um
 ```
 
-### Normalize node and geometry coordinates
+### Set the physical unit
+
+Optionally, set the physical unit, used to draw scale bars. Xenium
+coordinates are already provided in micrometers ([Xenium output
+documentation](https://www.10xgenomics.com/support/software/xenium-onboard-analysis/1.9/analysis/outputs/xoa-output-understanding-outputs)).
+
+``` r
+
+# For this dataset, one coordinate unit is one micrometer
+gs_coords_unit(gs) <- c(um = 1) 
+
+# Equivalent shorthand:
+# gs_coords_unit(gs) <- "um"
+```
+
+See [defining coordinate
+units](https://sysbiolab.github.io/RGraphSpace/articles/physical-scales.html#defining-coordinate-units)
+for the general rule.
+
+## Normalize node and geometry coordinates
 
 Next, we examine the spatial boundaries of the nodes relative to the
 image. The node coordinates fall within the image dimensions.
@@ -220,8 +232,8 @@ gs
 #> | (v/n), unassigned_codeword_counts (v/n), deprecated_codeword_counts (v/n),
 #> | total_counts (v/n), cell_area (v/n), nucleus_area (v/n), sample_id (v/c),
 #> | arrowType (e/n)
-#> + node payload: 2 (cell_geometry, nucleus_geometry)
-#> + features: 541 (ABCC8, ACP5, ACTA2, ADH1C, ...)
+#> + geometry: 2 (cellSeg, nucSeg)
+#> + features: 541 (ABCC8, ACP5, ACTA2, ...) from counts
 #> + samples: 340837 (aaaadaba-1, aaaadgga-1, ...)
 #> + node spatial boundaries: raw graph
 #> | x: [12, 3915] (cols)
@@ -229,6 +241,8 @@ gs
 #> + image spatial boundaries: raw image
 #> | x: [1, 3924] (cols)
 #> | y: [1, 4278] (rows)
+#> + scale factor: 0.5882
+#> + coordinate unit: 1 um
 ```
 
 We normalize the node coordinates to the image space, with
@@ -242,7 +256,7 @@ of the tissue image shown above.
 # -- this may take a few secs due to the large number of geometries!
 gs <- normalizeGraphSpace(gs, mar = 0, norm.geometry = TRUE)
 
-# Rotate to match the tissue image orientation
+# Rotate to match the tissue image orientation shown above
 gs <- rotateGraphSpace(gs, clockwise = TRUE)
 ```
 
@@ -251,7 +265,7 @@ gs <- rotateGraphSpace(gs, clockwise = TRUE)
 ``` r
 
 # Inspect the data range
-# log2(range(gs[["fdata"]]) + 1)
+# log2(range(gs_fdata(gs)) + 1)
 
 # Set color palette and data range for use across plots
 cpal <- hcl.colors(100, palette = "Spectral", rev = T)
@@ -278,6 +292,7 @@ p <- ggplot(gs) +
     alpha = as.numeric(PIGR > 0)  ), size = 0.3, pch = 19) +
   scale_colour_continuous(palette = cpal, limits = data_range) +
   scale_alpha_identity() + my_theme +
+  annotation_gspace_scalebar(colour = "white") +
   annotate("rect", 
     xmin = 0.5, xmax = 0.8, 
     ymin = 0.3, ymax = 0.65, 
@@ -304,8 +319,10 @@ gs_image_maxpixels(gs)
 gs_crop1 <- cropGraphSpace(gs, 
   xmin = 0.5, xmax = 0.8, 
   ymin = 0.3, ymax = 0.65)
-gs_crop1 <- normalizeGraphSpace(gs_crop1, mar = 0, norm.geometry = TRUE)
-gs_crop1 <- rotateGraphSpace(gs_crop1, clockwise = TRUE)
+gs_crop1 <- normalizeGraphSpace(gs_crop1, 
+  mar = 0, norm.geometry = TRUE)
+gs_crop1 <- rotateGraphSpace(gs_crop1, 
+  clockwise = TRUE)
 ```
 
 Zooming further, a second box outlines a smaller region for a closer
@@ -320,6 +337,8 @@ p <- ggplot(gs_crop1) +
     alpha = as.numeric(PIGR > 0)), size = 0.7, pch = 19) +
   scale_colour_continuous(palette = cpal, limits = data_range) +
   scale_alpha_identity() + my_theme +
+  annotation_gspace_scalebar(box = TRUE, 
+    position = "topright") +
   annotate("rect", 
     xmin = 0.2, xmax = 0.5, 
     ymin = 0.6, ymax = 0.9, 
@@ -339,8 +358,10 @@ Crop to this smaller region.
 gs_crop2 <- cropGraphSpace(gs_crop1, 
   xmin = 0.2, xmax = 0.5, 
   ymin = 0.6, ymax = 0.9)
-gs_crop2 <- normalizeGraphSpace(gs_crop2, mar = 0, norm.geometry = TRUE)
-gs_crop2 <- rotateGraphSpace(gs_crop2, clockwise = TRUE)
+gs_crop2 <- normalizeGraphSpace(gs_crop2, 
+  mar = 0, norm.geometry = TRUE)
+gs_crop2 <- rotateGraphSpace(gs_crop2, 
+  clockwise = TRUE)
 ```
 
 At this resolution, the real cell segmentation boundaries can be drawn
@@ -354,14 +375,17 @@ green, and ‘nuclei’ in blue.
 
 p1 <- ggplot(gs_crop2) + 
   annotation_gspace_image(gs_crop2, rgb_channels = c(3, 2, 1)) + 
-  my_theme
+    annotation_gspace_scalebar(box = TRUE, 
+    position = "topright") + my_theme
 
 p2 <- ggplot(gs_crop2) + 
-  geom_sf( aes(geometry = cell_geometry, fill = log2(PIGR + 1) ), 
+  geom_sf( aes(geometry = cellSeg, fill = log2(PIGR + 1) ), 
     colour = adjustcolor("white", 1)) +
   geom_nodespace(colour = "black", size = 0.1, pch = 19) +
   scale_fill_continuous(palette = cpal, limits = data_range) +
-  my_theme + annotate("rect", 
+  annotation_gspace_scalebar(box = TRUE, 
+    position = "topright") + my_theme + 
+  annotate("rect", 
     xmin = 0.2, xmax = 0.7, 
     ymin = 0.2, ymax = 0.7, 
     fill = NA, colour = "red4", 
@@ -392,15 +416,17 @@ semi-transparent black.
 
 p1 <- ggplot(gs_crop3) + 
   annotation_gspace_image(gs_crop3, rgb_channels = c(3, 2, 1)) + 
-  my_theme
+  annotation_gspace_scalebar(box = TRUE, 
+    position = "topright") + my_theme
 
 p2 <- ggplot(gs_crop3) + 
-  geom_sf( aes(geometry = cell_geometry, 
+  geom_sf( aes(geometry = cellSeg, 
     fill = log2(PIGR + 1) ), colour = "white") +
-  geom_sf( aes(geometry = nucleus_geometry), 
+  geom_sf( aes(geometry = nucSeg), 
     fill = adjustcolor("black", 0.5), colour = NA) +
-  scale_fill_continuous(palette = cpal, limits = data_range) +
-  my_theme
+  scale_fill_continuous(palette = cpal, limits = data_range) + 
+  annotation_gspace_scalebar(position = "topright", 
+    box = element_rect(fill = "white")) + my_theme
 
 p1 + p2
 ```
@@ -437,15 +463,16 @@ subgs_crop3 <- gs_add_edges(subgs_crop3, value = edges)
 
 # Add the subgraph as a new layer with its own graphical representation
 p <- ggplot(gs_crop3) + 
-  geom_sf(aes(geometry = cell_geometry,
+  geom_sf(aes(geometry = cellSeg,
     fill = log2(PIGR + 1) ), colour = "white") +
-  geom_sf(aes(geometry = nucleus_geometry), alpha = 0.1,
+  geom_sf(aes(geometry = nucSeg), alpha = 0.1,
     fill = adjustcolor("black", 0.5), colour = NA) +
   geom_edgespace(data = subgs_crop3, colour = "black", 
     curve = 0.3, lwd = 0.8, lty = "21", arrow_size = 1) +
   scale_fill_continuous(palette = adjustcolor(cpal, 0.5), 
     limits = data_range) +
-  my_theme
+  annotation_gspace_scalebar(box = TRUE, 
+    position = "topright") + my_theme
 
 p
 ```
@@ -457,11 +484,65 @@ downstream graph manipulation. The edges have no biological meaning and
 are included solely to demonstrate how a graph can be modified at this
 later stage of the pipeline (see [*GraphSpace
 accessors*](https://sysbiolab.github.io/RGraphSpace/articles/graphspace-accessors.md)
-for an overview of the available graph transformations).
+for an overview of the available graph transformations). For edges with
+a biological meaning, inferred from cell-cell communication, see
+[*spatial-roi-analysis*](https://sysbiolab.github.io/RGraphSpace/articles/spatial-roi-analysis.md).
+
+## Other scale factor options
+
+The scale factor used in [set the scale factor](#set-the-scale-factor)
+can also be derived in two other ways, which give the same value.
+
+**From the Xenium manifest**: the `experiment.xenium` file records the
+pixel size of the full-resolution image; each pyramid level halves the
+resolution, doubling the pixel size.
+
+``` r
+
+# Extract the experiment manifest
+xe_manifest <- jsonlite::fromJSON(file.path(localdir, "experiment.xenium"))
+
+# Check the image pixel size (full resolution, in micrometers)
+xe_manifest$pixel_size
+#> [1] 0.2125
+
+# Set the pyramid level used in toSpatRasterImage()
+level <- 4
+
+# Pixel size at that level, in micrometers
+um_per_px <- xe_manifest$pixel_size * 2^(level - 1)
+
+# Pixels per micrometer
+px_per_um <- 1 / um_per_px
+px_per_um
+#> [1] 0.5882353
+```
+
+**From the image area**: the image area can be measured in two ways, in
+square micrometers from the image’s physical extent, and in pixels from
+its dimensions. Their ratio is the number of pixels per square
+micrometer, so its square root gives the number of pixels per
+micrometer.
+
+``` r
+
+# Image area in square micrometers, from the physical extent
+e <- terra::ext(r_spat)
+area_um2 <- (e$xmax - e$xmin) * (e$ymax - e$ymin)
+
+# Image area in pixels, from the dimensions (rows x columns)
+d <- dim(r_spat)
+area_px <- d[1] * d[2]
+
+# Pixels per micrometer: square root of pixels per square micrometer
+px_per_um <- sqrt(area_px / area_um2)
+px_per_um
+#> [1] 0.5882353
+```
 
 ## Session information
 
-    #> R version 4.6.1 (2026-06-24)
+    #> R version 4.6.2 (2026-10-29)
     #> Platform: x86_64-pc-linux-gnu
     #> Running under: Ubuntu 24.04.5 LTS
     #> 
@@ -484,9 +565,9 @@ for an overview of the available graph transformations).
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] patchwork_1.3.2                 terra_1.9-34                   
-    #> [3] sf_1.1-2                        SpatialFeatureExperiment_1.14.0
-    #> [5] RGraphSpace_1.5.7               ggplot2_4.0.3                  
+    #> [1] patchwork_1.3.2                 terra_1.9-60                   
+    #> [3] sf_1.1-3                        SpatialFeatureExperiment_1.14.0
+    #> [5] RGraphSpace_1.5.8               ggplot2_4.0.4                  
     #> 
     #> loaded via a namespace (and not attached):
     #>   [1] RColorBrewer_1.1-3          rstudioapi_0.19.0          
@@ -495,68 +576,68 @@ for an overview of the available graph transformations).
     #>   [7] ggbeeswarm_0.7.3            magick_2.9.1               
     #>   [9] farver_2.1.2                rmarkdown_2.32             
     #>  [11] fs_2.1.0                    ragg_1.5.2                 
-    #>  [13] vctrs_0.7.3                 spdep_1.4-2                
-    #>  [15] DelayedMatrixStats_1.34.0   RCurl_1.98-1.19            
-    #>  [17] htmltools_0.5.9             S4Arrays_1.12.0            
+    #>  [13] vctrs_0.7.3                 spdep_1.4-3                
+    #>  [15] DelayedMatrixStats_1.34.0   RCurl_1.98-1.20            
+    #>  [17] htmltools_0.5.9             S4Arrays_1.14.0            
     #>  [19] BiocNeighbors_2.6.0         Rhdf5lib_2.0.0             
-    #>  [21] s2_1.1.11                   SparseArray_1.12.2         
-    #>  [23] rhdf5_2.56.0                LearnBayes_2.15.2          
-    #>  [25] sass_0.4.10                 spData_2.3.5               
-    #>  [27] KernSmooth_2.23-27          bslib_0.11.0               
+    #>  [21] s2_1.1.13                   SparseArray_1.13.5         
+    #>  [23] rhdf5_2.56.1                LearnBayes_2.15.2          
+    #>  [25] sass_0.5.0                  spData_2.3.5               
+    #>  [27] KernSmooth_2.23-27          bslib_0.12.0               
     #>  [29] htmlwidgets_1.6.4           desc_1.4.3                 
     #>  [31] fontawesome_0.5.3           sandwich_3.1-3             
-    #>  [33] zoo_1.8-15                  cachem_1.1.0               
+    #>  [33] zoo_1.9-1                   cachem_1.1.0               
     #>  [35] igraph_2.3.4                lifecycle_1.0.5            
     #>  [37] pkgconfig_2.0.3             Matrix_1.7-6               
     #>  [39] R6_2.6.1                    fastmap_1.2.0              
-    #>  [41] MatrixGenerics_1.24.0       digest_0.6.39              
-    #>  [43] S4Vectors_0.50.1            dqrng_0.4.1                
-    #>  [45] textshaping_1.0.5           GenomicRanges_1.64.0       
+    #>  [41] MatrixGenerics_1.26.0       digest_0.6.39              
+    #>  [43] S4Vectors_0.52.0            dqrng_0.4.1                
+    #>  [45] textshaping_1.1.0           GenomicRanges_1.66.0       
     #>  [47] beachmat_2.28.0             spatialreg_1.4-3           
-    #>  [49] abind_1.4-8                 compiler_4.6.1             
+    #>  [49] abind_1.4-8                 compiler_4.6.2             
     #>  [51] proxy_0.4-29                withr_3.0.3                
-    #>  [53] backports_1.5.1             S7_0.2.2                   
+    #>  [53] backports_1.5.1             S7_1.0.0                   
     #>  [55] tiff_0.1-12                 BiocParallel_1.46.0        
     #>  [57] DBI_1.3.0                   HDF5Array_1.40.0           
     #>  [59] R.utils_2.13.0              MASS_7.3-66                
-    #>  [61] DelayedArray_0.38.2         rjson_0.2.23               
-    #>  [63] classInt_0.4-11             tools_4.6.1                
+    #>  [61] DelayedArray_0.40.0         rjson_0.2.23               
+    #>  [63] classInt_0.4-11             tools_4.6.2                
     #>  [65] units_1.0-1                 vipor_0.4.7                
-    #>  [67] otel_0.2.0                  beeswarm_0.4.0             
+    #>  [67] otel_0.3.0                  beeswarm_0.4.0             
     #>  [69] R.oo_1.27.1                 glue_1.8.1                 
-    #>  [71] h5mread_1.4.0               nlme_3.1-171               
-    #>  [73] EBImage_4.54.0              rhdf5filters_1.24.0        
-    #>  [75] grid_4.6.1                  generics_0.1.4             
+    #>  [71] h5mread_1.4.1               nlme_3.1-172               
+    #>  [73] EBImage_4.54.0              rhdf5filters_1.24.1        
+    #>  [75] grid_4.6.2                  generics_0.1.4             
     #>  [77] gtable_0.3.6                R.methodsS3_1.8.2          
     #>  [79] class_7.3-24                tidyr_1.3.2                
-    #>  [81] data.table_1.18.4           tidygraph_1.3.1            
-    #>  [83] sp_2.2-1                    XVector_0.52.0             
-    #>  [85] BiocGenerics_0.58.1         pillar_1.11.1              
-    #>  [87] limma_3.68.4                splines_4.6.1              
+    #>  [81] data.table_1.18.6.1         tidygraph_1.3.1            
+    #>  [83] sp_2.2-4                    XVector_0.54.0             
+    #>  [85] BiocGenerics_0.60.0         pillar_1.11.1              
+    #>  [87] limma_3.68.5                splines_4.6.2              
     #>  [89] dplyr_1.2.1                 lattice_0.23-1             
-    #>  [91] survival_3.8-12             deldir_2.0-4               
-    #>  [93] tidyselect_1.2.1            SingleCellExperiment_1.34.0
+    #>  [91] survival_3.8-13             deldir_2.0-4               
+    #>  [93] tidyselect_1.2.1            SingleCellExperiment_1.36.0
     #>  [95] locfit_1.5-9.12             scuttle_1.22.0             
-    #>  [97] sfheaders_0.4.5             knitr_1.51                 
-    #>  [99] IRanges_2.46.0              Seqinfo_1.2.0              
-    #> [101] edgeR_4.10.1                SummarizedExperiment_1.42.0
-    #> [103] stats4_4.6.1                xfun_0.59                  
-    #> [105] Biobase_2.72.0              statmod_1.5.2              
-    #> [107] DropletUtils_1.32.0         matrixStats_1.5.0          
+    #>  [97] sfheaders_0.4.5             knitr_1.52                 
+    #>  [99] IRanges_2.48.0              Seqinfo_1.4.0              
+    #> [101] edgeR_4.10.7                SummarizedExperiment_1.44.0
+    #> [103] stats4_4.6.2                xfun_0.62                  
+    #> [105] Biobase_2.74.0              statmod_1.5.2              
+    #> [107] DropletUtils_1.32.1         matrixStats_1.5.0          
     #> [109] fftwtools_0.9-11            yaml_2.3.12                
     #> [111] boot_1.3-32                 evaluate_1.0.5             
     #> [113] codetools_0.2-20            tibble_3.3.1               
-    #> [115] cli_3.6.6                   systemfonts_1.3.2          
+    #> [115] cli_3.6.6                   systemfonts_1.3.4          
     #> [117] jquerylib_0.1.4             dichromat_2.0-1            
     #> [119] Rcpp_1.1.2                  zeallot_0.2.0              
     #> [121] coda_0.19-4.1               png_0.1-9                  
-    #> [123] ggrastr_1.0.2               parallel_4.6.1             
-    #> [125] pkgdown_2.2.0               jpeg_0.1-11                
-    #> [127] marginaleffects_0.32.0      sparseMatrixStats_1.24.0   
-    #> [129] bitops_1.0-9                SpatialExperiment_1.22.0   
-    #> [131] mvtnorm_1.4-1               scales_1.4.0               
+    #> [123] ggrastr_1.0.3               parallel_4.6.2             
+    #> [125] pkgdown_2.2.1               jpeg_0.1-11                
+    #> [127] marginaleffects_1.0.0       sparseMatrixStats_1.24.0   
+    #> [129] bitops_1.1-0                SpatialExperiment_1.24.0   
+    #> [131] mvtnorm_1.5-0               scales_1.4.0               
     #> [133] e1071_1.7-17                purrr_1.2.2                
-    #> [135] rlang_1.3.0                 multcomp_1.4-31
+    #> [135] rlang_1.3.0                 multcomp_1.4-32
 
 ## References
 

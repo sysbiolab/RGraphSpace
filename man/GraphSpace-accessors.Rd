@@ -6,98 +6,43 @@
 \alias{gs_names}
 \alias{gs_nodes}
 \alias{gs_edges}
-\alias{gs_graph}
 \alias{gs_vcount}
 \alias{gs_ecount}
-\alias{gs_image}
-\alias{gs_image<-}
-\alias{gs_fdata}
-\alias{gs_fdata<-}
-\alias{gs_features}
-\alias{gs_nfeatures}
-\alias{gs_scale_factor}
-\alias{gs_scale_factor<-}
-\alias{gs_geometry}
-\alias{gs_geometry<-}
-\alias{gs_image_maxpixels}
-\alias{gs_image_maxpixels<-}
+\alias{gs_graph}
+\alias{dimnames,GraphSpace-method}
+\alias{dimnames<-,GraphSpace,ANY-method}
+\alias{dimnames<-,GraphSpace-method}
+\alias{names<-,GraphSpace-method}
 \alias{names,GraphSpace-method}
-\alias{gs_names,GraphSpace-method}
-\alias{gs_nodes,GraphSpace-method}
-\alias{gs_edges,GraphSpace-method}
-\alias{gs_image,GraphSpace-method}
-\alias{gs_image<-,GraphSpace-method}
-\alias{gs_image_maxpixels,GraphSpace-method}
-\alias{gs_image_maxpixels<-,GraphSpace-method}
-\alias{gs_graph,GraphSpace-method}
-\alias{gs_fdata,GraphSpace-method}
-\alias{gs_fdata<-,GraphSpace-method}
-\alias{gs_nfeatures,GraphSpace-method}
-\alias{gs_features,GraphSpace-method}
-\alias{as.igraph.GraphSpace}
-\alias{gs_vcount,GraphSpace-method}
-\alias{gs_ecount,GraphSpace-method}
-\alias{gs_scale_factor,GraphSpace-method}
-\alias{gs_scale_factor<-,GraphSpace-method}
-\alias{gs_geometry,GraphSpace-method}
-\alias{gs_geometry<-,GraphSpace-method}
-\alias{$,GraphSpace-method}
-\alias{$<-,GraphSpace-method}
-\alias{[[<-,GraphSpace-method}
+\alias{gs_names,GraphSpaceInterface-method}
+\alias{gs_vcount,GraphSpaceInterface-method}
+\alias{gs_ecount,GraphSpaceInterface-method}
+\alias{gs_graph,GraphSpaceInterface-method}
+\alias{as.igraph.GraphSpaceInterface}
+\alias{gs_nodes,GraphSpaceInterface-method}
+\alias{gs_edges,GraphSpaceInterface-method}
 \title{Accessors for GraphSpace objects}
 \usage{
-\S4method{names}{GraphSpace}(x)
+\S4method{dimnames}{GraphSpace}(x)
 
-\S4method{gs_names}{GraphSpace}(x)
+\S4method{gs_names}{GraphSpaceInterface}(x)
 
-\S4method{gs_nodes}{GraphSpace}(x, ...)
+\S4method{gs_vcount}{GraphSpaceInterface}(x)
 
-\S4method{gs_edges}{GraphSpace}(x, ...)
+\S4method{gs_ecount}{GraphSpaceInterface}(x)
 
-\S4method{gs_image}{GraphSpace}(x)
+\S4method{gs_graph}{GraphSpaceInterface}(x)
 
-\S4method{gs_image}{GraphSpace}(x) <- value
+\method{as.igraph}{GraphSpaceInterface}(x, ...)
 
-\S4method{gs_image_maxpixels}{GraphSpace}(x)
+\S4method{gs_nodes}{GraphSpaceInterface}(x, ...)
 
-\S4method{gs_image_maxpixels}{GraphSpace}(x) <- value
-
-\S4method{gs_graph}{GraphSpace}(x)
-
-\S4method{gs_fdata}{GraphSpace}(x)
-
-\S4method{gs_fdata}{GraphSpace}(x) <- value
-
-\S4method{gs_nfeatures}{GraphSpace}(x)
-
-\S4method{gs_features}{GraphSpace}(x)
-
-\method{as.igraph}{GraphSpace}(x, ...)
-
-\S4method{gs_vcount}{GraphSpace}(x)
-
-\S4method{gs_ecount}{GraphSpace}(x)
-
-\S4method{gs_scale_factor}{GraphSpace}(x)
-
-\S4method{gs_scale_factor}{GraphSpace}(x) <- value
-
-\S4method{gs_geometry}{GraphSpace}(x, name = "geometry")
-
-\S4method{gs_geometry}{GraphSpace}(x, name = "geometry") <- value
-
-\S4method{$}{GraphSpace}(x, name)
-
-\S4method{$}{GraphSpace}(x, name) <- value
+\S4method{gs_edges}{GraphSpaceInterface}(x, ...)
 }
 \arguments{
 \item{x}{A \linkS4class{GraphSpace} class object}
 
 \item{...}{Additional arguments passed to extraction methods.}
-
-\item{value}{Replacement value for the selected slot or attribute.}
-
-\item{name}{Name of the attribute.}
 }
 \value{
 Updated \linkS4class{GraphSpace} object.
@@ -110,6 +55,13 @@ Access and modify individual components of a
 For \code{gs_nodes()}, the optional \code{vars} argument specifies
 node-associated features retrieved from the \code{fdata}
 container. See also \code{\link{gs_fetch_features}}.
+
+\code{rownames(x)} returns the node names, and \code{colnames(x)} the
+node field names (i.e. attribute names). \code{rownames(x) <- value}
+renames the nodes, by position, wherever node names are used (graph,
+edges, coordinates, feature data); names must be unique and non-missing.
+Node labels (\code{nodeLabel}) are not changed. Field names can't be
+replaced. \code{gs_names(x)} also returns the node field names.
 }
 \examples{
 library(RGraphSpace)
@@ -123,11 +75,11 @@ gs <- GraphSpace(gtoy1)
 
 #--- Usage of GraphSpace accessors:
 
-# Vertex names
-names(gs)
+# Node names (vertex names)
+rownames(gs)
 
-# Vertex attribute names
-gs_names(gs)
+# Node field names (vertex attributes)
+colnames(gs)
 
 # Get a data frame with nodes
 gs_nodes(gs)
@@ -135,54 +87,19 @@ gs_nodes(gs)
 # Get a data frame with edges
 gs_edges(gs)
 
-# Get an igraph object
-gs_graph(gs)
-
-# Get a data frame with nodes
-gs_nodes(gs)
-
 # Vertex count
 gs_vcount(gs)
 
 # Edge count
 gs_ecount(gs)
 
-# Images may be provided as raster or numeric matrices;
-# 'SpatRaster' objects are supported when the optional 
-# 'terra' package is available
-gs_image(gs) <- as_colorraster(volcano)
-
-# Apply a scaling factor to node coordinates
-gs_scale_factor(gs) <- 0.1
-
-# Undo scaling 
-gs_scale_factor(gs) <- 1
-
-# Set a pixel budget for image operations
-gs_image_maxpixels(gs) <- 4e+06
-
-# Normalize image and node coordinates to graph space
-gs <- normalizeGraphSpace(gs, image.space = FALSE)
-
-# Add a sparse Matrix aligned to nodes
-library(Matrix)
-mtx <- Matrix(0, gs_vcount(gs), 2)
-rownames(mtx) <- names(gs)
-colnames(mtx) <- c("feature1","feature2")
-gs_fdata(gs) <- mtx
-
-# Feature names
-gs_features(gs)
-
-# Feature count
-gs_nfeatures(gs)
-
-# Add an 'sfc' geometry column (requires the optional 'sf' package)
-if (requireNamespace("sf", quietly = TRUE)) {
-  gs_geometry(gs) <- sfshape_ngons(n = gs_vcount(gs))
-}
+# Get the underlying igraph object
+gs_graph(gs)
 
 }
 \seealso{
-\code{\link{gs_fetch_features}}
+\code{\link{GraphSpace-geometry}},
+\code{\link{GraphSpace-coords}}, \code{\link{GraphSpace-extraction}},
+\code{\link{GraphSpace-payload}}, \code{\link{GraphSpace-features}},
+\code{\link{GraphSpace-image}}
 }

@@ -16,7 +16,8 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Getting Started with RGraphSpace">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<script src="../extra.js"></script><meta property="og:title" content="Getting Started with RGraphSpace">
 <style>
   .contents h1, .page-header h1 {
     font-size: 2.2rem !important;
@@ -44,7 +45,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.7</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.8</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +70,7 @@
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
     <li><a class="dropdown-item" href="../articles/mapping-images.html">Mapping graphs to images</a></li>
+    <li><a class="dropdown-item" href="../articles/physical-scales.html">Metric scales and scale bars</a></li>
     <li><a class="dropdown-item" href="../articles/interoperability.html">Interoperability: ggraph &amp; sf</a></li>
     <li><a class="dropdown-item" href="../articles/interactive.html">Interactive visualization</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -78,6 +80,7 @@
     <li><a class="dropdown-item" href="../articles/spatial-segmentation1.html">Spatial segmentation with Seurat</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-segmentation2.html">Spatial segmentation with SpatialExperiment</a></li>
     <li><a class="dropdown-item" href="../articles/nested-geometries.html">Nested geometries and high-resolution images</a></li>
+    <li><a class="dropdown-item" href="../articles/spatial-roi-analysis.html">Downstream analysis of a spatial region of interest</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Index</a></li>
@@ -105,7 +108,7 @@
                         <h4 data-toc-skip class="author">Sysbiolab
 Team</h4>
             
-            <h4 data-toc-skip class="date">2026-10-19</h4>
+            <h4 data-toc-skip class="date">2026-11-28</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sysbiolab/RGraphSpace/blob/HEAD/vignettes/articles/get-started.Rmd" class="external-link"><code>vignettes/articles/get-started.Rmd</code></a></small>
       <div class="d-none name"><code>get-started.Rmd</code></div>
@@ -118,7 +121,7 @@ Team</h4>
   text-align: center !important;
 }
 </style>
-<p><br><strong>Package</strong>: RGraphSpace 1.5.7</p>
+<p><br><strong>Package</strong>: RGraphSpace 1.5.8</p>
 <p>For a self-contained introduction that works offline, run
 <strong>vignette(“RGraphSpace”)</strong> after installing the
 package.</p>
@@ -126,18 +129,35 @@ package.</p>
 <h2 id="introductory-vignettes">Introductory vignettes<a class="anchor" aria-label="anchor" href="#introductory-vignettes"></a>
 </h2>
 <p>These tutorials introduce <em>RGraphSpace</em> using simple toy
-examples: <a href="building-graphspace.html"><em>building a
-GraphSpace</em></a> walks through basic graph conventions; <a href="customizing-aesthetics.html"><em>customizing aesthetics</em></a>
-demonstrates how to set up <code>geoms</code> to handle graph data
-types; <a href="scales-and-offsets.html"><em>scales and offsets</em></a>
-describes the trade-offs involved in synchronizing node and edge layers;
-<a href="curved-edges.html"><em>curved edges and loops</em></a> shows
-how to draw curved, parallel, and self-loop edges; <a href="geometries.html"><em>geometries and nodes</em></a> demonstrates
-how to attach <code>sf</code> geometries to nodes as custom markers; <a href="edge-glyphs.html"><em>edge glyphs</em></a> introduces the symbols
-drawn at edge ends, from simple arrows to an extended glyph collection;
-and <a href="graphspace-accessors.html"><em>GraphSpace
-accessors</em></a> covers graph transformation functions, attribute
-manipulation, and the package’s general accessors.</p>
+examples:</p>
+<ul>
+<li>
+<a href="building-graphspace.html"><em>Building a
+GraphSpace</em></a>: walks through basic graph conventions.</li>
+<li>
+<a href="customizing-aesthetics.html"><em>Customizing
+aesthetics</em></a>: demonstrates how to set up <code>geoms</code> to
+handle graph data types.</li>
+<li>
+<a href="scales-and-offsets.html"><em>Scales and offsets</em></a>:
+describes the trade-offs involved in synchronizing node and edge
+layers.</li>
+<li>
+<a href="curved-edges.html"><em>Curved edges and loops</em></a>:
+shows how to draw curved, parallel, and self-loop edges.</li>
+<li>
+<a href="geometries.html"><em>Geometries and nodes</em></a>:
+demonstrates how to attach <code>sf</code> geometries to nodes as custom
+markers.</li>
+<li>
+<a href="edge-glyphs.html"><em>Edge glyphs</em></a>: introduces the
+symbols drawn at edge ends, from simple arrows to an extended glyph
+collection.</li>
+<li>
+<a href="graphspace-accessors.html"><em>GraphSpace
+accessors</em></a>: covers graph transformations, attribute manipulation
+and general accessors.</li>
+</ul>
 <div>
 <div class="row p-0 row-cols-1 row-cols-md-2 row-cols-lg-3" style="margin-left: -.2rem; margin-right: -.2rem; margin-top: 1rem; margin-bottom: 1rem; ">
 <div class="card bg-transparent m-0 border-0 collapse.show bs4cards-blahblahblah " style="padding: .2rem ; border-width: 0; border-radius: 1rem 1rem 1rem 1rem ;">
@@ -214,12 +234,21 @@ manipulation, and the package’s general accessors.</p>
 <h2 id="general-applications">General applications<a class="anchor" aria-label="anchor" href="#general-applications"></a>
 </h2>
 <p>These tutorials showcase <em>RGraphSpace</em> for general
-applications: <a href="mapping-images.html"><em>mapping graphs to
-images</em></a> illustrates the use of images as spatial references; <a href="interoperability.html"><em>interoperability with ggraph &amp;
-sf</em></a> demonstrates some integration strategies, building a graph
-from real-world geographic data and comparing it against
-<code>ggraph</code>’s own layout approach; and <a href="interactive.html"><em>interactive visualization</em></a>
-demonstrates manual graph layout refinement.</p>
+applications:</p>
+<ul>
+<li>
+<a href="mapping-images.html"><em>Mapping graphs to images</em></a>:
+uses images as spatial references.</li>
+<li>
+<a href="physical-scales.html"><em>Physical scales</em></a>: adds
+physical units and scale bars.</li>
+<li>
+<a href="interoperability.html"><em>Interoperability with ggraph
+&amp; sf</em></a>: builds a graph from geographic data.</li>
+<li>
+<a href="interactive.html"><em>Interactive visualization</em></a>:
+refines graph layouts by hand.</li>
+</ul>
 <div>
 <div class="row p-0 row-cols-1 row-cols-md-2 row-cols-lg-3" style="margin-left: -.2rem; margin-right: -.2rem; margin-top: 1rem; margin-bottom: 1rem; ">
 <div class="card bg-transparent m-0 border-0 collapse.show bs4cards-blahblahblah " style="padding: .2rem ; border-width: 0; border-radius: 1rem 1rem 1rem 1rem ;">
@@ -228,6 +257,15 @@ demonstrates manual graph layout refinement.</p>
 <div class="card-body justify-content-end m-0 p-0" style="visibility: visible; background-color: inherits; border-style:solid; border-color:inherits; border-width:1px; border-radius: 0 0 1rem 1rem ;">
 <a href="mapping-images.html">
 <h6 class="card-title my-auto px-3 pt-3 pb-3">Graphs to Images</h6>
+</a>
+</div>
+</div>
+<div class="card bg-transparent m-0 border-0 collapse.show bs4cards-blahblahblah " style="padding: .2rem ; border-width: 0; border-radius: 1rem 1rem 1rem 1rem ;">
+<a href="physical-scales.html" style="color: inherit;">
+<img src="cards/physical_scales.png" class="card-img-top" style="border-style:solid; border-color:inherits; border-width:1px 1px 0 1px; border-radius: 1rem 1rem 0 0 ;"></a>
+<div class="card-body justify-content-end m-0 p-0" style="visibility: visible; background-color: inherits; border-style:solid; border-color:inherits; border-width:1px; border-radius: 0 0 1rem 1rem ;">
+<a href="physical-scales.html">
+<h6 class="card-title my-auto px-3 pt-3 pb-3">Physical Scales</h6>
 </a>
 </div>
 </div>
@@ -259,16 +297,30 @@ demonstrates manual graph layout refinement.</p>
 <h2 id="advanced-workflows">Advanced workflows<a class="anchor" aria-label="anchor" href="#advanced-workflows"></a>
 </h2>
 <p>These tutorials showcase <em>RGraphSpace</em> applied to real-world
-scenarios: <a href="high-dimensional.html"><em>high-dimensional
-data</em></a> demonstrates how to integrate high-dimensional feature
-data; <a href="spatial-data.html"><em>spatial feature data</em></a>
-shows how to attach those features to spatially-organized data; <a href="spatial-segmentation1.html"><em>spatial segmentation1</em></a>
-walks through attaching real cell-segmentation boundaries to a
-<code>GraphSpace</code> from a <code>Seurat</code> object; <a href="spatial-segmentation2.html"><em>spatial segmentation2</em></a>
-demonstrates how to construct a <code>GraphSpace</code> from a
-<code>SpatialExperiment</code> object with integrated tissue images, and
-<a href="nested-geometries.html"><em>nested geometries</em></a> extends
-this to more complex geometries and high-resolution images.</p>
+scenarios:</p>
+<ul>
+<li>
+<a href="high-dimensional.html"><em>High-dimensional data</em></a>:
+integrates high-dimensional feature data.</li>
+<li>
+<a href="spatial-data.html"><em>Spatial feature data</em></a>:
+attaches features to spatial data.</li>
+<li>
+<a href="spatial-segmentation1.html"><em>Spatial segmentation
+1</em></a>: adds cell-segmentation boundaries from a <code>Seurat</code>
+object.</li>
+<li>
+<a href="spatial-segmentation2.html"><em>Spatial segmentation
+2</em></a>: builds a <code>GraphSpaceExperiment</code> from a
+<code>SpatialExperiment</code>.</li>
+<li>
+<a href="nested-geometries.html"><em>Nested geometries</em></a>:
+handles complex nested geometries and high-resolution images.</li>
+<li>
+<a href="spatial-roi-analysis.html"><em>Downstream analysis of a
+spatial ROI</em></a>: infers cell-cell communication as directed
+edges.</li>
+</ul>
 <div>
 <div class="row p-0 row-cols-1 row-cols-md-2 row-cols-lg-3" style="margin-left: -.2rem; margin-right: -.2rem; margin-top: 1rem; margin-bottom: 1rem; ">
 <div class="card bg-transparent m-0 border-0 collapse.show bs4cards-blahblahblah " style="padding: .2rem ; border-width: 0; border-radius: 1rem 1rem 1rem 1rem ;">
@@ -316,6 +368,15 @@ this to more complex geometries and high-resolution images.</p>
 </a>
 </div>
 </div>
+<div class="card bg-transparent m-0 border-0 collapse.show bs4cards-blahblahblah " style="padding: .2rem ; border-width: 0; border-radius: 1rem 1rem 1rem 1rem ;">
+<a href="spatial-roi-analysis.html" style="color: inherit;">
+<img src="cards/gs_ccc_roi.png" class="card-img-top" style="border-style:solid; border-color:inherits; border-width:1px 1px 0 1px; border-radius: 1rem 1rem 0 0 ;"></a>
+<div class="card-body justify-content-end m-0 p-0" style="visibility: visible; background-color: inherits; border-style:solid; border-color:inherits; border-width:1px; border-radius: 0 0 1rem 1rem ;">
+<a href="spatial-roi-analysis.html">
+<h6 class="card-title my-auto px-3 pt-3 pb-3">Spatial ROI</h6>
+</a>
+</div>
+</div>
 </div>
 </div>
 <div class="mt-5 mb-4">
@@ -344,7 +405,7 @@ high-dimensional context.</p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

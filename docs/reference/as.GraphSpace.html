@@ -5,7 +5,7 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Convert objects to GraphSpace — as.GraphSpace"><meta name="description" content="S3 generic function for coercing objects into a GraphSpace object."><meta property="og:description" content="S3 generic function for coercing objects into a GraphSpace object."><style>
+</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><script src="../extra.js"></script><meta property="og:title" content="Convert objects to GraphSpace — as.GraphSpace"><meta name="description" content="S3 generic function for coercing objects into a GraphSpace object."><meta property="og:description" content="S3 generic function for coercing objects into a GraphSpace object."><style>
   .contents h1, .page-header h1 {
     font-size: 2.2rem !important;
     font-weight: 700 !important;
@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.7</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.8</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,6 +53,7 @@
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
     <li><a class="dropdown-item" href="../articles/mapping-images.html">Mapping graphs to images</a></li>
+    <li><a class="dropdown-item" href="../articles/physical-scales.html">Metric scales and scale bars</a></li>
     <li><a class="dropdown-item" href="../articles/interoperability.html">Interoperability: ggraph &amp; sf</a></li>
     <li><a class="dropdown-item" href="../articles/interactive.html">Interactive visualization</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -62,6 +63,7 @@
     <li><a class="dropdown-item" href="../articles/spatial-segmentation1.html">Spatial segmentation with Seurat</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-segmentation2.html">Spatial segmentation with SpatialExperiment</a></li>
     <li><a class="dropdown-item" href="../articles/nested-geometries.html">Nested geometries and high-resolution images</a></li>
+    <li><a class="dropdown-item" href="../articles/spatial-roi-analysis.html">Downstream analysis of a spatial region of interest</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Index</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -107,11 +109,42 @@
 <span><span class="co"># S3 method for class 'matrix'</span></span>
 <span><span class="fu">as.GraphSpace</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># S3 method for class 'SpatialExperiment'</span></span>
+<span><span class="co"># S3 method for class 'SummarizedExperiment'</span></span>
 <span><span class="fu">as.GraphSpace</span><span class="op">(</span><span class="va">x</span>, assay <span class="op">=</span> <span class="st">"counts"</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># S3 method for class 'SingleCellExperiment'</span></span>
+<span><span class="fu">as.GraphSpace</span><span class="op">(</span><span class="va">x</span>, assay <span class="op">=</span> <span class="st">"counts"</span>, reduction <span class="op">=</span> <span class="cn">NULL</span>, graph <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'SpatialExperiment'</span></span>
+<span><span class="fu">as.GraphSpace</span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  assay <span class="op">=</span> <span class="st">"counts"</span>,</span>
+<span>  space <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"spatial"</span>, <span class="st">"embedding"</span><span class="op">)</span>,</span>
+<span>  reduction <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  graph <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'SpatialFeatureExperiment'</span></span>
+<span><span class="fu">as.GraphSpace</span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  assay <span class="op">=</span> <span class="st">"counts"</span>,</span>
+<span>  space <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"spatial"</span>, <span class="st">"embedding"</span><span class="op">)</span>,</span>
+<span>  reduction <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  graph <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># S3 method for class 'Seurat'</span></span>
-<span><span class="fu">as.GraphSpace</span><span class="op">(</span><span class="va">x</span>, layer <span class="op">=</span> <span class="cn">NULL</span>, space <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"embedding"</span>, <span class="st">"spatial"</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">as.GraphSpace</span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  layer <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  space <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  reduction <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  fov <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  graph <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -123,24 +156,58 @@
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional arguments passed to coercion methods.</p></dd>
+<dd><p>Additional arguments passed to methods.</p></dd>
 
 
 <dt id="arg-assay">assay<a class="anchor" aria-label="anchor" href="#arg-assay"></a></dt>
-<dd><p>Name of the assay in the
-<code><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment.html" class="external-link">SpatialExperiment</a></code> object from which
-data should be retrieved (see <code><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></code>).</p></dd>
+<dd><p>Name of the assay in a <code>SummarizedExperiment</code>,
+<code>SingleCellExperiment</code> or <code>SpatialExperiment</code> object to use as
+feature data (see <code><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></code>).</p></dd>
+
+
+<dt id="arg-reduction">reduction<a class="anchor" aria-label="anchor" href="#arg-reduction"></a></dt>
+<dd><p>Name of the reduction to use as node coordinates, for
+<code>SingleCellExperiment</code> objects, <code>SpatialExperiment</code> objects
+with <code>space = "embedding"</code>, and <code>Seurat</code> objects with
+<code>space = "embedding"</code>. If <code>NULL</code> (default), see details.</p></dd>
+
+
+<dt id="arg-graph">graph<a class="anchor" aria-label="anchor" href="#arg-graph"></a></dt>
+<dd><p>Optional name of a cell-cell graph to import as edges: one
+of <code><a href="https://satijalab.github.io/seurat-object/reference/ObjectAccess.html" class="external-link">Graphs</a></code> for <code>Seurat</code> objects (e.g.
+<code>"RNA_snn"</code>, from <code>FindNeighbors()</code>), or one of
+<code><a href="https://rdrr.io/pkg/SingleCellExperiment/man/colPairs.html" class="external-link">colPairNames</a></code> for
+<code>SingleCellExperiment</code> and <code>SpatialExperiment</code> objects. Edges
+are undirected, one per pair of cells, with the graph values as edge
+attribute <code>weight</code>; self-loops are left out. Such graphs can be
+dense; use <code><a href="gs_subset.html">gs_subset_edges</a></code> to keep the strongest edges
+(e.g. <code>gs_subset_edges(gs, weight &gt; 0.3)</code>). If <code>NULL</code>
+(default), no edges are imported.</p></dd>
+
+
+<dt id="arg-space">space<a class="anchor" aria-label="anchor" href="#arg-space"></a></dt>
+<dd><p>What the node coordinates are: <code>"embedding"</code> or
+<code>"spatial"</code> (tissue coordinates).
+The default is <code>"spatial"</code> for <code>SpatialExperiment</code> objects;
+for <code>Seurat</code> objects (<code>NULL</code>), <code>"embedding"</code> if the
+object has a reduction, else <code>"spatial"</code>.</p></dd>
 
 
 <dt id="arg-layer">layer<a class="anchor" aria-label="anchor" href="#arg-layer"></a></dt>
 <dd><p>Name of the layer in the <code><a href="https://satijalab.github.io/seurat-object/reference/Seurat-class.html" class="external-link">Seurat</a></code> object
 from which node data should be retrieved
-(see <code><a href="https://satijalab.github.io/seurat-object/reference/Layers.html" class="external-link">LayerData</a></code>).</p></dd>
+(see <code><a href="https://satijalab.github.io/seurat-object/reference/Layers.html" class="external-link">LayerData</a></code>). If <code>NULL</code>, the
+<code>data</code> layer is used when available, else <code>counts</code>.</p></dd>
 
 
-<dt id="arg-space">space<a class="anchor" aria-label="anchor" href="#arg-space"></a></dt>
-<dd><p>Character specifying the coordinate space used for node
-geometry. Either <code>"embedding"</code> or <code>"spatial"</code>. See details.</p></dd>
+<dt id="arg-fov">fov<a class="anchor" aria-label="anchor" href="#arg-fov"></a></dt>
+<dd><p>For <code>Seurat</code> objects with <code>space = "spatial"</code>:
+name of the field of view holding the tissue coordinates. Seurat keeps
+them in spatial image objects (<code><a href="https://satijalab.github.io/seurat-object/reference/SpatialImage-class.html" class="external-link">SpatialImage</a></code>,
+such as <code><a href="https://satijalab.github.io/seurat-object/reference/FOV-class.html" class="external-link">FOV</a></code> or a Visium slice), whose names
+are listed by <code><a href="https://satijalab.github.io/seurat-object/reference/Images.html" class="external-link">Images</a></code>. If <code>NULL</code>
+(default), the first one of the default assay, else the first one. Only
+coordinates are imported, not images.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -153,18 +220,53 @@ geometry. Either <code>"embedding"</code> or <code>"spatial"</code>. See details
 data into a <code>GraphSpace</code> object.</p>
 <p>Graph objects are imported either through native methods or via
 <a href="https://tidygraph.data-imaginist.com/reference/tbl_graph.html" class="external-link">as_tbl_graph</a> when available.</p>
-<p>For <strong>Seurat</strong> objects, coordinate extraction depends on the
-selected <code>space</code>:</p><ul><li><p><code>space = "embedding"</code> uses the first two dimensions returned by
-<code><a href="https://satijalab.github.io/seurat-object/reference/Embeddings.html" class="external-link">Embeddings</a></code>.</p></li>
-<li><p><code>space = "spatial"</code> uses tissue coordinates returned by
-<code><a href="https://satijalab.github.io/seurat-object/reference/GetTissueCoordinates.html" class="external-link">GetTissueCoordinates</a></code>.</p></li>
-</ul><p>Assay data are stored in the <code>data</code> slot of the resulting
-<code>GraphSpace</code> object. Node metadata from <code>x@meta.data</code> are
-appended to the node table.</p>
+<p>For <code>SummarizedExperiment</code>, <code>SingleCellExperiment</code>,
+<code>SpatialExperiment</code>, <code>SpatialFeatureExperiment</code> and
+<code>Seurat</code> objects, cells become nodes,
+cell metadata (<code>colData()</code> or <code>meta.data</code>) become node
+attributes, and an assay or layer becomes the feature data
+(<code><a href="GraphSpace-features.html">gs_fdata</a></code>). Node coordinates are taken from:</p><ul><li><p><code>SummarizedExperiment</code>: the <code>x</code> and <code>y</code> columns of
+<code>colData()</code>.</p></li>
+<li><p><code>SingleCellExperiment</code>: the first two dimensions of a
+reduction in <code>reducedDims()</code>.</p></li>
+<li><p><code>SpatialExperiment</code>: <code>spatialCoords()</code>
+(<code>space = "spatial"</code>), or a reduction in <code>reducedDims()</code>
+(<code>space = "embedding"</code>).</p></li>
+<li><p><code>SpatialFeatureExperiment</code>: as for <code>SpatialExperiment</code>.
+With <code>space = "spatial"</code>, <code>colGeometries()</code> (e.g.
+<code>cellSeg</code>, <code>nucSeg</code>) also become geometry columns under
+their names (see <code><a href="GraphSpace-geometry.html">gs_geometry</a></code>), except <code>centroids</code>,
+and a <code>"micron"</code> unit sets <code>gs_coords_unit(gs) &lt;- c(um = 1)</code>.</p></li>
+<li><p><code>Seurat</code>: the first two dimensions of a reduction
+(<code>space = "embedding"</code>, see <code><a href="https://satijalab.github.io/seurat-object/reference/Embeddings.html" class="external-link">Embeddings</a></code>),
+or tissue coordinates of a field of view (<code>space = "spatial"</code>, see
+<code><a href="https://satijalab.github.io/seurat-object/reference/GetTissueCoordinates.html" class="external-link">GetTissueCoordinates</a></code>).</p></li>
+</ul><p>When <code>reduction</code> is <code>NULL</code>, a reduction named UMAP, TSNE or
+PCA is used, in that order (ignoring case), else the first one.</p>
+<p>Cell metadata are kept as node payloads. Columns named like fields that
+GraphSpace reserves (node identifiers <code>name</code> and <code>vertex</code>,
+coordinates <code>x</code> and <code>y</code>, and styling attributes such as
+<code>nodeSize</code>) are renamed with a suffix (e.g. <code>name.1</code>), with a
+warning.</p>
+<p>Objects of classes that extend <code><a href="GraphSpaceInterface-class.html">GraphSpaceInterface-class</a></code>
+are converted by copying the interface slots, with their node data
+(<code><a href="gs_node_data.html">gs_node_data</a></code>) as node attributes.</p>
+<p>What was read is recorded so that <code><a href="GraphSpace-export.html">gs_to_spe</a></code>,
+<code><a href="GraphSpace-export.html">gs_to_sfe</a></code>, <code><a href="GraphSpace-export.html">gs_to_sce</a></code> and
+<code><a href="GraphSpace-export.html">gs_to_seurat</a></code> return it to
+the same place: the assay or layer read into the feature data (Seurat's
+<code>data</code> layer as <code>"logcounts"</code>), whether the coordinates are
+spatial or an embedding, the name of the reduction or field of view
+they came from, the name of a Seurat assay, and the name of an imported
+graph. Adding or replacing features with <code><a href="GraphSpace-features.html">gs_add_features</a></code>
+clears the feature data record. The records are kept in
+<code>getGraphSpace(gs, "pars")$coercion</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="GraphSpace-class.html">GraphSpace</a></code></p></div>
+    <div class="dont-index"><p><code><a href="GraphSpace-class.html">GraphSpace</a></code>, <code><a href="GraphSpace-export.html">gs_to_spe</a></code>,
+<code><a href="GraphSpace-export.html">gs_to_sfe</a></code>, <code><a href="GraphSpace-export.html">gs_to_sce</a></code>,
+<code><a href="GraphSpace-export.html">gs_to_seurat</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -200,7 +302,7 @@ appended to the node table.</p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer></div>

@@ -34,7 +34,7 @@ This vignette assumes familiarity with [*Seurat*](https://satijalab.org/seurat/)
 
 `r fontawesome::fa("exclamation-triangle", fill = "orange")` **Note:** If you are new to *Seurat*, we recommend reviewing its [spatial analysis tutorials](https://satijalab.org/seurat/articles/spatial_vignette){target="_blank" rel="noopener"} before proceeding.
 
-**Computational requirement:**
+**Computational requirements:**
 
 * Hardware: RAM >= 16 GB
 
@@ -46,7 +46,7 @@ This vignette assumes familiarity with [*Seurat*](https://satijalab.org/seurat/)
 
 ```{r Check required versions, eval=TRUE, message=FALSE}
 # Check versions
-if (packageVersion("RGraphSpace") < "1.5.7"){
+if (packageVersion("RGraphSpace") < "1.5.8"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -128,7 +128,7 @@ gs
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n), cell (v/c),
 #> | orig.ident (v/x), nCount_Spatial (v/n), nFeature_Spatial (v/n), slice (v/n), region
 #> | (v/c), arrowType (e/n)
-#> + features: 31053 (Xkr4, Gm1992, Gm37381, Rp1, ...)
+#> + features: 31053 (Xkr4, Gm1992, Gm37381, ...) from logcounts
 #> + samples: 2696 (AAACAAGTATCTCCCA-1, AAACACCAATAACTGC-1, ...)
 #> + node spatial boundaries: normalized to image space
 #> | x: [76, 493] -> [0, 1] (cols)

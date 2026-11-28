@@ -78,8 +78,11 @@ to adjust key size.}
 \item{...}{Additional arguments passed to \code{theme_gspace_th*} and
 \link[ggplot2]{ggtheme}.}
 
-\item{theme}{Character string specifying the GraphSpace theme variant.
-Options: \code{th0}, \code{th1}, \code{th2}, and \code{th3}.}
+\item{theme}{Either a character string naming a GraphSpace theme
+variant (\code{th0}, \code{th1}, \code{th2}, or \code{th3}), or a ggplot2 theme object
+(e.g. \code{ggplot2::theme_bw()}). A ggplot2 theme is used as given, with
+a square aspect ratio and the axis settings of \code{th0} (breaks, limits,
+expansion, and x-axis position).}
 
 \item{is_norm}{Logical; if TRUE, assumes plot coordinates are
 already normalized in \code{[0, 1]}.}
@@ -89,7 +92,7 @@ already normalized in \code{[0, 1]}.}
 \item{ylab}{The title for the 'y' axis.}
 
 \item{expand}{A range expansion factor applied to both the lower and
-upper limits of the 'x' and 'y' scales.}
+upper limits of the 'x' and 'y' scales (used when \code{is_norm = TRUE}).}
 }
 \value{
 \code{theme_gspace_th*()} return a \code{ggplot2} theme object plus guides.

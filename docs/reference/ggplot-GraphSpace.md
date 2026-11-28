@@ -17,8 +17,12 @@ integration enables:
 ## Usage
 
 ``` r
-# S3 method for class 'GraphSpace'
-ggplot(data, mapping = NULL, ...)
+# S3 method for class 'GraphSpaceInterface'
+ggplot(data, mapping = aes(), ..., environment = parent.frame())
+
+gs_ggplot(data, mapping = aes(), ..., environment = parent.frame())
+
+gs_fortify(model, data, ...)
 ```
 
 ## Arguments
@@ -40,6 +44,17 @@ ggplot(data, mapping = NULL, ...)
   Additional arguments passed to
   [ggplot](https://ggplot2.tidyverse.org/reference/ggplot.html).
 
+- environment:
+
+  Environment in which the plot is evaluated; see
+  [ggplot](https://ggplot2.tidyverse.org/reference/ggplot.html).
+
+- model:
+
+  A
+  [GraphSpace](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-methods.md)
+  object.
+
 ## Value
 
 A `gspace_plot` object extending
@@ -60,6 +75,15 @@ neither
 nor
 [inject_nodespace](https://sysbiolab.github.io/RGraphSpace/reference/inject_nodespace.md)
 need to be called explicitly.
+
+`gs_ggplot()` and `gs_fortify()` do the work of
+[`ggplot()`](https://ggplot2.tidyverse.org/reference/ggplot.html) and
+[`fortify()`](https://ggplot2.tidyverse.org/reference/fortify.html) for
+GraphSpace objects. Classes that extend
+[`GraphSpaceInterface-class`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpaceInterface-class.md)
+can register them as their own S3 methods (e.g.
+`ggplot.MyClass <- RGraphSpace::gs_ggplot`), so that methods for their
+other parent classes are not used.
 
 ## See also
 

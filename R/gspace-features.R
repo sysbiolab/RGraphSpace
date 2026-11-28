@@ -7,6 +7,8 @@
 #'
 #' @param x A \code{GraphSpace} object.
 #'
+#' @param value Replacement value for the selected slot or attribute.
+#' 
 #' @param vars Character vector specifying feature names to extract.
 #' If \code{NULL}, all features are returned.
 #'
@@ -14,8 +16,23 @@
 #' Otherwise returns the original backend representation.
 #'
 #' @param data A matrix-like or \code{data.frame} object containing node
-#' features. Rows must correspond to node identifiers.
+#' features, with node identifiers in columns (features x nodes) or in rows 
+#' (nodes x features); it is stored as features x nodes.
 #'
+#' @details
+#' \code{gs_fdata()} returns the stored matrix, features x nodes. 
+#' \code{gs_fetch_features()} returns nodes x features, for the selected 
+#' features.
+#'
+#' \code{gs_fdata<-} replaces the whole feature matrix, while 
+#' \code{gs_add_features()} adds features to it, replacing those with the 
+#' same names.
+#' 
+#' \code{gs_fdata_type()} gives what the feature data hold (e.g. 
+#' \code{"logcounts"}), as recorded by \code{\link{as.GraphSpace}}, or 
+#' \code{NULL}; the reverse coercions (e.g. \code{\link{gs_to_sce}}) use it 
+#' by default. \code{gs_fdata_type<-} sets it.
+#' 
 #' @return
 #' \itemize{
 #'   \item \code{gs_fetch_features()} returns a matrix-like object or
@@ -24,6 +41,9 @@
 #'   \item \code{gs_add_features()} returns a modified
 #'   \code{GraphSpace} object.
 #' }
+#' 
+#' @seealso
+#' \code{\link{GraphSpace-accessors}}
 #'
 #' @examples
 #' library(RGraphSpace)
@@ -32,9 +52,22 @@
 #' data('gtoy1', package = 'RGraphSpace')
 #' gs <- GraphSpace(gtoy1)
 #' 
+#' # Add a sparse Matrix aligned to nodes
+#' library(Matrix)
+#' mtx <- Matrix(0, gs_vcount(gs), 2)
+#' rownames(mtx) <- rownames(gs)
+#' colnames(mtx) <- c("feature1","feature2")
+#' gs_fdata(gs) <- mtx
+#' 
+#' # Feature names
+#' gs_features(gs)
+#' 
+#' # Feature count
+#' gs_nfeatures(gs)
+#' 
 #' # A feature matrix with node identifiers as row names
 #' feats <- matrix(as.numeric(seq_len(gs_vcount(gs) * 3)), ncol = 3,
-#'   dimnames = list(names(gs), c("geneA", "geneB", "geneC")))
+#'   dimnames = list(rownames(gs), c("geneA", "geneB", "geneC")))
 #' 
 #' # Add features (rows are matched and reordered to the nodes)
 #' gs <- gs_add_features(gs, feats)
@@ -46,15 +79,95 @@
 #' 
 #' @aliases gs_fetch_features
 #' @aliases gs_add_features
-#' @name gs_features-utils
+#' @aliases gs_fdata
+#' @aliases gs_fdata<-
+#' @aliases gs_fdata_type
+#' @aliases gs_fdata_type<-
+#' @aliases gs_features
+#' @aliases gs_nfeatures
+#' @name GraphSpace-features
 NULL
 
-#-------------------------------------------------------------------------------
-#' @rdname gs_features-utils
+################################################################################
+### general feature accessors
+################################################################################
+
+#' @rdname GraphSpace-features
+#' @export
+setMethod("gs_fdata", "GraphSpaceInterface", function(x) {
+  
+  .check_outdated_gs(x, "fdata", type = "abort")
+  
+  x@fdata
+  
+})
+
+#' @rdname GraphSpaceRender-internal
+setMethod("gs_fdata", "GraphSpaceRender", function(x) x@fdata)
+
+#' @rdname GraphSpace-features
+#' @export
+setReplaceMethod("gs_fdata", "GraphSpace", function(x, value) {
+  
+  .check_outdated_gs(x, "fdata", type = "abort")
+  
+  # Replace the whole feature matrix; gs_add_features() adds to it
+  x@fdata <- methods::new("dgeMatrix")
+  x <- gs_add_features(x, value)
+  
+  x
+})
+
+#' @rdname GraphSpace-features
+#' @export
+setMethod("gs_nfeatures", "GraphSpaceInterface", function(x) {
+  
+  .check_outdated_gs(x, "fdata", type = "abort")
+  
+  nrow(x@fdata)
+  
+})
+
+#' @rdname GraphSpace-features
+#' @export
+setMethod("gs_features", "GraphSpaceInterface", function(x) {
+  
+  .check_outdated_gs(x, "fdata", type = "abort")
+  
+  rownames(x@fdata)
+  
+})
+
+# Feature data of extensions are managed by the extension itself
+#' @rdname GraphSpace-features
+#' @export
+setReplaceMethod("gs_fdata", "GraphSpaceInterface", function(x, value) {
+  .gs_abort_extension(x, "Feature data")
+})
+
+# What the feature data hold, as recorded by as.GraphSpace()
+#' @rdname GraphSpace-features
+#' @export
+setMethod("gs_fdata_type", "GraphSpaceInterface", function(x) {
+  .gs_coercion_get(x, "fdata.type")
+})
+
+#' @rdname GraphSpace-features
+#' @export
+setReplaceMethod("gs_fdata_type", "GraphSpaceInterface", function(x, value) {
+  if (!is.null(value)) .validate_gs_args("singleString", "value", value)
+  .gs_coercion_set(x, fdata.type = value)
+})
+
+################################################################################
+### add/fetch features
+################################################################################
+
+#' @rdname GraphSpace-features
 #' @export
 gs_fetch_features <- function(x, vars = NULL, as_df = FALSE) {
   
-  if (!inherits(x, "GraphSpace")) {
+  if (!inherits(x, c("GraphSpaceInterface", "GraphSpaceRender"))) {
     rlang::abort("'x' must be a GraphSpace object.")
   }
   
@@ -67,17 +180,19 @@ gs_fetch_features <- function(x, vars = NULL, as_df = FALSE) {
   
   fdata <- gs_fdata(x)
   
-  if (!inherits(fdata, "Matrix")) {
+  if (!.gs_is_feature_matrix(fdata)) {
     return(NULL)
   }
   
+  # Stored as features x nodes; returned as nodes x features
   if (!is.null(vars)) {
-    vars <- intersect(vars, colnames(fdata))
+    vars <- intersect(vars, rownames(fdata))
     if (length(vars) == 0) {
       return(NULL)
     }
-    fdata <- fdata[, vars, drop = FALSE]
+    fdata <- fdata[vars, , drop = FALSE]
   }
+  fdata <- Matrix::t(fdata)
   
   if (isTRUE(as_df)) {
     fdata <- as.data.frame(as.matrix(fdata), drop = FALSE)
@@ -86,16 +201,21 @@ gs_fetch_features <- function(x, vars = NULL, as_df = FALSE) {
   fdata
 }
 
-#' @rdname gs_features-utils
+#' @rdname GraphSpace-features
 #' @importFrom utils head
 #' @export
 gs_add_features <- function(x, data) {
+  
+  if (inherits(x, "GraphSpaceInterface") && !inherits(x, "GraphSpace")) {
+    .gs_abort_extension(x, "Feature data")
+  }
   
   if (!inherits(x, "GraphSpace")) {
     rlang::abort("'x' must be a GraphSpace object.")
   }
   
   .check_outdated_gs(x, "fdata", type = "abort")
+  .gs_abort_fixed_fdata(x)
   
   if (length(dim(data)) != 2) {
     rlang::abort("'data' must be two-dimensional (e.g. matrix-like object).")
@@ -117,100 +237,100 @@ gs_add_features <- function(x, data) {
     )
   }
   
-  if (is.null(rownames(data))) {
-    rlang::abort("'data' must contain rownames matching node identifiers.")
-  }
-  
-  if (is.null(colnames(data))) {
-    rlang::abort("'data' must contain feature names as column names.")
+  if (is.null(rownames(data)) || is.null(colnames(data))) {
+    rlang::abort(paste("'data' must have row and column names:", 
+      "node identifiers and feature names."))
   }
   
   node_ids <- gs_nodes(x)$name
   
-  # auto-transpose if node IDs are more prevalent in columns than rows
+  # Stored as features x nodes: transpose if node IDs are more prevalent
+  # in rows than columns; on a tie (e.g. a node x node matrix), rows are 
+  # nodes
   n_col_hits <- sum(colnames(data) %in% node_ids)
   n_row_hits <- sum(rownames(data) %in% node_ids)
-  if (n_col_hits > n_row_hits) {
-    rlang::inform(
-      "Feature matrix transposed: more node IDs found in columns than rows."
-      )
-     data <- Matrix::t(data)
+  if (n_row_hits > 0 && n_row_hits >= n_col_hits) {
+    data <- Matrix::t(data)
   }
-
-  if (!any(rownames(data) %in% node_ids)) {
+  
+  if (!any(colnames(data) %in% node_ids)) {
     rlang::abort("No GraphSpace node identifiers found in 'data'.")
   }
-
-  if (anyDuplicated(rownames(data))) {
+  
+  if (anyDuplicated(colnames(data))) {
     rlang::abort("'data' contains duplicated identifiers.")
   }
   
-  extra_ids <- setdiff(rownames(data), node_ids)
+  extra_ids <- setdiff(colnames(data), node_ids)
   if (length(extra_ids) > 0) {
     rlang::warn(sprintf(
-      "%d row(s) in 'data' do not match any node identifier and will be dropped.",
+      "%d node identifier(s) in 'data' do not match any node and will be dropped.",
       length(extra_ids)
     ))
   }
   
-  # subset and reorder to match node order
-  matched_idx <- match(node_ids, rownames(data))
-  missing_count <- sum(is.na(matched_idx))
-  if (missing_count == 0) {
+  # Subset and reorder to match node order; when already aligned, 'data'
+  # is kept as it is (not copied)
+  if (!identical(colnames(data), node_ids)) {
     
-    # safe: matched_idx has no NAs here
-    data <- data[matched_idx, , drop = FALSE]
+    matched_idx <- match(node_ids, colnames(data))
+    missing_count <- sum(is.na(matched_idx))
+    if (missing_count == 0) {
+      
+      # safe: matched_idx has no NAs here
+      data <- data[, matched_idx, drop = FALSE]
+      
+    } else {
+      
+      rlang::warn(sprintf(
+        "%d node(s) have no feature data and will be set to NA.", 
+        missing_count))
+      
+      # 'result' is dense (Matrix::Matrix(NA_real_, ...)); 'data' may be
+      # sparse; Matrix's S4 dispatch assigns the sparse-derived columns
+      # correctly, keeping stored zeros (not NA)
+      result <- Matrix::Matrix(
+        NA_real_,
+        nrow = nrow(data),
+        ncol = length(node_ids),
+        dimnames = list(rownames(data), node_ids)
+      )
+      present <- !is.na(matched_idx)
+      result[, present] <- data[, matched_idx[present], drop = FALSE]
+      data <- result
+    }
     
-  } else {
-    
-    rlang::warn(sprintf(
-      "%d node(s) have no feature data and will be set to NA.", 
-      missing_count))
-    
-    # 'result' is always dense (Matrix::Matrix(NA_real_, ...)); 'data' may
-    # be sparse (e.g. dgCMatrix) at this point. Assigning a sparse-derived
-    # row subset into a dense row-subset target, as below, has been
-    # verified empirically: correct values (including stored structural
-    # zeros, not coerced to NA) for both partial node coverage (this
-    # branch) and shuffled/reordered row names matched via 'matched_idx'.
-    # Not a risk needing further guarding -- Matrix's S4 dispatch handles
-    # this correctly.
-    result <- Matrix::Matrix(
-      NA_real_,
-      nrow = length(node_ids),
-      ncol = ncol(data),
-      dimnames = list(node_ids, colnames(data))
-    )
-    present <- !is.na(matched_idx)
-    result[present, ] <- data[matched_idx[present], , drop = FALSE]
-    data <- result
   }
   
   # Merge into existing fdata instead of overwriting it
   if (.has_fdata(x)) {
     old <- gs_fdata(x)
-    if (!identical(rownames(old), node_ids)) {
+    if (!identical(colnames(old), node_ids)) {
       # setValidity guarantees the alignment on any valid object, 
       # so this only fires if something upstream corrupted the object.
       rlang::abort(
-        "Internal error: existing 'fdata' row names do not match node identifiers."
+        "Internal error: existing 'fdata' column names do not match node identifiers."
       )
     }
-    dup_cols <- intersect(colnames(old), colnames(data))
-    if (length(dup_cols) > 0) {
+    dup_rows <- intersect(rownames(old), rownames(data))
+    if (length(dup_rows) > 0) {
       rlang::inform(sprintf(
         "Replacing %d existing feature(s): %s",
-        length(dup_cols), paste(dup_cols, collapse = ", ")
+        length(dup_rows), .gs_preview(dup_rows)
       ))
-      old <- old[, setdiff(colnames(old), dup_cols), drop = FALSE]
+      old <- old[setdiff(rownames(old), dup_rows), , drop = FALSE]
     }
-    data <- cbind(old, data)
+    data <- rbind(old, data)
   }
   
   # Load fdata slot
   x@fdata <- data
   
-  validObject(x)
+  .gs_validate(x)
+  
+  # The feature data changed, so what they hold is no longer known;
+  # as.GraphSpace() sets it again after adding imported features
+  x <- .gs_coercion_set(x, fdata.type = NULL)
   
   x
   

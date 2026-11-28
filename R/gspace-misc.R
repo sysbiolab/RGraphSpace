@@ -12,7 +12,7 @@
 #' from the package list.
 #' 
 #' @references
-#' `r paste(format(citation("RGraphSpace"), style = "text"), collapse = "\n\n")`
+#' `r paste(format(citation("RGraphSpace"), style = "textVersion"), collapse = "\n\n")`
 #' 
 #' @aliases RGraphSpace-package
 #' @keywords internal

@@ -40,7 +40,11 @@ nodespace_handler(mapping = NULL)
   Set of aesthetic mappings created by
   [`ggplot2::aes()`](https://ggplot2.tidyverse.org/reference/aes.html).
   These mappings override global aesthetics and are not inherited from
-  the top-level plot.
+  the top-level plot. Variables can name node attributes or features
+  (see
+  [`gs_features`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-features.md)),
+  also as strings with the `.data` pronoun, e.g.
+  `aes(fill = .data[[gene]])`.
 
 - data:
 

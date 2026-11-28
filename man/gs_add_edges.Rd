@@ -3,13 +3,13 @@
 \name{gs_add_edges}
 \alias{gs_add_edges}
 \alias{gs_add_edges<-}
-\alias{gs_add_edges,GraphSpace-method}
-\alias{gs_add_edges<-,GraphSpace-method}
+\alias{gs_add_edges,GraphSpaceInterface-method}
+\alias{gs_add_edges<-,GraphSpaceInterface-method}
 \title{Add edges to a GraphSpace object}
 \usage{
-\S4method{gs_add_edges}{GraphSpace}(x, value, ...)
+\S4method{gs_add_edges}{GraphSpaceInterface}(x, value, ...)
 
-\S4method{gs_add_edges}{GraphSpace}(x) <- value
+\S4method{gs_add_edges}{GraphSpaceInterface}(x) <- value
 }
 \arguments{
 \item{x}{A \code{\link{GraphSpace}} object.}

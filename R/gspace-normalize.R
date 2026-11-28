@@ -29,11 +29,13 @@
 #' @param swap.xy Logical; whether to swap x and y node coordinates. 
 #' Useful when the graph coordinate system is transposed relative to the
 #' image or reference map.
-#' @param equal.mar Logical; when an image is available, whether to fit the image
-#' with equal margins around the graph, resulting in a tighter crop of the image.
-#' If FALSE (default), the image is fitted to the full square figure area,
-#' resulting in unequal margins when the graph aspect ratio differs from 1. Both
-#' methods preserve the aspect ratios of the image and graph.
+#' @param equal.mar Logical; when an image is used (\code{image.space = TRUE}), 
+#' whether to crop the image tightly around the graph, with the margin 
+#' \code{mar} applied to each axis separately; the rest of the square canvas 
+#' is left blank. If \code{FALSE} (default), a square window of the image is 
+#' kept around the graph, showing more of the image along the graph's shorter 
+#' axis. Both preserve the aspect ratios of the image and graph; for very 
+#' thin graphs, \code{TRUE} leaves little of the image visible.
 #' @param norm.geometry Logical; when geometries are available, whether to
 #' normalize them. If `TRUE`, \link{normalizeGeometry} is called at the end
 #' of the normalization process.
@@ -77,7 +79,7 @@
 #' @aliases normalizeGraphSpace
 #' @rdname normalizeGraphSpace-methods
 #' @export
-setMethod("normalizeGraphSpace", "GraphSpace",
+setMethod("normalizeGraphSpace", "GraphSpaceInterface",
   function(gs, mar = 0.1, image.space = .has_image(gs), 
     flip.x = FALSE, flip.y = image.space,  
     flip.v = FALSE, flip.h = FALSE, 
@@ -124,7 +126,7 @@ setMethod("normalizeGraphSpace", "GraphSpace",
     }
     
     if(norm.geometry){
-      valid_names <- .gs_geometry_cols(getGraphSpace(gs, "coords"))
+      valid_names <- .gs_geometry_cols(gs@coords)
       if(length(valid_names)>0){
         for(name in valid_names){
           gs <- normalizeGeometry(gs, name = name, verbose = verbose)
@@ -136,6 +138,20 @@ setMethod("normalizeGraphSpace", "GraphSpace",
     
   }
 )
+
+#' @aliases denormalizeGraphSpace
+#' @rdname normalizeGraphSpace-methods
+#' @export
+setMethod("denormalizeGraphSpace", "GraphSpaceInterface",
+  function(gs, verbose = TRUE) {
+  .validate_gs_args("singleLogical", "verbose", verbose)
+  edited <- !isTRUE(all.equal(gs@nodes[, c("x", "y")], gs@coords[, c("x", "y")],
+    check.attributes = FALSE))
+  if (verbose && edited && !.is_normalized(gs)) {
+    rlang::inform("Discarding edited node positions...")
+  }
+  .denormalize_graph_space(gs, verbose = .is_normalized(gs) && verbose)
+})
 
 #-------------------------------------------------------------------------------
 #' @importFrom stats lm residuals coef
@@ -154,6 +170,7 @@ setMethod("normalizeGraphSpace", "GraphSpace",
   gs@pars$flip.y <- flip.y
   gs@pars$swap.xy <- swap.xy
   gs@pars$mar <- mar
+  gs@pars$norm.scale <- .gs_estimate_norm_scale(gs)
   
   gs
   
@@ -190,6 +207,7 @@ setMethod("normalizeGraphSpace", "GraphSpace",
   gs@pars$flip.y <- flip.y
   gs@pars$swap.xy <- swap.xy
   gs@pars$mar <- mar
+  gs@pars$norm.scale <- .gs_estimate_norm_scale(gs)
   
   gs
 }

@@ -72,7 +72,7 @@
 #' @aliases cropGraphSpace
 #' @rdname GraphSpace-transform
 #' @export
-setMethod("cropGraphSpace", "GraphSpace", 
+setMethod("cropGraphSpace", "GraphSpaceInterface", 
   function(gs, xmin = 0, xmax = 1, ymin = 0, ymax = 1, verbose = TRUE){
     
     gs <- updateGraphSpace(gs)
@@ -111,7 +111,7 @@ setMethod("cropGraphSpace", "GraphSpace",
 #' @aliases flipGraphSpace
 #' @rdname GraphSpace-transform
 #' @export
-setMethod("flipGraphSpace", "GraphSpace",
+setMethod("flipGraphSpace", "GraphSpaceInterface",
   function(gs, vertical = TRUE, persist = .is_raw(gs), verbose = TRUE){
     
     gs <- updateGraphSpace(gs)
@@ -141,7 +141,7 @@ setMethod("flipGraphSpace", "GraphSpace",
 #' @aliases rotateGraphSpace
 #' @rdname GraphSpace-transform
 #' @export
-setMethod("rotateGraphSpace", "GraphSpace",
+setMethod("rotateGraphSpace", "GraphSpaceInterface",
   function(gs, clockwise = TRUE, persist = .is_raw(gs), verbose = TRUE){
     
     gs <- updateGraphSpace(gs)
@@ -173,7 +173,7 @@ setMethod("rotateGraphSpace", "GraphSpace",
 #' @aliases transposeGraphSpace
 #' @rdname GraphSpace-transform
 #' @export
-setMethod("transposeGraphSpace", "GraphSpace",
+setMethod("transposeGraphSpace", "GraphSpaceInterface",
   function(gs, persist = .is_raw(gs), verbose = TRUE){
     
     gs <- updateGraphSpace(gs)
@@ -246,13 +246,21 @@ setMethod("transposeGraphSpace", "GraphSpace",
   row_e <- min(nrow_mat, floor((1 - ymin) * nrow_mat))
   d <- c(row_e - row_s + 1L, col_e - col_s + 1L)
   
-  # Reverse pixel-center encoding to recover 1-based pixel indices
-  nodes$x <- .rescale_direct_inv(nodes$x, ncol_mat, 0.5 / ncol_mat) - (col_s - 1)
-  nodes$y <- .rescale_direct_inv(nodes$y, nrow_mat, 0.5 / nrow_mat) - (nrow_mat - row_e)
-  
-  # Re-encode to pixel centers in the cropped image
-  nodes$x <- .rescale_direct(nodes$x, d[2], 0.5 / d[2])
-  nodes$y <- .rescale_direct(nodes$y, d[1], 0.5 / d[1])
+  # Reverse pixel-center encoding to recover 1-based pixel indices, then 
+  # re-encode to pixel centers in the cropped image; per axis, an affine map
+  fx <- function(v) {
+    .rescale_direct(.rescale_direct_inv(v, ncol_mat, 0.5 / ncol_mat) - 
+        (col_s - 1), d[2], 0.5 / d[2])
+  }
+  fy <- function(v) {
+    .rescale_direct(.rescale_direct_inv(v, nrow_mat, 0.5 / nrow_mat) - 
+        (nrow_mat - row_e), d[1], 0.5 / d[1])
+  }
+  nodes$x <- fx(nodes$x)
+  nodes$y <- fy(nodes$y)
+  # working geometries follow the same map
+  nodes <- .affine_geometry(nodes, diag(c(fx(1) - fx(0), fy(1) - fy(0))),
+    c(fx(0), fy(0)))
   
   # Crop nodes
   cx <- nodes$x >= 0 & nodes$x <= 1
@@ -271,6 +279,12 @@ setMethod("transposeGraphSpace", "GraphSpace",
   gs <- .trim_graph_space(gs, nodes)
   gs <- .adjust_box_canvas(gs)
   
+  # normalized units are canvas sides: rescale the normalization factor
+  if (!is.null(gs@pars$norm.scale)) {
+    gs@pars$norm.scale <- gs@pars$norm.scale * max(nrow_mat, ncol_mat) /
+      max(nrow(gs@canvas), ncol(gs@canvas))
+  }
+  
   gs
   
 }
@@ -282,10 +296,13 @@ setMethod("transposeGraphSpace", "GraphSpace",
   gs@canvas <- p$image
   if (!is.na(p$axis)) {
     s <- p$n / (if (p$axis == "x") p$d[1] else p$d[2])
+    # v -> s + v * (1 - 2s), for node coordinates and working geometries
     if (p$axis == "x"){
       gs@nodes$x <- scales::rescale(gs@nodes$x, from = c(0,1), to = c(s, 1-s))
+      gs@nodes <- .affine_geometry(gs@nodes, diag(c(1 - 2 * s, 1)), c(s, 0))
     } else {
       gs@nodes$y <- scales::rescale(gs@nodes$y, from = c(0,1), to = c(s, 1-s))
+      gs@nodes <- .affine_geometry(gs@nodes, diag(c(1, 1 - 2 * s)), c(0, s))
     }
   }
   gs

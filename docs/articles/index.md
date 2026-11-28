@@ -28,12 +28,16 @@
   Images](https://sysbiolab.github.io/RGraphSpace/articles/mapping-images.md):
 - [Working with nested geometries and high-resolution
   images](https://sysbiolab.github.io/RGraphSpace/articles/nested-geometries.md):
+- [Physical Scales and Scale
+  Bars](https://sysbiolab.github.io/RGraphSpace/articles/physical-scales.md):
 - [Getting started with
   RGraphSpace](https://sysbiolab.github.io/RGraphSpace/articles/RGraphSpace.md):
 - [Fine-Tuning Scales and
   Offsets](https://sysbiolab.github.io/RGraphSpace/articles/scales-and-offsets.md):
 - [Using RGraphSpace with Spatial Feature
   Data](https://sysbiolab.github.io/RGraphSpace/articles/spatial-data.md):
+- [Downstream analysis of a spatial region of
+  interest](https://sysbiolab.github.io/RGraphSpace/articles/spatial-roi-analysis.md):
 - [Spatial-segmented data with Seurat and
   RGraphSpace](https://sysbiolab.github.io/RGraphSpace/articles/spatial-segmentation1.md):
 - [Spatial-segmented data with SpatialExperiment and

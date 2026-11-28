@@ -1,5 +1,5 @@
 pandoc: '3.10'
-pkgdown: 2.2.0
+pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   articles/building-graphspace: building-graphspace.html
@@ -15,12 +15,14 @@ articles:
   articles/interoperability: interoperability.html
   articles/mapping-images: mapping-images.html
   articles/nested-geometries: nested-geometries.html
+  articles/physical-scales: physical-scales.html
   RGraphSpace: RGraphSpace.html
   articles/scales-and-offsets: scales-and-offsets.html
   articles/spatial-data: spatial-data.html
+  articles/spatial-roi-analysis: spatial-roi-analysis.html
   articles/spatial-segmentation1: spatial-segmentation1.html
   articles/spatial-segmentation2: spatial-segmentation2.html
-last_built: 2026-10-19T14:50Z
+last_built: 2026-11-28T18:33Z
 urls:
   reference: https://sysbiolab.github.io/RGraphSpace/reference
   article: https://sysbiolab.github.io/RGraphSpace/articles

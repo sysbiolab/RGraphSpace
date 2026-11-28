@@ -1,6 +1,6 @@
 # Spatial-segmented data with Seurat and RGraphSpace
 
-**Package**: RGraphSpace 1.5.7\
+**Package**: RGraphSpace 1.5.8\
 
 ## Overview
 
@@ -20,7 +20,7 @@ segmentation
 tutorials](https://satijalab.org/seurat/articles/seurat5_spatial_vignette_2)
 before proceeding.
 
-**Computational requirement:**
+**Computational requirements:**
 
 - Hardware: Workstation with RAM \>= 32 GB for large datasets
 
@@ -37,7 +37,7 @@ are installed.
 ``` r
 
 # Check versions
-if (packageVersion("RGraphSpace") < "1.5.7"){
+if (packageVersion("RGraphSpace") < "1.5.8"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -110,47 +110,54 @@ them here. This vignette focuses instead on using `RGraphSpace` to
 manipulate and visualize the segmented data directly, for which the raw
 data is sufficient.
 
-``` r
-
-## Optional: run the variance‐stabilizing transformation to use normalized data
-# xenium.obj <- subset(xenium.obj, subset = nCount_Xenium > 0)
-# xenium.obj <- SCTransform(xenium.obj, assay = "Xenium")
-```
-
 ## Creating a GraphSpace object
 
-Convert the `Seurat` object into a `GraphSpace`.
+Convert the `Seurat` object into a `GraphSpace`. Xenium reports cell
+positions in micrometers ([Xenium output
+documentation](https://www.10xgenomics.com/support/software/xenium-onboard-analysis/1.9/analysis/outputs/xoa-output-understanding-outputs)),
+and *Seurat* keeps them unchanged, so one coordinate unit is one
+micrometer; we record this with
+[`gs_coords_unit()`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-unit.md),
+for the scale bars used later (see [*physical
+scales*](https://sysbiolab.github.io/RGraphSpace/articles/physical-scales.md)).
 
 ``` r
 
 # Coerce 'Seurat' to 'GraphSpace'
 gs <- as.GraphSpace(xenium.obj, space = "spatial", layer = "counts")
-```
 
-Extract the cell segmentation polygons from the `Seurat` object as an
-`sf` geometry column, attach it to the nodes, and normalize both the
-graph and the geometry together; since this geometry is real, spatially
-meaningful data (not arbitrary shapes),
-[`normalizeGeometry()`](https://sysbiolab.github.io/RGraphSpace/reference/geometry-methods.md)
-is the right tool here, not
-[`fitGeometry()`](https://sysbiolab.github.io/RGraphSpace/reference/geometry-methods.md).
-We also rotate and flip the result to match the orientation used in
-Seurat’s own related vignette.
+# Optionally, set a physical unit; Xenium coordinates are in micrometers
+gs_coords_unit(gs) <- "um"
+```
 
 ``` r
 
-# If available, add geometry
-Images(xenium.obj)
-cellseg <- xenium.obj[["fov"]]
-cellseg <- cellseg$segmentations@polygons
-cellseg <- SpatialPolygons(cellseg)
-cellseg <- sf::st_as_sfc(cellseg)
-cellseg <- sf::st_make_valid(cellseg)
-gs_geometry(gs) <- cellseg
+gs
+#> A GraphSpace-class object for:
+#> IGRAPH 8e5d27c UN-- 36602 0 -- 
+#> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n), orig.ident (v/x),
+#> | nCount_Xenium (v/n), nFeature_Xenium (v/n), segmentation_method (v/c),
+#> | nCount_BlankCodeword (v/n), nFeature_BlankCodeword (v/n), nCount_ControlCodeword (v/n),
+#> | nFeature_ControlCodeword (v/n), nCount_ControlProbe (v/n), nFeature_ControlProbe (v/n),
+#> | arrowType (e/c)
+#> + geometry: 1 (segmentations)
+#> + features: 248 (2010300C02Rik, Acsbg1, Acta2, ...) from logcounts
+#> + samples: 36602 (1, 2, ...)
+#> + node spatial boundaries: raw graph
+#> | x: [234, 5447] (cols)
+#> | y: [181, 3534] (rows)
+#> + coordinate unit: 1 um
+```
+
+The coercing also extracted the cell segmentation polygons from the
+`Seurat` object as an `sf` geometry column. Next, we will normalize both
+the graph and the geometry together, rotating and flipping the result to
+match the orientation used in Seurat’s own related vignette.
+
+``` r
 
 # Normalize graph and geometry coordinates
-gs <- normalizeGraphSpace(gs, mar = 0)
-gs <- normalizeGeometry(gs)
+gs <- normalizeGraphSpace(gs, mar = 0, norm.geometry = TRUE)
 
 # Rotate and flip to follow Seurat's related vignette
 gs <- rotateGraphSpace(gs)
@@ -166,18 +173,21 @@ cells, marking a region of interest to zoom into next.
 
 # Set color palette and data range for use across plots
 cpal <- hcl.colors(100, palette = "Geyser", rev = FALSE)
-data_range <- range(log2(gs[["fdata"]] + 1))
+data_range <- range(log2(gs_fdata(gs) + 1))
 
+# Set a reusable theme
+my_theme <- theme_gspace_coords(theme = "th3", is_norm = TRUE, 
+  xlab = "Tissue coordinates 1", ylab = "Tissue coordinates 2")
+  
 # Main plot, expression counts of a feature (Slc17a7);
 # a box marks a region of interest
 p <- ggplot(gs) + 
   geom_nodespace(mapping = aes(colour = log2(Slc17a7 + 1)), 
     size = 0.4, pch = 16) +
   scale_colour_continuous(palette = cpal, limits = data_range) +
-  theme_gspace_coords(theme = "th3", is_norm = TRUE, 
-    xlab = "Tissue coordinates 1", ylab = "Tissue coordinates 2") +
   annotate("rect", xmin = 0.55, xmax = 0.75, ymin = 0.45, ymax = 0.65, 
-    fill = NA, colour = "white", lty = "21", lwd = 1)
+    fill = NA, colour = "white", lty = "21", lwd = 1) +
+  annotation_gspace_scalebar() + my_theme
 p
 ```
 
@@ -190,11 +200,12 @@ again afterward.
 ``` r
 
 # Crop the region of interest
-gs_crop <- cropGraphSpace(gs, xmin = 0.55, xmax = 0.75, ymin = 0.45, ymax = 0.65)
+gs_crop <- cropGraphSpace(gs, xmin = 0.55, xmax = 0.75, 
+  ymin = 0.45, ymax = 0.65)
 
 # Re-normalize coordinates for cropping region
-gs_crop <- normalizeGraphSpace(gs_crop, mar = 0)
-gs_crop <- normalizeGeometry(gs_crop)
+gs_crop <- normalizeGraphSpace(gs_crop, mar = 0, 
+  norm.geometry = TRUE)
 
 # Rotate and flip to follow the main plot orientation
 gs_crop <- rotateGraphSpace(gs_crop)
@@ -203,7 +214,8 @@ gs_crop <- flipGraphSpace(gs_crop)
 
 Finally, compare the two representations side by side: nodes alone
 versus the real cell segmentation shapes, with node centroids overlaid
-for reference.
+for reference. The scale bar shows the physical size of the cropped
+region.
 
 ``` r
 
@@ -212,18 +224,17 @@ p1 <- ggplot(gs_crop) +
   geom_nodespace(mapping = aes(colour = log2(Slc17a7 + 1)), 
     size = 1.5, pch = 19) +
   scale_colour_continuous(palette = cpal, limits = data_range) +
-  theme_gspace_coords(theme = "th3", is_norm = TRUE, 
-    xlab = "Tissue coordinates 1", 
-    ylab = "Tissue coordinates 2")
+  annotation_gspace_scalebar(box = TRUE) + 
+  my_theme
 
 # Plot geometries, representing cells
 p2 <- ggplot(gs_crop) + 
-  geom_sf(mapping = aes(geometry = geometry, fill = log2(Slc17a7 + 1) )) +
+  geom_sf(mapping = aes(geometry = segmentations, 
+    fill = log2(Slc17a7 + 1) )) +
   scale_fill_continuous(palette = cpal, limits = data_range) +
   geom_nodespace(colour = "black", size = 0.2, pch = 19) +
-  theme_gspace_coords(theme = "th3", is_norm = TRUE, 
-    xlab = "Tissue coordinates 1", 
-    ylab = "Tissue coordinates 2")
+  annotation_gspace_scalebar(box = TRUE) + 
+  my_theme
 
 p1 + p2 +
   patchwork::plot_annotation(
@@ -235,7 +246,7 @@ p1 + p2 +
 
 ## Session information
 
-    #> R version 4.6.1 (2026-06-24)
+    #> R version 4.6.2 (2026-10-29)
     #> Platform: x86_64-pc-linux-gnu
     #> Running under: Ubuntu 24.04.5 LTS
     #> 
@@ -258,54 +269,44 @@ p1 + p2 +
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] patchwork_1.3.2    sf_1.1-2           Seurat_5.5.1.9001  SeuratObject_5.4.0
-    #> [5] sp_2.2-1           RGraphSpace_1.5.7  ggplot2_4.0.3     
+    #> [1] patchwork_1.3.2    sf_1.1-3           Seurat_6.0.1       SeuratObject_5.4.0
+    #> [5] sp_2.2-4           RGraphSpace_1.5.8  ggplot2_4.0.4     
     #> 
     #> loaded via a namespace (and not attached):
-    #>   [1] RColorBrewer_1.1-3     rstudioapi_0.19.0      jsonlite_2.0.0        
-    #>   [4] magrittr_2.0.5         spatstat.utils_3.2-3   ggbeeswarm_0.7.3      
-    #>   [7] farver_2.1.2           rmarkdown_2.32         fs_2.1.0              
-    #>  [10] ragg_1.5.2             vctrs_0.7.3            ROCR_1.0-12           
-    #>  [13] spatstat.explore_3.8-1 htmltools_0.5.9        sass_0.4.10           
-    #>  [16] sctransform_0.4.3      parallelly_1.47.0      KernSmooth_2.23-27    
-    #>  [19] bslib_0.11.0           htmlwidgets_1.6.4      desc_1.4.3            
-    #>  [22] ica_1.0-3              fontawesome_0.5.3      plyr_1.8.9            
-    #>  [25] plotly_4.12.0          zoo_1.8-15             cachem_1.1.0          
-    #>  [28] igraph_2.3.4           mime_0.13              lifecycle_1.0.5       
-    #>  [31] pkgconfig_2.0.3        Matrix_1.7-6           R6_2.6.1              
-    #>  [34] fastmap_1.2.0          fitdistrplus_1.2-6     future_1.70.0         
-    #>  [37] shiny_1.14.0           digest_0.6.39          tensor_1.5.1          
-    #>  [40] RSpectra_0.16-2        irlba_2.3.7            textshaping_1.0.5     
-    #>  [43] progressr_0.19.0       spatstat.sparse_3.2-0  httr_1.4.8            
-    #>  [46] polyclip_1.10-7        abind_1.4-8            compiler_4.6.1        
-    #>  [49] proxy_0.4-29           withr_3.0.3            S7_0.2.2              
-    #>  [52] DBI_1.3.0              fastDummies_1.7.6      MASS_7.3-66           
-    #>  [55] classInt_0.4-11        units_1.0-1            tools_4.6.1           
-    #>  [58] vipor_0.4.7            lmtest_0.9-40          otel_0.2.0            
-    #>  [61] beeswarm_0.4.0         httpuv_1.6.17          future.apply_1.20.2   
-    #>  [64] goftest_1.2-3          glue_1.8.1             nlme_3.1-171          
-    #>  [67] promises_1.5.0         grid_4.6.1             Rtsne_0.17            
-    #>  [70] cluster_2.1.8.2        reshape2_1.4.5         generics_0.1.4        
-    #>  [73] gtable_0.3.6           spatstat.data_3.1-9    class_7.3-24          
-    #>  [76] tidyr_1.3.2            data.table_1.18.4      tidygraph_1.3.1       
-    #>  [79] spatstat.geom_3.8-1    RcppAnnoy_0.0.23       ggrepel_0.9.8         
-    #>  [82] RANN_2.6.2             pillar_1.11.1          stringr_1.6.0         
-    #>  [85] spam_2.11-4            RcppHNSW_0.7.0         later_1.4.8           
-    #>  [88] splines_4.6.1          dplyr_1.2.1            lattice_0.23-1        
-    #>  [91] survival_3.8-12        deldir_2.0-4           tidyselect_1.2.1      
-    #>  [94] miniUI_0.1.2           pbapply_1.7-4          knitr_1.51            
-    #>  [97] gridExtra_2.3.1        scattermore_1.2        xfun_0.59             
-    #> [100] matrixStats_1.5.0      stringi_1.8.9          lazyeval_0.2.3        
-    #> [103] yaml_2.3.12            evaluate_1.0.5         codetools_0.2-20      
-    #> [106] tibble_3.3.1           cli_3.6.6              uwot_0.2.4            
-    #> [109] xtable_1.8-8           reticulate_1.46.0      systemfonts_1.3.2     
-    #> [112] jquerylib_0.1.4        dichromat_2.0-1        Rcpp_1.1.2            
-    #> [115] globals_0.19.1         spatstat.random_3.5-0  png_0.1-9             
-    #> [118] ggrastr_1.0.2          spatstat.univar_3.2-0  parallel_4.6.1        
-    #> [121] pkgdown_2.2.0          dotCall64_1.2          listenv_1.0.0         
-    #> [124] viridisLite_0.4.3      e1071_1.7-17           scales_1.4.0          
-    #> [127] ggridges_0.5.7         purrr_1.2.2            rlang_1.3.0           
-    #> [130] cowplot_1.2.0
+    #>   [1] DBI_1.3.0           pbapply_1.7-5       gridExtra_2.3.1    
+    #>   [4] rlang_1.3.0         magrittr_2.0.5      RcppAnnoy_0.0.23   
+    #>   [7] otel_0.3.0          matrixStats_1.5.0   ggridges_0.5.7     
+    #>  [10] e1071_1.7-17        compiler_4.6.2      png_0.1-9          
+    #>  [13] systemfonts_1.3.4   vctrs_0.7.3         reshape2_1.4.5     
+    #>  [16] stringr_1.6.0       pkgconfig_2.0.3     fastmap_1.2.0      
+    #>  [19] fontawesome_0.5.3   rmarkdown_2.32      ggbeeswarm_0.7.3   
+    #>  [22] ragg_1.5.2          purrr_1.2.2         xfun_0.62          
+    #>  [25] cachem_1.1.0        jsonlite_2.0.0      irlba_2.4.1        
+    #>  [28] parallel_4.6.2      cluster_2.1.8.3     R6_2.6.1           
+    #>  [31] ica_1.0-3           bslib_0.12.0        stringi_1.8.9      
+    #>  [34] RColorBrewer_1.1-3  parallelly_1.50.0   jquerylib_0.1.4    
+    #>  [37] scattermore_1.2     Rcpp_1.1.2          knitr_1.52         
+    #>  [40] future.apply_1.21.0 sctransform_0.4.3   Matrix_1.7-6       
+    #>  [43] igraph_2.3.4        tidyselect_1.2.1    rstudioapi_0.19.0  
+    #>  [46] dichromat_2.0-1     yaml_2.3.12         codetools_0.2-20   
+    #>  [49] listenv_1.1.0       lattice_0.23-1      tibble_3.3.1       
+    #>  [52] plyr_1.8.9          withr_3.0.3         S7_1.0.0           
+    #>  [55] evaluate_1.0.5      ggrastr_1.0.3       Rtsne_0.17         
+    #>  [58] future_1.82.0       fastDummies_1.7.6   desc_1.4.3         
+    #>  [61] units_1.0-1         proxy_0.4-29        pillar_1.11.1      
+    #>  [64] KernSmooth_2.23-27  generics_0.1.4      RcppHNSW_0.7.0     
+    #>  [67] scales_1.4.0        globals_0.20.0      class_7.3-24       
+    #>  [70] glue_1.8.1          tools_4.6.2         RSpectra_0.16-2    
+    #>  [73] RANN_2.6.3          fs_2.1.0            dotCall64_1.2      
+    #>  [76] tidygraph_1.3.1     cowplot_1.2.0       grid_4.6.2         
+    #>  [79] tidyr_1.3.2         beeswarm_0.4.0      vipor_0.4.7        
+    #>  [82] cli_3.6.6           textshaping_1.1.0   spam_2.11-4        
+    #>  [85] dplyr_1.2.1         uwot_0.2.5          gtable_0.3.6       
+    #>  [88] pls_2.9-0           sass_0.5.0          digest_0.6.39      
+    #>  [91] progressr_1.1.0     classInt_0.4-11     ggrepel_0.9.8      
+    #>  [94] htmlwidgets_1.6.4   farver_2.1.2        htmltools_0.5.9    
+    #>  [97] pkgdown_2.2.1       lifecycle_1.0.5     httr_1.4.9         
+    #> [100] MASS_7.3-66
 
 ## References
 

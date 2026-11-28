@@ -25,7 +25,9 @@ nodespace_handler(mapping = NULL)
 \arguments{
 \item{mapping}{Set of aesthetic mappings created by \code{\link[ggplot2:aes]{ggplot2::aes()}}.
 These mappings override global aesthetics and are not inherited
-from the top-level plot.}
+from the top-level plot. Variables can name node attributes or features
+(see \code{\link{gs_features}}), also as strings with the \code{.data}
+pronoun, e.g. \code{aes(fill = .data[[gene]])}.}
 
 \item{data}{The data to be displayed in this layer. It can be a
 \link{GraphSpace} object, an \link[igraph]{igraph} object, or the

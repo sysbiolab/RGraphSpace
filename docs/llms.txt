@@ -83,88 +83,122 @@ The *RGraphSpace* package is distributed under
 
 - [`GraphSpace-class`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-class.md)
   : GraphSpace: An S4 class for igraph objects
+- [`GraphSpaceInterface-class`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpaceInterface-class.md)
+  : GraphSpaceInterface: virtual class for graph-space objects
 - [`GraphSpace(`*`<ANY>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-methods.md)
   [`GraphSpace(`*`<data.frame>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-methods.md)
   : Create a GraphSpace object
-- [`as.GraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/as.GraphSpace.md)
-  : Convert objects to GraphSpace
 - [`getGraphSpace(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/getGraphSpace-methods.md)
   : Accessors for fetching slots from a GraphSpace object
 - [`updateGraphSpace(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/updateGraphSpace.md)
+  [`updateGraphSpace(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/updateGraphSpace.md)
   : Update a GraphSpace object
-- [`normalizeGraphSpace(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/normalizeGraphSpace-methods.md)
-  : Normalize node coordinates to graph and image spaces
-- [`cropGraphSpace(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-transform.md)
-  [`flipGraphSpace(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-transform.md)
-  [`rotateGraphSpace(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-transform.md)
-  [`transposeGraphSpace(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-transform.md)
-  : Crop, rotate, flip, and transpose a GraphSpace
-- [`summary(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/summary-GraphSpace-method.md)
+- [`summary(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/summary-GraphSpaceInterface-method.md)
   : Summarise a GraphSpace object
 
-## Accessors
+## Node and edge attributes
 
-- [`names(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`gs_names(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`gs_nodes(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`gs_edges(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`gs_image(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`` `gs_image<-`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`gs_image_maxpixels(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`` `gs_image_maxpixels<-`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`gs_graph(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`gs_fdata(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`` `gs_fdata<-`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`gs_nfeatures(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`gs_features(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`as.igraph(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`gs_vcount(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`gs_ecount(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`gs_scale_factor(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`` `gs_scale_factor<-`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`gs_geometry(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`` `gs_geometry<-`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`` `$`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  [`` `$<-`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
+- [`gs_vertex_attr(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-attributes.md)
+  [`` `gs_vertex_attr<-`( ``*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-attributes.md)
+  [`gs_edge_attr(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-attributes.md)
+  [`` `gs_edge_attr<-`( ``*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-attributes.md)
+  : Attribute utilities for GraphSpace objects
+- [`gs_add_nodes(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/gs_add_nodes.md)
+  [`` `gs_add_nodes<-`( ``*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/gs_add_nodes.md)
+  : Add nodes to a GraphSpace object
+- [`gs_add_edges(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/gs_add_edges.md)
+  [`` `gs_add_edges<-`( ``*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/gs_add_edges.md)
+  : Add edges to a GraphSpace object
+- [`gs_set_edges(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/gs_set_edges.md)
+  [`` `gs_set_edges<-`( ``*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/gs_set_edges.md)
+  : Set the edges of a GraphSpace object
+
+## Graph-related accessors
+
+- [`dimnames(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
+  [`gs_names(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
+  [`gs_vcount(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
+  [`gs_ecount(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
+  [`gs_graph(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
+  [`as.igraph(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
+  [`gs_nodes(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
+  [`gs_edges(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
   : Accessors for GraphSpace objects
 
-## Graph manipulation
+## Feature-related accessors
 
+- [`gs_fdata(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-features.md)
+  [`` `gs_fdata<-`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-features.md)
+  [`gs_nfeatures(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-features.md)
+  [`gs_features(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-features.md)
+  [`` `gs_fdata<-`( ``*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-features.md)
+  [`gs_fdata_type(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-features.md)
+  [`` `gs_fdata_type<-`( ``*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-features.md)
+  [`gs_fetch_features()`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-features.md)
+  [`gs_add_features()`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-features.md)
+  : Manipulate node features in a GraphSpace object
+
+## Image-related accessors
+
+- [`gs_image(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-image.md)
+  [`` `gs_image<-`( ``*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-image.md)
+  [`gs_image_maxpixels(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-image.md)
+  [`` `gs_image_maxpixels<-`( ``*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-image.md)
+  : Get or set the image of a GraphSpace object
+
+## Payload and geometry accessors
+
+- [`gs_payload(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-payload.md)
+  [`` `gs_payload<-`( ``*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-payload.md)
+  : Get or set node payloads
+- [`gs_geometry(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-geometry.md)
+  [`` `gs_geometry<-`( ``*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-geometry.md)
+  : Get or set node geometry
+
+## Subscript and extraction operators
+
+- [`` `[`( ``*`<GraphSpace>`*`,`*`<ANY>`*`,`*`<ANY>`*`,`*`<ANY>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-subscript.md)
+  : Subscript operator for GraphSpace objects
+- [`` `[[`( ``*`<GraphSpace>`*`,`*`<ANY>`*`,`*`<ANY>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
+  [`` `[[<-`( ``*`<GraphSpace>`*`,`*`<ANY>`*`,`*`<ANY>`*`,`*`<ANY>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
+  [`` `$`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
+  [`` `$<-`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
+  : Extraction operators for node attributes and payloads
 - [`gs_subset_nodes()`](https://sysbiolab.github.io/RGraphSpace/reference/gs_subset.md)
   [`gs_subset_edges()`](https://sysbiolab.github.io/RGraphSpace/reference/gs_subset.md)
   : Filter nodes and edges in a GraphSpace object
-- [`gs_add_nodes(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/gs_add_nodes.md)
-  [`` `gs_add_nodes<-`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/gs_add_nodes.md)
-  : Add nodes to a GraphSpace object
-- [`gs_add_edges(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/gs_add_edges.md)
-  [`` `gs_add_edges<-`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/gs_add_edges.md)
-  : Add edges to a GraphSpace object
-- [`gs_compute()`](https://sysbiolab.github.io/RGraphSpace/reference/gs_compute.md)
-  : Apply igraph functions to the graph inside a GraphSpace
-- [`` `[`( ``*`<GraphSpace>`*`,`*`<ANY>`*`,`*`<ANY>`*`,`*`<ANY>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-subscript.md)
-  [`` `[[`( ``*`<GraphSpace>`*`,`*`<ANY>`*`,`*`<ANY>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-subscript.md)
-  : Subscript operators for GraphSpace objects
-- [`gs_vertex_attr(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-attributes.md)
-  [`` `gs_vertex_attr<-`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-attributes.md)
-  [`gs_edge_attr(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-attributes.md)
-  [`` `gs_edge_attr<-`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-attributes.md)
-  : Attribute utilities for GraphSpace objects
 
-## Features
+## Coordinate transformations
 
-- [`gs_fetch_features()`](https://sysbiolab.github.io/RGraphSpace/reference/gs_features-utils.md)
-  [`gs_add_features()`](https://sysbiolab.github.io/RGraphSpace/reference/gs_features-utils.md)
-  : Manipulate node features in a GraphSpace object
-
-## Geometry manipulation
-
-- [`normalizeGeometry(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/geometry-methods.md)
-  [`fitGeometry(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/geometry-methods.md)
+- [`normalizeGraphSpace(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/normalizeGraphSpace-methods.md)
+  [`denormalizeGraphSpace(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/normalizeGraphSpace-methods.md)
+  : Normalize node coordinates to graph and image spaces
+- [`cropGraphSpace(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-transform.md)
+  [`flipGraphSpace(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-transform.md)
+  [`rotateGraphSpace(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-transform.md)
+  [`transposeGraphSpace(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-transform.md)
+  : Crop, rotate, flip, and transpose a GraphSpace
+- [`normalizeGeometry(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/geometry-methods.md)
+  [`fitGeometry(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/geometry-methods.md)
   : Normalize or fit node geometry
+
+## Coordinate scales
+
+- [`gs_coords(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-coords.md)
+  [`` `gs_coords<-`( ``*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-coords.md)
+  [`gs_scale_factor(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-coords.md)
+  [`` `gs_scale_factor<-`( ``*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-coords.md)
+  : Get or set node coordinates
+- [`` `gs_coords_unit<-`( ``*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-unit.md)
+  [`gs_coords_unit(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-unit.md)
+  [`gs_coords_extent(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-unit.md)
+  : Get or set the physical unit of a GraphSpace object
 
 ## ggplot2 integration
 
-- [`ggplot(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/ggplot-GraphSpace.md)
+- [`ggplot(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/ggplot-GraphSpace.md)
+  [`gs_ggplot()`](https://sysbiolab.github.io/RGraphSpace/reference/ggplot-GraphSpace.md)
+  [`gs_fortify()`](https://sysbiolab.github.io/RGraphSpace/reference/ggplot-GraphSpace.md)
   : Using ggplot2 with GraphSpace objects
 - [`inject_nodespace()`](https://sysbiolab.github.io/RGraphSpace/reference/inject_nodespace.md)
   : Dynamic Scale Injection for Edge Clipping
@@ -231,15 +265,17 @@ The *RGraphSpace* package is distributed under
 
 - [`annotation_gspace_image()`](https://sysbiolab.github.io/RGraphSpace/reference/annotation_gspace_image.md)
   : Annotate a GraphSpace Plot with an Image
+- [`annotation_gspace_scalebar()`](https://sysbiolab.github.io/RGraphSpace/reference/annotation_gspace_scalebar.md)
+  : Add a scale bar to a GraphSpace plot
 
 ## Plotting
 
-- [`plotGraphSpace(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/plotGraphSpace-methods.md)
+- [`plotGraphSpace(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/plotGraphSpace-methods.md)
   [`plotGraphSpace(`*`<igraph>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/plotGraphSpace-methods.md)
   [`plotGraphSpace(`*`<tbl_graph>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/plotGraphSpace-methods.md)
   [`plotGraphSpace(`*`<gs_graph>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/plotGraphSpace-methods.md)
   : Wrapper function to plot GraphSpace objects in ggplot2
-- [`plot(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/plot.GraphSpace.md)
+- [`plot(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/plot.GraphSpaceInterface.md)
   : Plot GraphSpace objects
 
 ## Themes
@@ -254,6 +290,10 @@ The *RGraphSpace* package is distributed under
 
 ## Utilities
 
+- [`gs_compute()`](https://sysbiolab.github.io/RGraphSpace/reference/gs_compute.md)
+  : Apply igraph functions to the graph inside a GraphSpace
+- [`gs_distances()`](https://sysbiolab.github.io/RGraphSpace/reference/gs_distances.md)
+  : Distances between nodes
 - [`as_colorraster()`](https://sysbiolab.github.io/RGraphSpace/reference/as_colorraster.md)
   : Map numeric values to a color raster
 - [`sfshape_star()`](https://sysbiolab.github.io/RGraphSpace/reference/sfshape_stars.md)
@@ -262,6 +302,18 @@ The *RGraphSpace* package is distributed under
 - [`sfshape_ngon()`](https://sysbiolab.github.io/RGraphSpace/reference/sfshape_ngons.md)
   [`sfshape_ngons()`](https://sysbiolab.github.io/RGraphSpace/reference/sfshape_ngons.md)
   : Build regular polygons
+
+## Import and export
+
+- [`as.GraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/as.GraphSpace.md)
+  : Convert objects to GraphSpace
+- [`gs_to_spe()`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-export.md)
+  [`gs_to_sfe()`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-export.md)
+  [`gs_to_sce()`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-export.md)
+  [`gs_to_seurat()`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-export.md)
+  [`as.Seurat(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-export.md)
+  : Convert GraphSpace objects to SpatialExperiment,
+  SpatialFeatureExperiment, SingleCellExperiment or Seurat
 
 ## Data
 
@@ -319,12 +371,16 @@ The *RGraphSpace* package is distributed under
   Images](https://sysbiolab.github.io/RGraphSpace/articles/mapping-images.md):
 - [Working with nested geometries and high-resolution
   images](https://sysbiolab.github.io/RGraphSpace/articles/nested-geometries.md):
+- [Physical Scales and Scale
+  Bars](https://sysbiolab.github.io/RGraphSpace/articles/physical-scales.md):
 - [Getting started with
   RGraphSpace](https://sysbiolab.github.io/RGraphSpace/articles/RGraphSpace.md):
 - [Fine-Tuning Scales and
   Offsets](https://sysbiolab.github.io/RGraphSpace/articles/scales-and-offsets.md):
 - [Using RGraphSpace with Spatial Feature
   Data](https://sysbiolab.github.io/RGraphSpace/articles/spatial-data.md):
+- [Downstream analysis of a spatial region of
+  interest](https://sysbiolab.github.io/RGraphSpace/articles/spatial-roi-analysis.md):
 - [Spatial-segmented data with Seurat and
   RGraphSpace](https://sysbiolab.github.io/RGraphSpace/articles/spatial-segmentation1.md):
 - [Spatial-segmented data with SpatialExperiment and

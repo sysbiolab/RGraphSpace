@@ -1,6 +1,7 @@
 # GraphSpace: An S4 class for igraph objects
 
-GraphSpace: An S4 class for igraph objects
+Extends
+[`GraphSpaceInterface-class`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpaceInterface-class.md).
 
 ## Value
 
@@ -38,7 +39,7 @@ An S4 class object.
   Receives all centering, flipping, and margin adjustments. When this
   slot contains only the empty sentinel, downstream accessors fall back
   to `@image` automatically; see
-  [gs_image](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md).
+  [gs_image](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-image.md).
 
 - `fdata`:
 
@@ -50,7 +51,7 @@ An S4 class object.
   A data frame with raw coordinates. It also stores a raw
   [`sfc`](https://r-spatial.github.io/sf/reference/sfc.html) list column
   when a `geometry` is included by the
-  [gs_geometry](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
+  [gs_geometry](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-geometry.md)
   function.
 
 - `pars`:

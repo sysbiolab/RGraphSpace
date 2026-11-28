@@ -1,7 +1,7 @@
 # Getting Started with RGraphSpace
 
 \
-**Package**: RGraphSpace 1.5.7
+**Package**: RGraphSpace 1.5.8
 
 For a self-contained introduction that works offline, run
 **vignette(“RGraphSpace”)** after installing the package.
@@ -9,27 +9,31 @@ For a self-contained introduction that works offline, run
 ## Introductory vignettes
 
 These tutorials introduce *RGraphSpace* using simple toy examples:
-[*building a
-GraphSpace*](https://sysbiolab.github.io/RGraphSpace/articles/building-graphspace.md)
-walks through basic graph conventions; [*customizing
-aesthetics*](https://sysbiolab.github.io/RGraphSpace/articles/customizing-aesthetics.md)
-demonstrates how to set up `geoms` to handle graph data types; [*scales
-and
-offsets*](https://sysbiolab.github.io/RGraphSpace/articles/scales-and-offsets.md)
-describes the trade-offs involved in synchronizing node and edge layers;
-[*curved edges and
-loops*](https://sysbiolab.github.io/RGraphSpace/articles/curved-edges.md)
-shows how to draw curved, parallel, and self-loop edges; [*geometries
-and
-nodes*](https://sysbiolab.github.io/RGraphSpace/articles/geometries.md)
-demonstrates how to attach `sf` geometries to nodes as custom markers;
-[*edge
-glyphs*](https://sysbiolab.github.io/RGraphSpace/articles/edge-glyphs.md)
-introduces the symbols drawn at edge ends, from simple arrows to an
-extended glyph collection; and [*GraphSpace
-accessors*](https://sysbiolab.github.io/RGraphSpace/articles/graphspace-accessors.md)
-covers graph transformation functions, attribute manipulation, and the
-package’s general accessors.
+
+- [*Building a
+  GraphSpace*](https://sysbiolab.github.io/RGraphSpace/articles/building-graphspace.md):
+  walks through basic graph conventions.
+- [*Customizing
+  aesthetics*](https://sysbiolab.github.io/RGraphSpace/articles/customizing-aesthetics.md):
+  demonstrates how to set up `geoms` to handle graph data types.
+- [*Scales and
+  offsets*](https://sysbiolab.github.io/RGraphSpace/articles/scales-and-offsets.md):
+  describes the trade-offs involved in synchronizing node and edge
+  layers.
+- [*Curved edges and
+  loops*](https://sysbiolab.github.io/RGraphSpace/articles/curved-edges.md):
+  shows how to draw curved, parallel, and self-loop edges.
+- [*Geometries and
+  nodes*](https://sysbiolab.github.io/RGraphSpace/articles/geometries.md):
+  demonstrates how to attach `sf` geometries to nodes as custom markers.
+- [*Edge
+  glyphs*](https://sysbiolab.github.io/RGraphSpace/articles/edge-glyphs.md):
+  introduces the symbols drawn at edge ends, from simple arrows to an
+  extended glyph collection.
+- [*GraphSpace
+  accessors*](https://sysbiolab.github.io/RGraphSpace/articles/graphspace-accessors.md):
+  covers graph transformations, attribute manipulation and general
+  accessors.
 
 [![](cards/building_gspace.png)](https://sysbiolab.github.io/RGraphSpace/articles/building-graphspace.md)
 
@@ -78,22 +82,31 @@ package’s general accessors.
 ## General applications
 
 These tutorials showcase *RGraphSpace* for general applications:
-[*mapping graphs to
-images*](https://sysbiolab.github.io/RGraphSpace/articles/mapping-images.md)
-illustrates the use of images as spatial references; [*interoperability
-with ggraph &
-sf*](https://sysbiolab.github.io/RGraphSpace/articles/interoperability.md)
-demonstrates some integration strategies, building a graph from
-real-world geographic data and comparing it against `ggraph`’s own
-layout approach; and [*interactive
-visualization*](https://sysbiolab.github.io/RGraphSpace/articles/interactive.md)
-demonstrates manual graph layout refinement.
+
+- [*Mapping graphs to
+  images*](https://sysbiolab.github.io/RGraphSpace/articles/mapping-images.md):
+  uses images as spatial references.
+- [*Physical
+  scales*](https://sysbiolab.github.io/RGraphSpace/articles/physical-scales.md):
+  adds physical units and scale bars.
+- [*Interoperability with ggraph &
+  sf*](https://sysbiolab.github.io/RGraphSpace/articles/interoperability.md):
+  builds a graph from geographic data.
+- [*Interactive
+  visualization*](https://sysbiolab.github.io/RGraphSpace/articles/interactive.md):
+  refines graph layouts by hand.
 
 [![](cards/mapping_images.png)](https://sysbiolab.github.io/RGraphSpace/articles/mapping-images.md)
 
 [](https://sysbiolab.github.io/RGraphSpace/articles/mapping-images.md)
 
 ###### Graphs to Images
+
+[![](cards/physical_scales.png)](https://sysbiolab.github.io/RGraphSpace/articles/physical-scales.md)
+
+[](https://sysbiolab.github.io/RGraphSpace/articles/physical-scales.md)
+
+###### Physical Scales
 
 [![](cards/interoperability.png)](https://sysbiolab.github.io/RGraphSpace/articles/interoperability.md)
 
@@ -110,21 +123,25 @@ demonstrates manual graph layout refinement.
 ## Advanced workflows
 
 These tutorials showcase *RGraphSpace* applied to real-world scenarios:
-[*high-dimensional
-data*](https://sysbiolab.github.io/RGraphSpace/articles/high-dimensional.md)
-demonstrates how to integrate high-dimensional feature data; [*spatial
-feature
-data*](https://sysbiolab.github.io/RGraphSpace/articles/spatial-data.md)
-shows how to attach those features to spatially-organized data;
-[*spatial
-segmentation1*](https://sysbiolab.github.io/RGraphSpace/articles/spatial-segmentation1.md)
-walks through attaching real cell-segmentation boundaries to a
-`GraphSpace` from a `Seurat` object; [*spatial
-segmentation2*](https://sysbiolab.github.io/RGraphSpace/articles/spatial-segmentation2.md)
-demonstrates how to construct a `GraphSpace` from a `SpatialExperiment`
-object with integrated tissue images, and [*nested
-geometries*](https://sysbiolab.github.io/RGraphSpace/articles/nested-geometries.md)
-extends this to more complex geometries and high-resolution images.
+
+- [*High-dimensional
+  data*](https://sysbiolab.github.io/RGraphSpace/articles/high-dimensional.md):
+  integrates high-dimensional feature data.
+- [*Spatial feature
+  data*](https://sysbiolab.github.io/RGraphSpace/articles/spatial-data.md):
+  attaches features to spatial data.
+- [*Spatial segmentation
+  1*](https://sysbiolab.github.io/RGraphSpace/articles/spatial-segmentation1.md):
+  adds cell-segmentation boundaries from a `Seurat` object.
+- [*Spatial segmentation
+  2*](https://sysbiolab.github.io/RGraphSpace/articles/spatial-segmentation2.md):
+  builds a `GraphSpaceExperiment` from a `SpatialExperiment`.
+- [*Nested
+  geometries*](https://sysbiolab.github.io/RGraphSpace/articles/nested-geometries.md):
+  handles complex nested geometries and high-resolution images.
+- [*Downstream analysis of a spatial
+  ROI*](https://sysbiolab.github.io/RGraphSpace/articles/spatial-roi-analysis.md):
+  infers cell-cell communication as directed edges.
 
 [![](cards/high_dim.png)](https://sysbiolab.github.io/RGraphSpace/articles/high-dimensional.md)
 
@@ -155,6 +172,12 @@ extends this to more complex geometries and high-resolution images.
 [](https://sysbiolab.github.io/RGraphSpace/articles/nested-geometries.md)
 
 ###### Nested Geometries
+
+[![](cards/gs_ccc_roi.png)](https://sysbiolab.github.io/RGraphSpace/articles/spatial-roi-analysis.md)
+
+[](https://sysbiolab.github.io/RGraphSpace/articles/spatial-roi-analysis.md)
+
+###### Spatial ROI
 
 ## *PathwaySpace* workflows
 

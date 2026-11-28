@@ -1,12 +1,12 @@
 # GraphSpace accessors and transformations
 
 \
-**Package**: RGraphSpace 1.5.7
+**Package**: RGraphSpace 1.5.8
 
 ``` r
 
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.7"){
+if (packageVersion("RGraphSpace") < "1.5.8"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -103,7 +103,7 @@ gs_vertex_attr(gs, "new_node_var") <- NULL
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH 874b116 UN-- 90 329 -- 
+#> IGRAPH 269dd2e UN-- 90 329 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | arrowType (e/c), edge_var (e/n)
@@ -131,7 +131,7 @@ gs_edge_attr(gs, "new_edge_var") <- NULL
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH 874b116 UN-- 90 329 -- 
+#> IGRAPH 269dd2e UN-- 90 329 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -260,9 +260,17 @@ keep <- gs$node_var > 0
 gs2  <- gs_subset_nodes(gs, keep)
 
 # Combining with pipes
-gs2 <- gs |>
+gs |>
   gs_subset_nodes(node_group == "C") |>
   gs_subset_edges(edge_var > 0)
+#> A GraphSpace-class object for:
+#> IGRAPH ac943d0 UN-- 30 53 -- 
+#> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
+#> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
+#> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
+#> + node spatial boundaries: raw graph
+#> | x: [-4, 1] (cols)
+#> | y: [-10, -3] (rows)
 ```
 
 ## Subsetting edges
@@ -317,7 +325,7 @@ dimension.
 # Node-induced subgraph: keep named nodes, prune dangling edges
 gs[c("n1", "n2", "n3"), ]
 #> A GraphSpace-class object for:
-#> IGRAPH af6ebfd UN-- 3 1 -- 
+#> IGRAPH c2f24a9 UN-- 3 1 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -328,7 +336,7 @@ gs[c("n1", "n2", "n3"), ]
 # Node-induced subgraph by integer position
 gs[1:4, ]
 #> A GraphSpace-class object for:
-#> IGRAPH 2b5f623 UN-- 4 3 -- 
+#> IGRAPH 5427fb0 UN-- 4 3 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -339,7 +347,7 @@ gs[1:4, ]
 # Node-induced subgraph by pre-evaluated logical mask
 gs[gs$node_var > 0, ]
 #> A GraphSpace-class object for:
-#> IGRAPH 5612021 UN-- 39 70 -- 
+#> IGRAPH 79bba1c UN-- 39 70 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -350,7 +358,7 @@ gs[gs$node_var > 0, ]
 # Edge selection only: keep all nodes
 gs[, gs_edges(gs)$edge_var > 0]
 #> A GraphSpace-class object for:
-#> IGRAPH 723d52f UN-- 96 161 -- 
+#> IGRAPH 92ef22d UN-- 96 161 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -361,7 +369,7 @@ gs[, gs_edges(gs)$edge_var > 0]
 # Edge selection by endpoint: predicates must be pre-evaluated
 gs[, gs_edges(gs)$name1 == "n1"]
 #> A GraphSpace-class object for:
-#> IGRAPH 78da3b4 UN-- 96 10 -- 
+#> IGRAPH 8319c9c UN-- 96 10 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -372,7 +380,7 @@ gs[, gs_edges(gs)$name1 == "n1"]
 # Alternatively, wrap the predicate in quote()
 gs[, quote(name1 == "n1" & edge_var > 0)]
 #> A GraphSpace-class object for:
-#> IGRAPH 5d0986e UN-- 96 3 -- 
+#> IGRAPH 7ee7944 UN-- 96 3 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -383,7 +391,7 @@ gs[, quote(name1 == "n1" & edge_var > 0)]
 # Combined: node filter first, then edge intersection
 gs[quote(node_group == "A"), gs_edges(gs)$edge_var > 0]
 #> A GraphSpace-class object for:
-#> IGRAPH e209d1d UN-- 30 49 -- 
+#> IGRAPH 5026719 UN-- 30 49 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -392,41 +400,79 @@ gs[quote(node_group == "A"), gs_edges(gs)$edge_var > 0]
 #> | y: [-2, 5] (rows)
 ```
 
-The `[[` operator, by contrast, is a simple accessor: `x[["nodes"]]`,
-`x[["edges"]]`, `x[["graph"]]`, and `x[["fdata"]]` return the
-corresponding component unmodified, equivalent to
-`getGraphSpace(x, "nodes")` and so on. No subsetting or synchronization
-logic applies.
+## Extraction operators
+
+The `[[` and `$` operators give direct access to the **node fields** of
+a `GraphSpace` object: vertex attributes, payloads, and nested tables
+with their columns. As for lists and data frames, `gs[["name"]]` and
+`gs$name` are equivalent, and `[[` also accepts a name stored in a
+variable. A companion `.DollarNames` method enables tab-completion after
+`gs$` in interactive sessions (*e.g.* via RStudio console).
 
 ``` r
 
-gs[["nodes"]]   # same as getGraphSpace(gs, "nodes")
-gs[["edges"]]   # same as getGraphSpace(gs, "edges")
-gs[["graph"]]   # same as getGraphSpace(gs, "graph")
-gs[["fdata"]]   # same as getGraphSpace(gs, "fdata")
+# Read a node field
+gs$nodeSize
+gs[["nodeSize"]]
+
+# Use a name stored in a variable
+field <- "nodeSize"
+gs[[field]]
 ```
 
-## The `$` accessor
+With two indices, `[[` reads or sets the value of a single node, as for
+a data-frame cell. The node can be given by name or by position.
 
-The `$` operator provides direct, attribute-style access to a single
-**vertex attribute** of a `GraphSpace` object, similar to how `$` works
-on a data frame or list. A companion `.DollarNames` method enables
-tab-completion after `gs$` in interactive sessions (*e.g.* via RStudio
-console), listing all columns currently in the node table.
+``` r
 
-Arbitrary attributes created via `$<-` are stored as **payload**: they
-are added to the node table but not expanded into vertex attributes in
-the underlying `igraph` object. [Geometries](#geometries) use this same
-storage path to avoid expanding large, complex objects into vertex
-attributes.
+gs[["n1", "nodeSize"]]
+#> [1] 10
+gs[[1, "nodeSize"]]
+#> [1] 10
+```
+
+Fields are selected by name only: `gs[[2]]` is an error. Field positions
+in the node table can change as the graph is edited, so a position could
+silently refer to a different field.
+
+Structural components are not node fields: they are accessed with
+dedicated functions. In earlier versions, `gs[["nodes"]]` and similar
+calls returned these components; they now return `NULL`, with a warning
+pointing to
+[`getGraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/getGraphSpace-methods.md).
+
+``` r
+
+gs_nodes(gs)                 # node table
+gs_edges(gs)                 # edge table
+gs_graph(gs)                 # igraph object
+getGraphSpace(gs, "fdata")   # any other component, by name
+```
+
+### Setting and removing fields
+
+Assignments through `[[<-` and `$<-` are routed by name:
+
+- **Vertex attributes** (existing ones, or *RGraphSpace* attributes such
+  as `nodeLineColor`) are set on the `igraph` object, and the node table
+  is kept in sync.
+- **New names** are stored as **payload**: they are added to the node
+  table but not expanded into vertex attributes in the underlying
+  `igraph` object. [Geometries](#geometries) use this same storage path
+  to avoid expanding large, complex objects into vertex attributes.
+- **Data frames and matrices** are stored as a single **nested table**.
+  Their columns can be read directly by name, the same names used in
+  plots and filters, so column names must be unique across tables. To
+  change a column, update it through its table.
 
 ``` r
 
 # Set an existing vertex attribute
 gs$nodeSize <- 5
 
-# Modify one element
+# Modify one element, by position or by node name
 gs$nodeSize[1] <- 10
+gs[["n2", "nodeSize"]] <- 8
 
 # Add a new RGraphSpace vertex attribute
 gs$nodeLineColor <- "grey"
@@ -434,23 +480,29 @@ gs$nodeLineColor <- "grey"
 # Add a new node variable (payload)
 gs$new_node_var <- 1
 
+# Add a nested table
+gs[["tab"]] <- data.frame(score = seq_len(gs_vcount(gs)))
+gs[["score"]]                            # read a column by its name
+gs[["tab"]][["score"]] <- rev(gs$score)  # update it through its table
+gs[["n1", "score"]] <- 100               # or one node at a time
+```
+
+Assigning `NULL` deletes a field, whether stored as a vertex attribute,
+as payload, or as a nested table.
+
+``` r
+
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH 7f372e8 UN-- 96 333 -- 
+#> IGRAPH fa064b9 UN-- 96 333 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), nodeLineColor (v/c), module (v/n), node_group
 #> | (v/c), node_var (v/n), edgeColor (e/c), arrowType (e/c), edge_var
 #> | (e/n)
-#> + node payload: 1 (new_node_var)
+#> + payload: 2 (new_node_var, tab)
 #> + node spatial boundaries: raw graph
 #> | x: [-8, 11] (cols)
 #> | y: [-10, 8] (rows)
-```
-
-Assigning `NULL` deletes an attribute, whether stored as a vertex
-attribute or as payload.
-
-``` r
 
 # Delete a vertex attribute
 gs$nodeLineColor <- NULL
@@ -458,9 +510,12 @@ gs$nodeLineColor <- NULL
 # Delete a payload
 gs$new_node_var <- NULL
 
+# Delete a nested table
+gs[["tab"]] <- NULL
+
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH 7f372e8 UN-- 96 333 -- 
+#> IGRAPH fa064b9 UN-- 96 333 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -468,6 +523,44 @@ gs
 #> | x: [-8, 11] (cols)
 #> | y: [-10, 8] (rows)
 ```
+
+### Node coordinates
+
+Node coordinates follow the same rules, with one distinction. `$` and
+`[[` edit the coordinates in the node table, which are the positions
+used for plotting (*e.g.* after normalization). The raw coordinates,
+stored in the `igraph` object, are left unchanged, so normalization can
+always be recomputed from them. Raw coordinates are edited with the
+graph accessor
+[`gs_vertex_attr()`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-attributes.md);
+on a normalized object, this resets the normalization.
+
+``` r
+
+gs_norm <- normalizeGraphSpace(gs)
+#> Normalizing node coordinates to graph space...
+
+# Move node 'n1' in the plot space; raw coordinates are unchanged
+gs_norm[["n1", "x"]] <- 0.5
+
+gs_norm$x[1]                    # plot position
+#> [1] 0.5
+
+gs_vertex_attr(gs_norm, "x")[1] # raw coordinate
+#>       n1 
+#> 6.871439
+
+# Edit a raw coordinate: this resets the normalization
+gs_vertex_attr(gs_norm, "x")[1] <- 0
+#> ℹ Updated raw node positions trigger coordinate denormalization.
+
+gs_norm <- normalizeGraphSpace(gs_norm)
+#> Normalizing node coordinates to graph space...
+```
+
+[`denormalizeGraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/normalizeGraphSpace-methods.md)
+restores the plot positions from the raw coordinates, discarding any
+normalization and any positions edited with `$` or `[[`.
 
 ## Other accessors
 
@@ -479,11 +572,11 @@ result.
 
 ``` r
 
-# Vertex names
-names(gs)
+# Node names (vertex names)
+rownames(gs)
 
-# Vertex attribute names
-gs_names(gs)
+# Node field names (vertex attributes)
+colnames(gs)
 
 # Return the node data frame
 gs_nodes(gs)
@@ -507,7 +600,7 @@ gs_ecount(gs)
 
 # Make a sparse Matrix aligned to nodes
 mtx <- Matrix::Matrix(0, gs_vcount(gs), 2)
-rownames(mtx) <- names(gs)
+rownames(mtx) <- rownames(gs)
 colnames(mtx) <- c("feature1", "feature2")
 
 # Add a sparse matrix
@@ -623,10 +716,10 @@ if (requireNamespace("sf", quietly = TRUE)) {
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH dfe7108 UN-- 30 435 -- 
+#> IGRAPH bcc053d UN-- 30 435 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c)
-#> + node payload: 1 (geometry)
+#> + geometry: 1 (geometry)
 #> + node spatial boundaries: normalized to graph space
 #> | x: [-1, 1] -> [0, 1] (cols)
 #> | y: [-1, 1] -> [0, 1] (rows)
@@ -679,7 +772,7 @@ constructor.
 
 ## Session information
 
-    #> R version 4.6.1 (2026-06-24)
+    #> R version 4.6.2 (2026-10-29)
     #> Platform: x86_64-pc-linux-gnu
     #> Running under: Ubuntu 24.04.5 LTS
     #> 
@@ -702,22 +795,22 @@ constructor.
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] igraph_2.3.4      RGraphSpace_1.5.7 ggplot2_4.0.3    
+    #> [1] igraph_2.3.4      RGraphSpace_1.5.8 ggplot2_4.0.4    
     #> 
     #> loaded via a namespace (and not attached):
-    #>  [1] sass_0.4.10        generics_0.1.4     tidyr_1.3.2        class_7.3-24      
+    #>  [1] sass_0.5.0         generics_0.1.4     tidyr_1.3.2        class_7.3-24      
     #>  [5] KernSmooth_2.23-27 lattice_0.23-1     digest_0.6.39      magrittr_2.0.5    
-    #>  [9] evaluate_1.0.5     grid_4.6.1         RColorBrewer_1.1-3 fastmap_1.2.0     
-    #> [13] jsonlite_2.0.0     Matrix_1.7-6       e1071_1.7-17       ggrastr_1.0.2     
-    #> [17] DBI_1.3.0          purrr_1.2.2        scales_1.4.0       textshaping_1.0.5 
+    #>  [9] evaluate_1.0.5     grid_4.6.2         RColorBrewer_1.1-3 fastmap_1.2.0     
+    #> [13] jsonlite_2.0.0     Matrix_1.7-6       e1071_1.7-17       ggrastr_1.0.3     
+    #> [17] DBI_1.3.0          purrr_1.2.2        scales_1.4.0       textshaping_1.1.0 
     #> [21] jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0        units_1.0-1       
     #> [25] tidygraph_1.3.1    withr_3.0.3        cachem_1.1.0       yaml_2.3.12       
-    #> [29] otel_0.2.0         ggbeeswarm_0.7.3   tools_4.6.1        dplyr_1.2.1       
+    #> [29] otel_0.3.0         ggbeeswarm_0.7.3   tools_4.6.2        dplyr_1.2.1       
     #> [33] vctrs_0.7.3        R6_2.6.1           proxy_0.4-29       classInt_0.4-11   
     #> [37] lifecycle_1.0.5    fs_2.1.0           htmlwidgets_1.6.4  vipor_0.4.7       
     #> [41] ragg_1.5.2         pkgconfig_2.0.3    beeswarm_0.4.0     desc_1.4.3        
-    #> [45] pkgdown_2.2.0      pillar_1.11.1      bslib_0.11.0       gtable_0.3.6      
-    #> [49] Rcpp_1.1.2         glue_1.8.1         sf_1.1-2           systemfonts_1.3.2 
-    #> [53] xfun_0.59          tibble_3.3.1       tidyselect_1.2.1   rstudioapi_0.19.0 
-    #> [57] knitr_1.51         dichromat_2.0-1    farver_2.1.2       htmltools_0.5.9   
-    #> [61] rmarkdown_2.32     compiler_4.6.1     S7_0.2.2
+    #> [45] pkgdown_2.2.1      pillar_1.11.1      bslib_0.12.0       gtable_0.3.6      
+    #> [49] Rcpp_1.1.2         glue_1.8.1         sf_1.1-3           systemfonts_1.3.4 
+    #> [53] xfun_0.62          tibble_3.3.1       tidyselect_1.2.1   rstudioapi_0.19.0 
+    #> [57] knitr_1.52         dichromat_2.0-1    farver_2.1.2       htmltools_0.5.9   
+    #> [61] rmarkdown_2.32     compiler_4.6.2     S7_1.0.0

@@ -6,7 +6,7 @@
 ## Usage
 
 ``` r
-# S4 method for class 'GraphSpace'
+# S4 method for class 'GraphSpaceInterface'
 plotGraphSpace(
   gs,
   theme = "th0",

@@ -16,10 +16,10 @@ environment. Both forms are equivalent.
 ## Usage
 
 ``` r
-# S4 method for class 'GraphSpace'
+# S4 method for class 'GraphSpaceInterface'
 gs_add_nodes(x, value, ...)
 
-# S4 method for class 'GraphSpace'
+# S4 method for class 'GraphSpaceInterface'
 gs_add_nodes(x) <- value
 ```
 
@@ -72,7 +72,7 @@ with the behaviour of the
 [`GraphSpace`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-methods.md)
 constructor.
 
-If `@fdata` is non-empty, new nodes are appended as `NA` rows so the
+If `@fdata` is non-empty, new nodes are appended as `NA` columns so the
 feature matrix remains aligned with `@nodes`.
 
 ## See also

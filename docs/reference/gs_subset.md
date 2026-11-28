@@ -30,7 +30,7 @@ gs_subset_edges(x, i)
     edges are identified by integer position or predicate, not by name).
 
   - An **integer** vector of positional indices into the node or edge
-    table.
+    table. With names or positions, nodes follow the given order.
 
   - A **logical** vector whose length must match the number of nodes or
     edges, respectively.
@@ -38,7 +38,9 @@ gs_subset_edges(x, i)
   - An **unquoted predicate** evaluated against the node or edge data
     frame using data masking, such as `nodeSize > 5` or `weight > 0.5`.
     Column names from the relevant table are available directly as
-    variables inside the expression.
+    variables inside the expression, including nested tables and an
+    extension's node data, as in
+    [`aes()`](https://ggplot2.tidyverse.org/reference/aes.html).
 
 ## Value
 
@@ -83,8 +85,8 @@ library(igraph)
 
 # Create a directed star graph with numeric attributes
 g <- make_star(10, mode = "out")
-V(g)$nodeSize <- runif(vcount(g), 1, 10)
-E(g)$weight   <- runif(ecount(g), 0, 1)
+V(g)$nodeSize <- seq(10, 1, length.out = vcount(g))
+E(g)$weight   <- seq(0.9, 0.1, length.out = ecount(g))
 gs <- GraphSpace(g)
 #> Validating the 'igraph' object...
 #> Vertex attributes 'x' and 'y' missing; computing layout...
@@ -113,7 +115,6 @@ gs2  <- gs_subset_nodes(gs, keep)
 gs2 <- gs |>
   gs_subset_nodes(nodeSize > 5) |>
   gs_subset_edges(weight > 0.3)
-#> Warning: The 'GraphSpace' object has no edges to filter.
 
 #--- gs_subset_edges examples ---
 

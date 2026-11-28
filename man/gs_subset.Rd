@@ -19,13 +19,15 @@ gs_subset_edges(x, i)
 (\code{gs_subset_nodes()} only; edges are identified by
 integer position or predicate, not by name).
 \item An \strong{integer} vector of positional indices into the
-node or edge table.
+node or edge table. With names or positions, nodes follow
+the given order.
 \item A \strong{logical} vector whose length must match the number
 of nodes or edges, respectively.
 \item An \strong{unquoted predicate} evaluated against the node or
 edge data frame using data masking, such as \code{nodeSize > 5}
 or \code{weight > 0.5}. Column names from the relevant table are
-available directly as variables inside the expression.
+available directly as variables inside the expression, including
+nested tables and an extension's node data, as in \code{aes()}.
 }}
 }
 \value{
@@ -68,8 +70,8 @@ library(igraph)
 
 # Create a directed star graph with numeric attributes
 g <- make_star(10, mode = "out")
-V(g)$nodeSize <- runif(vcount(g), 1, 10)
-E(g)$weight   <- runif(ecount(g), 0, 1)
+V(g)$nodeSize <- seq(10, 1, length.out = vcount(g))
+E(g)$weight   <- seq(0.9, 0.1, length.out = ecount(g))
 gs <- GraphSpace(g)
 gs <- normalizeGraphSpace(gs)
 

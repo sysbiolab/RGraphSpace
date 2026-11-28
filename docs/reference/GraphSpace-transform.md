@@ -10,16 +10,16 @@ region; `rotateGraphSpace()` rotates by a quarter turn;
 ## Usage
 
 ``` r
-# S4 method for class 'GraphSpace'
+# S4 method for class 'GraphSpaceInterface'
 cropGraphSpace(gs, xmin = 0, xmax = 1, ymin = 0, ymax = 1, verbose = TRUE)
 
-# S4 method for class 'GraphSpace'
+# S4 method for class 'GraphSpaceInterface'
 flipGraphSpace(gs, vertical = TRUE, persist = .is_raw(gs), verbose = TRUE)
 
-# S4 method for class 'GraphSpace'
+# S4 method for class 'GraphSpaceInterface'
 rotateGraphSpace(gs, clockwise = TRUE, persist = .is_raw(gs), verbose = TRUE)
 
-# S4 method for class 'GraphSpace'
+# S4 method for class 'GraphSpaceInterface'
 transposeGraphSpace(gs, persist = .is_raw(gs), verbose = TRUE)
 ```
 

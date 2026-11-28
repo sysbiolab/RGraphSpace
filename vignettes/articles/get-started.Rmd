@@ -26,7 +26,15 @@ For a self-contained introduction that works offline, run **vignette("RGraphSpac
 
 # Introductory vignettes
 
-These tutorials introduce *RGraphSpace* using simple toy examples: [*building a GraphSpace*](building-graphspace.html) walks through basic graph conventions; [*customizing aesthetics*](customizing-aesthetics.html) demonstrates how to set up `geoms` to handle graph data types; [*scales and offsets*](scales-and-offsets.html) describes the trade-offs involved in synchronizing node and edge layers; [*curved edges and loops*](curved-edges.html) shows how to draw curved, parallel, and self-loop edges; [*geometries and nodes*](geometries.html) demonstrates how to attach `sf` geometries to nodes as custom markers; [*edge glyphs*](edge-glyphs.html) introduces the symbols drawn at edge ends, from simple arrows to an extended glyph collection; and [*GraphSpace accessors*](graphspace-accessors.html) covers graph transformation functions, attribute manipulation, and the package's general accessors.
+These tutorials introduce *RGraphSpace* using simple toy examples:
+
+- [*Building a GraphSpace*](building-graphspace.html): walks through basic graph conventions.
+- [*Customizing aesthetics*](customizing-aesthetics.html): demonstrates how to set up `geoms` to handle graph data types.
+- [*Scales and offsets*](scales-and-offsets.html): describes the trade-offs involved in synchronizing node and edge layers.
+- [*Curved edges and loops*](curved-edges.html): shows how to draw curved, parallel, and self-loop edges.
+- [*Geometries and nodes*](geometries.html): demonstrates how to attach `sf` geometries to nodes as custom markers.
+- [*Edge glyphs*](edge-glyphs.html): introduces the symbols drawn at edge ends, from simple arrows to an extended glyph collection.
+- [*GraphSpace accessors*](graphspace-accessors.html): covers graph transformations, attribute manipulation and general accessors.
 
 ```{r, include=FALSE}
 title <- c("Building a GraphSpace", "Customizing Aesthetics", 
@@ -60,12 +68,20 @@ ps_cards1 %>%
 
 # General applications
 
-These tutorials showcase *RGraphSpace* for general applications: [*mapping graphs to images*](mapping-images.html) illustrates the use of images as spatial references; [*interoperability with ggraph & sf*](interoperability.html) demonstrates some integration strategies, building a graph from real-world geographic data and comparing it against `ggraph`'s own layout approach; and [*interactive visualization*](interactive.html) demonstrates manual graph layout refinement.
+These tutorials showcase *RGraphSpace* for general applications:
+
+- [*Mapping graphs to images*](mapping-images.html): uses images as spatial references.
+- [*Physical scales*](physical-scales.html): adds physical units and scale bars.
+- [*Interoperability with ggraph & sf*](interoperability.html): builds a graph from geographic data.
+- [*Interactive visualization*](interactive.html): refines graph layouts by hand.
 
 ```{r, include=FALSE}
-title <- c("Graphs to Images", "Interoperability", "Interactive Visualization")
-image <- c("cards/mapping_images.png", "cards/interoperability.png", "cards/interactive.png")
-link <- c("mapping-images.html","interoperability.html","interactive.html")
+title <- c("Graphs to Images", "Physical Scales", "Interoperability",
+  "Interactive Visualization")
+image <- c("cards/mapping_images.png", "cards/physical_scales.png",
+  "cards/interoperability.png", "cards/interactive.png")
+link <- c("mapping-images.html", "physical-scales.html", "interoperability.html",
+  "interactive.html")
 ps_cards2 <- data.frame(title = title, image = image, link = link)
 ```
 
@@ -86,12 +102,19 @@ ps_cards2 %>%
 
 # Advanced workflows
 
-These tutorials showcase *RGraphSpace* applied to real-world scenarios: [*high-dimensional data*](high-dimensional.html) demonstrates how to integrate high-dimensional feature data; [*spatial feature data*](spatial-data.html) shows how to attach those features to spatially-organized data; [*spatial segmentation1*](spatial-segmentation1.html) walks through attaching real cell-segmentation boundaries to a `GraphSpace` from a `Seurat` object; [*spatial segmentation2*](spatial-segmentation2.html) demonstrates how to construct a `GraphSpace` from a `SpatialExperiment` object with integrated tissue images, and [*nested geometries*](nested-geometries.html) extends this to more complex geometries and high-resolution images.
+These tutorials showcase *RGraphSpace* applied to real-world scenarios:
+
+- [*High-dimensional data*](high-dimensional.html): integrates high-dimensional feature data.
+- [*Spatial feature data*](spatial-data.html): attaches features to spatial data.
+- [*Spatial segmentation 1*](spatial-segmentation1.html): adds cell-segmentation boundaries from a `Seurat` object.
+- [*Spatial segmentation 2*](spatial-segmentation2.html): builds a `GraphSpaceExperiment` from a `SpatialExperiment`.
+- [*Nested geometries*](nested-geometries.html): handles complex nested geometries and high-resolution images.
+- [*Downstream analysis of a spatial ROI*](spatial-roi-analysis.html): infers cell-cell communication as directed edges.
 
 ```{r, include=FALSE}
-title <- c("High-Dimensional Data", "Spatial Feature Data", "Spatial Segmentation1", "Spatial Segmentation2", "Nested Geometries")
-image <- c("cards/high_dim.png", "cards/spatial_data.png", "cards/segmentation1.png", "cards/segmentation2.png", "cards/segmentation3.png")
-link <- c("high-dimensional.html", "spatial-data.html", "spatial-segmentation1.html", "spatial-segmentation2.html", "nested-geometries.html")
+title <- c("High-Dimensional Data", "Spatial Feature Data", "Spatial Segmentation1", "Spatial Segmentation2", "Nested Geometries", "Spatial ROI")
+image <- c("cards/high_dim.png", "cards/spatial_data.png", "cards/segmentation1.png", "cards/segmentation2.png", "cards/segmentation3.png", "cards/gs_ccc_roi.png")
+link <- c("high-dimensional.html", "spatial-data.html", "spatial-segmentation1.html", "spatial-segmentation2.html", "nested-geometries.html", "spatial-roi-analysis.html")
 ps_cards3 <- data.frame(title = title, image = image, link = link)
 ```
 

@@ -88,8 +88,12 @@ theme_gspace_legend(
 
 - theme:
 
-  Character string specifying the GraphSpace theme variant. Options:
-  `th0`, `th1`, `th2`, and `th3`.
+  Either a character string naming a GraphSpace theme variant (`th0`,
+  `th1`, `th2`, or `th3`), or a ggplot2 theme object (e.g.
+  [`ggplot2::theme_bw()`](https://ggplot2.tidyverse.org/reference/ggtheme.html)).
+  A ggplot2 theme is used as given, with a square aspect ratio and the
+  axis settings of `th0` (breaks, limits, expansion, and x-axis
+  position).
 
 - is_norm:
 
@@ -107,7 +111,7 @@ theme_gspace_legend(
 - expand:
 
   A range expansion factor applied to both the lower and upper limits of
-  the 'x' and 'y' scales.
+  the 'x' and 'y' scales (used when `is_norm = TRUE`).
 
 ## Value
 

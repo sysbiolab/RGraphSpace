@@ -10,7 +10,9 @@
 #' @param x A \linkS4class{GraphSpace} class object
 #' @param name Name of the attribute.
 #' @param value Replacement value for the selected slot or attribute.
-#' @param ... Additional arguments passed to extraction methods. 
+#' @details Setting the \code{"name"} vertex attribute renames the nodes, by
+#' position, wherever node names are used (graph, edges, coordinates, feature
+#' data); names must be unique and non-missing.
 #' @examples
 #' library(RGraphSpace)
 #' library(igraph)
@@ -41,6 +43,9 @@
 #' # Delete a vertex attribute
 #' gs_vertex_attr(gs, "node_var1") <- NULL
 #' 
+#' # Rename nodes
+#' gs_vertex_attr(gs, "name") <- toupper(gs_vertex_attr(gs, "name"))
+#' 
 #' # Access a specific edge attribute
 #' gs_edge_attr(gs, "edgeColor")
 #' 
@@ -62,15 +67,15 @@ NULL
 
 #' @rdname GraphSpace-attributes
 #' @export
-setMethod("gs_vertex_attr", "GraphSpace", function(x, name, ..., value) {
+setMethod("gs_vertex_attr", "GraphSpaceInterface", function(x, name, value) {
   if(missing(value)){
     g <- x@graph
     if(missing(name)){
-      att <- igraph::vertex_attr(graph = g, ...=...)
+      att <- igraph::vertex_attr(graph = g)
     } else {
       .validate_gs_args("singleString", "name", name)
       if(name %in% igraph::vertex_attr_names(g)){
-        att <- igraph::vertex_attr(graph = g, name = name, ...=...)
+        att <- igraph::vertex_attr(graph = g, name = name)
         if(name!="name") names(att) <- V(g)$name
       } else {
         att <- NULL
@@ -78,7 +83,7 @@ setMethod("gs_vertex_attr", "GraphSpace", function(x, name, ..., value) {
     }
     att
   } else {
-    gs_vertex_attr(x, name, ...) <- value
+    gs_vertex_attr(x, name) <- value
     x
   }
 
@@ -86,14 +91,17 @@ setMethod("gs_vertex_attr", "GraphSpace", function(x, name, ..., value) {
 
 #' @rdname GraphSpace-attributes
 #' @export
-setMethod("gs_vertex_attr<-", "GraphSpace", function(x, name, ..., value) {
+setMethod("gs_vertex_attr<-", "GraphSpaceInterface", function(x, name, value) {
   
   .validate_gs_args("singleString", "name", name)
   
-  # Assigning NULL deletes the attribute
-  if (is.null(value)) {
-    x <- .gs_delete_v_attr(x, name)
-    return(x)
+  # Node names: renamed wherever they are used, by position in the graph
+  if (name == "name") {
+    value <- as.character(value)
+    if (length(value) == gs_vcount(x)) {
+      value <- value[match(x@nodes$name, igraph::V(x@graph)$name)]
+    }
+    return(.gs_rename_nodes(x, value))
   }
   
   # Check protected attributes
@@ -105,15 +113,43 @@ setMethod("gs_vertex_attr<-", "GraphSpace", function(x, name, ..., value) {
     ))
   }
   
+  # Assigning NULL deletes the attribute
+  if (is.null(value)) {
+    if (name %in% igraph::vertex_attr_names(x@graph)) {
+      x <- .gs_delete_v_attr(x, name)
+    } else if (name %in% .gs_geometry_cols(x@coords)) {
+      rlang::inform(c(
+        sprintf("'%s' is node geometry, not a vertex attribute; not removed.", name),
+        i = sprintf("Use `gs_geometry(gs, name = \"%s\") <- NULL`.", name)))
+    } else if (name %in% .gs_payload_names(x)) {
+      rlang::inform(c(
+        sprintf("'%s' is a node payload, not a vertex attribute; not removed.", name),
+        i = sprintf("Use `gs_payload(gs, name = \"%s\") <- NULL`.", name)))
+    }
+    return(x)
+  }
+  
   # Check geometry
   if( .is_geometry(value) ){
+    gs_geometry(x, name = name) <- value
     rlang::inform(
       message = c(
         "Geometry detected in a vertex-attribute assignment.",
-        'i' = "Redirecting to the `gs_geometry()<-` accessor.",
+        'i' = "Redirected to the `gs_geometry()<-` accessor.",
         'v' = "Stored as node payload."
       ) )
-    gs_geometry(x, name = name) <- value
+    return(x)
+  }
+  
+  # Check tables: data frames and matrices can't be vertex attributes
+  if (length(dim(value)) == 2L) {
+    gs_payload(x, name = name) <- value
+    rlang::inform(
+      message = c(
+        "Table detected in a vertex-attribute assignment.",
+        'i' = "Redirected to the `gs_payload()<-` accessor.",
+        'v' = "Stored as a nested node payload."
+      ) )
     return(x)
   }
   
@@ -121,14 +157,9 @@ setMethod("gs_vertex_attr<-", "GraphSpace", function(x, name, ..., value) {
   if(length(value)==1){
     value <- if(.is_replicable(value)) value else list(value)
   }
-  igraph::vertex_attr(graph = g, name = name, ...=...) <- value
+  igraph::vertex_attr(graph = g, name = name) <- value
   
-  # New x/y invalidate the normalized coordinates in @nodes
-  if (name %in% c("x", "y") && .is_normalized(x)) {
-    x <- .denormalize_graph_space(x)
-  }
-  
-  x <- .updateNodeSpace(x, g)
+  x <- .updateNodeSpace(x, g, keep_xy = !(name %in% c("x", "y")))
   
   x
   
@@ -144,26 +175,26 @@ setMethod("gs_vertex_attr<-", "GraphSpace", function(x, name, ..., value) {
 
 #' @rdname GraphSpace-attributes
 #' @export
-setMethod("gs_edge_attr", "GraphSpace", function(x, name, ..., value) {
+setMethod("gs_edge_attr", "GraphSpaceInterface", function(x, name, value) {
   if (missing(value)) {
     g <- x@graph
     if(missing(name)){
-      att <- igraph::edge_attr(graph = g, ...=...)
+      att <- igraph::edge_attr(graph = g)
     } else {
       .validate_gs_args("singleString", "name", name)
-      att <- igraph::edge_attr(graph = g, name = name, ...=...)
+      att <- igraph::edge_attr(graph = g, name = name)
     }
     att
   } else {
     .validate_gs_args("singleString", "name", name)
-    gs_edge_attr(x, name, ...) <- value
+    gs_edge_attr(x, name) <- value
     x
   }
 })
 
 #' @rdname GraphSpace-attributes
 #' @export
-setMethod("gs_edge_attr<-", "GraphSpace", function(x, name, ..., value) {
+setMethod("gs_edge_attr<-", "GraphSpaceInterface", function(x, name, value) {
   
   .validate_gs_args("singleString", "name", name)
   
@@ -186,7 +217,7 @@ setMethod("gs_edge_attr<-", "GraphSpace", function(x, name, ..., value) {
   if(length(value)==1){
     value <- if(.is_replicable(value)) value else list(value)
   }
-  igraph::edge_attr(graph = g, name = name, ...=...) <- value
+  igraph::edge_attr(graph = g, name = name) <- value
   x <- .updateEdgeSpace(x, g)
   
   x
@@ -256,31 +287,54 @@ setMethod("gs_edge_attr<-", "GraphSpace", function(x, name, ..., value) {
   x
 }
 
-.updateNodeSpace <- function(x, g) {
+.updateNodeSpace <- function(x, g, keep_xy = TRUE) {
   
   # Update the reference @graph object
   x@graph <- .validate_igraph(g, simplify = .is_simplified(x))
   
   # Rebuild @nodes
+  # Reindex node-only columns to the rebuilt @nodes, in node order
+  # Tables (nested data frames, matrices) are indexed by row
+  .reindex_column <- function(v, i) {
+    if (length(dim(v)) != 2L) return(v[i])
+    out <- v[i, , drop = FALSE]
+    rownames(out) <- NULL
+    out
+  }
   nodes <- .build_nodes(x@graph)
   keep <- setdiff(colnames(x@nodes), colnames(nodes))
-  for (col in keep) nodes[[col]] <- x@nodes[[col]][match(nodes$name,
-    x@nodes$name)]
+  idx <- match(nodes$name, x@nodes$name)
+  for (col in keep) nodes[[col]] <- .reindex_column(x@nodes[[col]], idx)
   
-  # Apply scale_factor
-  nodes[, c("x", "y")] <- nodes[, c("x", "y")] * 
-    gs_scale_factor(x)
+  # Apply the scale_factor to raw coordinates
+  nodes[, c("x", "y")] <- nodes[, c("x", "y")] * gs_scale_factor(x)
   
-  # Rebuild @coords
+  # Rebuild @coords from scaled raw coordinates
+  # Preserve raw geometries when available
   coords <- nodes[ , c("x", "y")]
-  keep <- setdiff(colnames(x@coords), colnames(coords))
-  for (col in keep) coords[[col]] <- x@coords[[col]][match(rownames(coords), 
-    rownames(x@coords))]
+  for (col in .gs_geometry_cols(x@coords)) {
+    coords[[col]] <- x@coords[[col]][match(rownames(coords), 
+      rownames(x@coords))]
+  }
   
-  # Use the normalized coordinates if normalized (after building coords,
-  # which must keep the raw scaled values)
-  if (.is_normalized(x)) {
+  # For final @nodes keep the transformed coordinates of
+  # existing nodes (normalized or edited via `$`/`[[`);
+  # Raw x/y edits pass keep_xy = FALSE
+  if (keep_xy) {
     nodes[x@nodes$name, c("x","y")] <- x@nodes[, c("x","y")]
+  } else if(.is_normalized(x)){
+    # Raw x/y edits invalidate the normalized coordinates
+    # Note: similar to .denormalize_graph_space(), but not identical: here,
+    # raw x/y come from the edited graph (just rebuilt into `coords`);
+    # there, they are copied from the existing pristine copy in @coords.
+    # In both cases, node geometry is restored from the pristine copy.
+    rlang::inform(c(i = paste("Updated raw node positions",
+      "trigger coordinate denormalization.")))
+    x@pars$is.normalized <- FALSE
+    x@pars$image.space   <- FALSE
+    x@canvas <- as.raster(matrix())
+    # node geometry back to raw, consistent with the raw x/y
+    for (col in .gs_geometry_cols(coords)) nodes[[col]] <- coords[[col]]
   }
   
   x@nodes <- nodes
@@ -288,39 +342,4 @@ setMethod("gs_edge_attr<-", "GraphSpace", function(x, name, ..., value) {
   
   x
   
-}
-
-################################################################################
-### Deprecated helpers
-################################################################################
-#' @title Deprecated attribute-deletion helpers
-#' @description
-#' Superseded by assigning \code{NULL} through \code{\link{gs_vertex_attr}} 
-#' and \code{\link{gs_edge_attr}} functions, for example:
-#' \preformatted{
-#' gs_vertex_attr(gs, "a_node_var") <- NULL
-#' gs_edge_attr(gs, "an_edge_var") <- NULL
-#' }
-#' @details 
-#' These functions are now defunct and always error.
-#' @keywords internal
-#' @name deprecated-attr
-#' @aliases gs_delete_v_attr
-#' @aliases gs_delete_e_attr
-NULL
-
-#' @rdname deprecated-attr
-#' @export
-gs_delete_v_attr <- function(...) {
-  lifecycle::deprecate_stop("1.5.4", 
-    "gs_delete_v_attr()", 
-    "`gs_vertex_attr<-`()")
-}
-
-#' @rdname deprecated-attr
-#' @export
-gs_delete_e_attr <- function(...) {
-  lifecycle::deprecate_stop("1.5.4", 
-    "gs_delete_e_attr()", 
-    "`gs_edge_attr<-`()")
 }

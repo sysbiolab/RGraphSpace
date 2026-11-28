@@ -47,7 +47,7 @@
 #' \code{nodeLabel} defaults to the node \code{name} when not supplied,
 #' consistent with the behaviour of the \code{\link{GraphSpace}} constructor.
 #'
-#' If \code{@fdata} is non-empty, new nodes are appended as \code{NA} rows
+#' If \code{@fdata} is non-empty, new nodes are appended as \code{NA} columns
 #' so the feature matrix remains aligned with \code{@nodes}.
 #'
 #' @return A \code{\link{GraphSpace}} object with the new nodes appended and
@@ -89,14 +89,14 @@ NULL
 #-------------------------------------------------------------------------------
 #' @rdname gs_add_nodes
 #' @export
-setMethod("gs_add_nodes", "GraphSpace", function(x, value, ...) {
+setMethod("gs_add_nodes", "GraphSpaceInterface", function(x, value, ...) {
   `gs_add_nodes<-`(x, value = value)
 })
 
 #-------------------------------------------------------------------------------
 #' @rdname gs_add_nodes
 #' @export
-setReplaceMethod("gs_add_nodes", "GraphSpace", function(x, value) {
+setReplaceMethod("gs_add_nodes", "GraphSpaceInterface", function(x, value) {
   
   #--- validate and normalize value
   if (!is.data.frame(value)) {
@@ -198,6 +198,36 @@ setReplaceMethod("gs_add_nodes", "GraphSpace", function(x, value) {
     ))
   }
   
+  #--- payload and geometry columns: kept out of the graph
+  geoms <- setdiff(colnames(x@coords), c("x", "y"))
+  payload <- setdiff(.gs_payload_names(x), geoms)
+  is_tab <- vapply(x@nodes[payload], function(v) length(dim(v)) == 2L, logical(1))
+  nested <- payload[is_tab]
+  nested_cols <- c(nested, .gs_flat_names(x@nodes[nested]))
+  bad <- intersect(colnames(value), nested_cols)
+  if (length(bad) || any(vapply(value, function(v) length(dim(v)) == 2L, 
+    logical(1)))) {
+    if (length(bad)) {
+      msg <- sprintf("Column(s) %s refer to nested payload tables.", 
+        paste(bad, collapse = ", "))
+    } else {
+      msg <- "'value' can't contain nested tables."
+    }
+    rlang::abort(c(x = msg,
+      i = "Add the nodes first, then update the tables with `gs_payload()`."))
+  }
+  bad_geom <- intersect(colnames(value), geoms)
+  if (length(bad_geom)) {
+    rlang::abort(c(
+      x = sprintf("Column(s) %s are node geometry.", paste(bad_geom, collapse = ", ")),
+      i = "Add the nodes first, then set geometry with `gs_geometry()<-`."))
+  }
+  
+  # flat payloads: extended for the new nodes after the graph is updated
+  pay_cols <- intersect(colnames(value), payload[!is_tab])
+  pay_vals <- value[pay_cols]
+  value <- value[setdiff(colnames(value), pay_cols)]
+  
   #--- normalization warning
   # image-space always implies normalization, so a single message covers both.
   if (.is_normalized(x) || .is_image_space(x)) {
@@ -243,29 +273,67 @@ setReplaceMethod("gs_add_nodes", "GraphSpace", function(x, value) {
   }
   
   #--- add vertices to the igraph object
+  # add_vertices() drops the factor class (existing values come back as
+  # integer codes): keep the factors, rebuilt from the labels saved here
+  fct <- Filter(is.factor, 
+    lapply(stats::setNames(nm = igraph::vertex_attr_names(g)),
+    function(a) igraph::vertex_attr(g, a)))
   g <- igraph::add_vertices(g, nv = nrow(value), attr = as.list(value))
+  for (att in names(fct)) {
+    # new vertices are appended after the existing ones
+    new_vals <- if (att %in% names(value)) value[[att]] else rep(NA, nrow(value))
+    vals <- c(as.character(fct[[att]]), as.character(new_vals))
+    igraph::vertex_attr(g, att) <- .gs_extend_factor(fct[[att]], vals)
+  }
   
   # Denormalize first so .updateNodeSpace() rebuilds @nodes
   # in raw coordinates rather than restoring normalized ones.
-  x <- .denormalize_graph_space(x, verbose = .is_normalized(x))
+  edited <- !isTRUE(all.equal(x@nodes[, c("x", "y")], x@coords[, c("x", "y")],
+    check.attributes = FALSE))
+  x <- .denormalize_graph_space(x, verbose = .is_normalized(x) || edited)
   x <- .updateNodeSpace(x, g)
   
-  #--- extend @fdata with NA rows for new nodes --------------------------------
-  # Appended at the end, matching the order in which igraph::add_vertices()
-  # places new vertices and .get_nodes() reads them back.
-  if (nrow(x@fdata) > 0L) {
-    new_rows <- Matrix::Matrix(
-      NA_real_, nrow = nrow(value), ncol = ncol(x@fdata),
-      sparse = TRUE,
-      dimnames = list(value$name, colnames(x@fdata))
-    )
-    x@fdata <- rbind(x@fdata, new_rows)
+  # write flat payload values for the new nodes (existing ones keep theirs)
+  if (length(pay_cols)) {
+    rows <- match(value$name, x@nodes$name)
+    for (col in pay_cols) {
+      old <- x@nodes[[col]]
+      if (is.factor(old)) {
+        vals <- as.character(old)
+        vals[rows] <- as.character(pay_vals[[col]])
+        x@nodes[[col]] <- .gs_extend_factor(old, vals)
+      } else {
+        x@nodes[[col]][rows] <- pay_vals[[col]]
+      }
+    }
   }
   
-  validObject(x)
+  #--- extend @fdata with NA columns for new nodes -----------------------------
+  # Appended at the end, matching the order in which igraph::add_vertices()
+  # places new vertices and .get_nodes() reads them back.
+  if (.has_fdata(x)) {
+    .gs_abort_fixed_fdata(x)
+    new_cols <- Matrix::Matrix(
+      NA_real_, nrow = nrow(x@fdata), ncol = nrow(value),
+      sparse = TRUE,
+      dimnames = list(rownames(x@fdata), value$name)
+    )
+    x@fdata <- cbind(x@fdata, new_cols)
+  }
+  
+  .gs_validate(x)
   x
   
 })
+
+#-------------------------------------------------------------------------------
+# Factor node columns keep their type when new nodes add values: unseen
+# values become new levels (existing levels and their order are kept)
+.gs_extend_factor <- function(old, vals) {
+  vals <- as.character(vals)
+  factor(vals, levels = union(levels(old), unique(vals[!is.na(vals)])),
+    ordered = is.ordered(old))
+}
 
 #-------------------------------------------------------------------------------
 #' @title Add edges to a GraphSpace object
@@ -360,14 +428,14 @@ NULL
 #-------------------------------------------------------------------------------
 #' @rdname gs_add_edges
 #' @export
-setMethod("gs_add_edges", "GraphSpace", function(x, value, ...) {
+setMethod("gs_add_edges", "GraphSpaceInterface", function(x, value, ...) {
   `gs_add_edges<-`(x, value = value)
 })
 
 #-------------------------------------------------------------------------------
 #' @rdname gs_add_edges
 #' @export
-setReplaceMethod("gs_add_edges", "GraphSpace", function(x, value) {
+setReplaceMethod("gs_add_edges", "GraphSpaceInterface", function(x, value) {
 
   #--- validate and normalize 'value'
   if (is.vector(value) && is.numeric(value)){
@@ -431,10 +499,86 @@ setReplaceMethod("gs_add_edges", "GraphSpace", function(x, value) {
   # .updateEdgeSpace() re-validates the igraph object
   x <- .updateEdgeSpace(x, g)
 
-  validObject(x)
+  .gs_validate(x)
   x
 
 })
+
+#-------------------------------------------------------------------------------
+#' @title Set the edges of a GraphSpace object
+#'
+#' @description
+#' \code{gs_set_edges()} and \code{gs_set_edges<-} replace all edges of a
+#' \code{\link{GraphSpace}} object. The nodes, coordinates, normalization,
+#' image and geometries are not affected.
+#'
+#' @param x A \code{\link{GraphSpace}} object.
+#' @param value Edges that replace the current ones, in any form accepted by
+#' \code{\link{gs_add_edges}}; \code{NULL} removes all edges.
+#' @param directed A single logical value setting whether the graph is
+#' directed. If \code{NULL} (default), the graph keeps its current type.
+#' @param ... Additional arguments (currently unused).
+#'
+#' @details
+#' In a directed graph, the edges \code{A -> B} and \code{B -> A} are 
+#' distinct; in an undirected graph, they are parallel edges, which are 
+#' dropped with a warning in simplified objects.
+#'
+#' @return A \code{\link{GraphSpace}} object with the new edges.
+#'
+#' @seealso
+#' \code{\link{gs_add_edges}}, \code{\link{gs_subset_edges}}, 
+#' \code{\link{gs_edges}}
+#'
+#' @examples
+#' library(RGraphSpace)
+#' data(gtoy1, package = "RGraphSpace")
+#' gs <- GraphSpace(gtoy1)
+#'
+#' # Replace all edges, as a directed graph
+#' gs <- gs_set_edges(gs, data.frame(from = c("n1", "n2"), 
+#'   to = c("n2", "n1")), directed = TRUE)
+#'
+#' # Remove all edges
+#' gs_set_edges(gs) <- NULL
+#'
+#' @name gs_set_edges
+#' @aliases gs_set_edges<-
+NULL
+
+#-------------------------------------------------------------------------------
+#' @rdname gs_set_edges
+#' @export
+setMethod("gs_set_edges", "GraphSpaceInterface", 
+  function(x, value, directed = NULL, ...) {
+    `gs_set_edges<-`(x, directed = directed, value = value)
+  })
+
+#-------------------------------------------------------------------------------
+#' @rdname gs_set_edges
+#' @export
+setReplaceMethod("gs_set_edges", "GraphSpaceInterface", 
+  function(x, directed = NULL, ..., value) {
+    if (!is.null(directed)) {
+      .validate_gs_args("singleLogical", "directed", directed)
+    }
+    # Remove all edges and their attributes
+    g <- gs_graph(x)
+    g <- igraph::delete_edges(g, igraph::E(g))
+    for (att in igraph::edge_attr_names(g)) {
+      g <- igraph::delete_edge_attr(g, att)
+    }
+    # Set the graph type; with no edges, nothing needs converting
+    if (!is.null(directed) && directed != igraph::is_directed(g)) {
+      g <- if (directed) igraph::as_directed(g, mode = "arbitrary") else
+        igraph::as_undirected(g)
+      x@pars$is.directed <- directed
+    }
+    x <- .updateEdgeSpace(x, g)
+    if (!is.null(value)) gs_add_edges(x) <- value
+    .gs_validate(x)
+    x
+  })
 
 ################################################################################
 ### Internal validation

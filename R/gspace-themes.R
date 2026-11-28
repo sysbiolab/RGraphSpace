@@ -167,14 +167,17 @@ theme_gspace_th3 <- function(txt_size = 1, leg_size = 1,
   
 }
 
-#' @param theme Character string specifying the GraphSpace theme variant. 
-#' Options: `th0`, `th1`, `th2`, and `th3`.
+#' @param theme Either a character string naming a GraphSpace theme 
+#' variant (`th0`, `th1`, `th2`, or `th3`), or a ggplot2 theme object 
+#' (e.g. `ggplot2::theme_bw()`). A ggplot2 theme is used as given, with
+#' a square aspect ratio and the axis settings of `th0` (breaks, limits,
+#' expansion, and x-axis position).
 #' @param is_norm Logical; if TRUE, assumes plot coordinates are 
 #' already normalized in \code{[0, 1]}.
 #' @param xlab The title for the 'x' axis.
 #' @param ylab The title for the 'y' axis.
 #' @param expand A range expansion factor applied to both the lower and 
-#' upper limits of the 'x' and 'y' scales.
+#' upper limits of the 'x' and 'y' scales (used when `is_norm = TRUE`).
 #' @rdname theme_gspace
 #' @export
 theme_gspace_coords <- function(theme = "th0", is_norm = FALSE,

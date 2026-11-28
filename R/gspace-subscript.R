@@ -4,15 +4,12 @@
 ################################################################################
 
 #-------------------------------------------------------------------------------
-#' @title Subscript operators for GraphSpace objects
+#' @title Subscript operator for GraphSpace objects
 #' 
 #' @description
-#' \code{[} subsets a \code{\link{GraphSpace}} object along two independent
-#' dimensions: the first index (\code{i}) selects nodes; the second (\code{j})
-#' selects edges.
-#' 
-#' \code{[[} retrieves a single named slot from a
-#' \code{\link{GraphSpace}} object.
+#' The \code{'['} operator subsets a \code{\link{GraphSpace}} object along two
+#' independent dimensions: the first index (\code{i}) selects nodes; the
+#' second (\code{j}) selects edges.
 #' 
 #' @param x A \code{\link{GraphSpace}} object.
 #' @param i A node selection. Accepted forms:
@@ -28,7 +25,7 @@
 #'   \item An \strong{integer} vector of positional indices into \code{@edges}.
 #'   \item A \strong{logical} vector whose length matches the number of edges.
 #' }
-#' Because \code{[} evaluates its arguments in the calling environment before
+#' Because \code{'['} evaluates its arguments in the calling environment before
 #' dispatch, unquoted column names such as \code{name1 == "n1"} cannot be
 #' used directly. Pre-evaluate the expression against the edge table first
 #' (e.g. \code{gs_edges(gs)$name1 == "n1"}), or use
@@ -61,15 +58,8 @@
 #'   both its endpoints survived node filtering (silent intersection).
 #' }
 #'
-#' \strong{Note for \code{[[}:} the slot accessor is read-only. Use the
-#' dedicated replacement methods (\code{\link{gs_image<-}},
-#' \code{\link{gs_fdata<-}}, \code{\link{gs_vertex_attr<-}}, etc.) to
-#' modify slot contents.
-#'
 #' @return
-#' \code{[} returns a \code{\link{GraphSpace}} object.
-#'
-#' \code{[[} returns the content of the named slot.
+#' The \code{'['} operator returns a \code{\link{GraphSpace}} object.
 #'
 #' @seealso
 #' \code{\link{gs_subset_nodes}}, \code{\link{gs_subset_edges}},
@@ -80,12 +70,10 @@
 #' library(igraph)
 #'
 #' g <- make_star(10, mode = "out")
-#' V(g)$nodeSize <- runif(vcount(g), 1, 10)
-#' E(g)$weight   <- runif(ecount(g), 0, 1)
+#' V(g)$nodeSize <- seq(10, 1, length.out = vcount(g))
+#' E(g)$weight   <- seq(0.9, 0.1, length.out = ecount(g))
 #' gs <- GraphSpace(g)
 #' gs <- normalizeGraphSpace(gs)
-#'
-#' #--- [ examples ---
 #'
 #' # Node-induced subgraph: keep named nodes, prune dangling edges
 #' gs[c("n1", "n2", "n3"), ]
@@ -101,7 +89,7 @@
 #' gs[, gs_edges(gs)$weight > 0.5]
 #' 
 #' # Edge selection by endpoint: 'name1' and 'name2' must be pre-evaluated
-#' # when using [, because [ evaluates j in the calling environment.
+#' # when using '[', because '[' evaluates 'j' in the calling environment.
 #' # Use gs_subset_edges() for unquoted predicate expressions instead.
 #' gs[, gs_edges(gs)$name1 == "n1"]
 #' gs[, gs_edges(gs)$name1 == "n1" & gs_edges(gs)$name2 == "n2"]
@@ -111,15 +99,8 @@
 #' gs[c("n1", "n2", "n3"), gs_edges(gs)$weight > 0.5]
 #' gs[c("n1", "n2", "n3"), gs_edges(gs)$name1 == "n1"]
 #'
-#' #--- [[ examples ---
-#'
-#' gs[["nodes"]]   # same as getGraphSpace(gs, "nodes")
-#' gs[["edges"]]   # same as getGraphSpace(gs, "edges")
-#' gs[["graph"]]   # same as getGraphSpace(gs, "graph")
-#' gs[["fdata"]]   # same as getGraphSpace(gs, "fdata")
-#'
 #' @name GraphSpace-subscript
-#' @aliases [,GraphSpace-method [[,GraphSpace-method
+#' @aliases [,GraphSpace-method
 NULL
 
 #-------------------------------------------------------------------------------
@@ -174,33 +155,6 @@ setMethod("[", "GraphSpace", function(x, i, j, ..., drop = TRUE) {
   }
 
   x
-
-})
-
-#-------------------------------------------------------------------------------
-#' @rdname GraphSpace-subscript
-#' @export
-setMethod("[[", "GraphSpace", function(x, i, j, ...) {
-
-  valid_slots <- slotNames(new("GraphSpace"))
-
-  if (!is.character(i) || length(i) != 1L || is.na(i)) {
-    rlang::abort(c(
-      x = "[[' requires a single non-NA string.",
-      i = paste0("Valid options: ",
-        paste(paste0("'", valid_slots, "'"), collapse = ", "), ".")
-    ))
-  }
-
-  if (!i %in% valid_slots) {
-    rlang::abort(c(
-      x = sprintf("'%s' is not a valid GraphSpace slot name.", i),
-      i = paste0("Valid options: ",
-        paste(paste0("'", valid_slots, "'"), collapse = ", "), ".")
-    ))
-  }
-
-  getGraphSpace(x, what = i)
 
 })
 

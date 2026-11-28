@@ -19,6 +19,8 @@
 #' @param mapping Set of aesthetic mappings created by \link[ggplot2]{aes}.
 #' Passed to \link[ggplot2]{ggplot}.
 #' @param ... Additional arguments passed to \link[ggplot2]{ggplot}.
+#' @param environment Environment in which the plot is evaluated; see 
+#' \link[ggplot2]{ggplot}.
 #' 
 #' @details
 #' When a GraphSpace object is supplied to \code{ggplot()}, RGraphSpace 
@@ -28,6 +30,12 @@
 #' 
 #' When using \code{ggplot()}, neither \link{nodespace_handler} nor
 #' \link{inject_nodespace} need to be called explicitly.
+#' 
+#' \code{gs_ggplot()} and \code{gs_fortify()} do the work of \code{ggplot()} 
+#' and \code{fortify()} for GraphSpace objects. Classes that extend 
+#' \code{\link{GraphSpaceInterface-class}} can register them as their own 
+#' S3 methods (e.g. \code{ggplot.MyClass <- RGraphSpace::gs_ggplot}), so 
+#' that methods for their other parent classes are not used.
 #' 
 #' @return A \code{gspace_plot} object extending \link[ggplot2]{ggplot}.
 #' 
@@ -71,22 +79,79 @@
 #' @name ggplot-GraphSpace
 #' @rdname ggplot-GraphSpace
 #' @importFrom ggplot2 ggplot
-#' @method ggplot GraphSpace
+#' @method ggplot GraphSpaceInterface
 #' @export
-ggplot.GraphSpace <- function(data, mapping = NULL, ...) {
-  p <- NextMethod()
-  class(p) <- c("gspace_plot", class(p))
-  p
+ggplot.GraphSpaceInterface <- function(data, mapping = aes(), ..., 
+  environment = parent.frame()) {
+  gs_ggplot(data, mapping, ..., environment = environment)
 }
 
 #-------------------------------------------------------------------------------
 #' @importFrom ggplot2 fortify
 #' @export
-fortify.GraphSpace <- function(model, data, ...) {
-  res <- gs_nodes(model, render = TRUE)
-  attr(res, ".gs_graph") <- model
+fortify.GraphSpaceInterface <- function(model, data, ...) {
+  gs_fortify(model)
+}
+
+#-------------------------------------------------------------------------------
+#' @rdname ggplot-GraphSpace
+#' @param model A \link{GraphSpace} object.
+#' @export
+gs_ggplot <- function(data, mapping = aes(), ..., 
+  environment = parent.frame()) {
+  p <- ggplot2::ggplot(gs_fortify(data), mapping, ..., 
+    environment = environment)
+  class(p) <- c("gspace_plot", class(p))
+  p
+}
+
+#' @rdname ggplot-GraphSpace
+#' @export
+gs_fortify <- function(model, data, ...) {
+  render <- .gs_render_fortify(model)
+  res <- gs_nodes(render, render = TRUE)
+  attr(res, ".gs_graph") <- render
   class(res) <- c("gspace_data", class(res))
   res
+}
+
+#-------------------------------------------------------------------------------
+# A reduced GraphSpace copy for build-time lookups: handlers read only 
+# @nodes, @edges, @fdata, @pars, and @uuid; slots are shared, not copied
+.gs_render_fortify <- function(model) {
+  .check_outdated_gs(model, "fdata", type = "abort")
+  methods::new("GraphSpaceRender",
+    nodes = .gs_add_render_data(model), edges = model@edges,
+    fdata = model@fdata, pars = model@pars, uuid = model@uuid)
+}
+
+#-------------------------------------------------------------------------------
+# Nodes with the node data of an extension (gs_node_data()): atomic columns 
+# only; node attributes take precedence over columns with the same name
+.gs_add_render_data <- function(x, nodes = x@nodes) {
+  data <- gs_node_data(x)
+  if (is.null(data)) return(nodes)
+  data <- .gs_as_nested_df(data)
+  if (!all(rownames(nodes) %in% rownames(data))) {
+    rlang::abort(paste("'gs_node_data()' must return one row per node,", 
+      "with node names as row names."))
+  }
+  
+  # Atomic columns and nested tables (read by their column names in plots)
+  data <- data[vapply(data, function(v) is.atomic(v) || 
+      length(dim(v)) == 2L, logical(1))]
+  
+  clash <- intersect(names(data), union(names(nodes), .gs_flat_names(nodes)))
+  for (nm in clash) {
+    rlang::warn(c(
+      sprintf("'%s' is both a node attribute and a %s data column.", nm, 
+        class(x)[1]),
+      "i" = "The node attribute is used; rename the column to plot it."),
+      .frequency = "once", .frequency_id = paste0("gs_clash_data_", nm))
+  }
+  keep <- setdiff(names(data), clash)
+  nodes[keep] <- data[rownames(nodes), keep, drop = FALSE]
+  nodes
 }
 
 #-------------------------------------------------------------------------------
@@ -241,7 +306,7 @@ ggplot_add.inject_nodespace <- function(object, plot, ...) {
     edge_data <- tryCatch(edge_data(plot$data), error = function(e) NULL)
   } else if(identical(node_data, edge_data)){
     data <- .get_gs_graph(node_data)
-    if(inherits(data, "GraphSpace")){
+    if(inherits(data, c("GraphSpaceInterface", "GraphSpaceRender"))){
       node_data <- gs_nodes(data, render = TRUE)
       edge_data <- gs_edges(data, render = TRUE)
     }
@@ -277,7 +342,7 @@ ggplot_add.inject_nodespace <- function(object, plot, ...) {
     }
   }
   if(verbose && !has_aes){
-    rlang::warn(
+    rlang::inform(
       message = c(
         "!" = "`inject_nodespace()` could not find a 'size' aesthetic.",
         "*" = "Use aes(size = ...) for data-driven scaling."
@@ -385,11 +450,12 @@ ggplot_add.inject_nodespace <- function(object, plot, ...) {
 
 #-------------------------------------------------------------------------------
 .get_gs_graph <- function(data) {
-  if (inherits(data, "GraphSpace")) {
+  if (inherits(data, c("GraphSpaceInterface", "GraphSpaceRender"))) {
     return(data)
   }
-  if (inherits(data, "gs_nodes")) {
-    if(inherits(attr(data, ".gs_graph"), "GraphSpace")){
+  if (inherits(data, "gspace_data")) {
+    if(inherits(attr(data, ".gs_graph"), 
+      c("GraphSpaceInterface", "GraphSpaceRender"))){
       data <- attr(data, ".gs_graph")
     }
     return(data)
@@ -518,11 +584,12 @@ ggplot_add.inject_nodespace <- function(object, plot, ...) {
   nodes[, intersect(required_clipping, colnames(nodes)), drop = FALSE]
   
 }
+
 .is_valid_aes <- function(att, mapping, data_df) {
   if (is.null(mapping)) return(FALSE)
   expr <- mapping[[att]]
   if (is.null(expr)) return(FALSE)
-  vars <- all.vars(expr)
+  vars <- .gs_expr_vars(expr)
   if (length(vars) == 0) return(TRUE)
   all(vars %in% names(data_df))
 }

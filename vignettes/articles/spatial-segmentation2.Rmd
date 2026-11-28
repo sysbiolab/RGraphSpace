@@ -21,7 +21,25 @@ knitr::opts_chunk$set(
   )
 ```
 
-**Package**: RGraphSpace `r packageVersion('RGraphSpace')`
+```{css, echo=FALSE}
+details.aside {
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-left: 4px solid rgba(128, 128, 128, 0.6);
+  border-radius: 6px;
+  background: rgba(128, 128, 128, 0.06);
+  padding: 0.6em 1em;
+  margin: 1em 0;
+}
+details.aside summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+details.aside[open] summary {
+  margin-bottom: 0.8em;
+}
+```
+
+**Packages**: RGraphSpace `r packageVersion('RGraphSpace')`; RGraphSpaceExperiment `r packageVersion('RGraphSpaceExperiment')`
 <br/>
 
 # Overview
@@ -33,7 +51,7 @@ This vignette assumes familiarity with [*SpatialExperiment*](https://www.biocond
 
 `r fontawesome::fa("exclamation-triangle", fill = "orange")` **Note:** If you are new to *SpatialExperiment*, we recommend reviewing the OSTA's [Visium HD Workflow](https://bioconductor.org/books/release/OSTA/pages/seq-workflow-visium-hd-seg.html){target="_blank" rel="noopener"} before proceeding.
 
-**Computational requirement:**
+**Computational requirements:**
 
 * Hardware: Workstation with RAM >= 32 GB for large datasets
 
@@ -45,9 +63,12 @@ This vignette assumes familiarity with [*SpatialExperiment*](https://www.biocond
 
 ```{r Check required versions, eval=TRUE, message=FALSE}
 # Check versions
-if (packageVersion("RGraphSpace") < "1.5.7"){
+if (packageVersion("RGraphSpace") < "1.5.8"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
+}
+if (!requireNamespace("RGraphSpaceExperiment", quietly = TRUE)){
+  remotes::install_github("sysbiolab/RGraphSpaceExperiment")
 }
 ```
 
@@ -55,11 +76,13 @@ if (packageVersion("RGraphSpace") < "1.5.7"){
 
 ```{r Load packages, eval=TRUE, message=FALSE}
 # Load packages
-library("RGraphSpace")
+library("RGraphSpaceExperiment")
 library("SpatialExperiment")
 library("OSTA.data")
 library("VisiumIO")
 library("patchwork")
+library("scrapper")
+library("SingleR")
 library("sf")
 ```
 
@@ -76,95 +99,325 @@ dir.create(td <- tempfile())
 unzip(OSTA.data_load(id), exdir = td)
 
 # Read into 'SpatialExperiment'
+fpath <- file.path(td, "segmented_outputs")
 spe <- TENxVisiumHD(
-  segmented_outputs = file.path(td, "segmented_outputs"),
-  format = "h5", 
+  segmented_outputs = fpath,
+  format = "h5",
   images = "hires") |>
   import()
 
 # Assign unique symbols to rownames
-rownames(spe) <-  make.unique(rowData(spe)$Symbol)
+rownames(spe) <- make.unique(rowData(spe)$Symbol)
+
+# Optionally, keep the counts in memory for faster processing
+counts(spe) <- as(counts(spe), "dgCMatrix")
+
+# Optionally, load the physical scale of node coordinates
+# directly from Space Ranger, to set the physical unit below
+fpath <- file.path(fpath, "spatial", "scalefactors_json.json")
+metadata(spe)$scalefactors <- jsonlite::fromJSON(fpath)
 ```
 
-At this point, [OSTA](https://bioconductor.org/books/release/OSTA/pages/seq-workflow-visium-hd-seg.html) provides several pre-processing recommendations, including converting to a `SpatialFeatureExperiment`, non-spatial and spatially-aware quality control, and cell type annotation. These are general best practices for preparing spatial data, already thoroughly demonstrated in the OSTA workflow itself, so we do not repeat them here. Instead, this vignette focuses on a possible downstream application using `RGraphSpace` to manipulate and visualize the segmented data directly. For this purpose, we will need only raw data.
+## Prepare cell geometries
 
-# Creating a GraphSpace object
-
-Convert the `SpatialExperiment` object into a `GraphSpace`.
+This `spe` object has cell outlines, stored as polygon geometries in `metadata()`, a free-form list that is not tied to the cells. We will add these geometries to `colData()`, aligned with the cells, so that each outline stays with its cell when the object is subset or reordered, and the outlines become available as cell data.
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
-# Coerce 'SpatialExperiment' to 'GraphSpace'
-gs <- as.GraphSpace(spe, assay = "counts")
-```
-
-Attach the tissue image and its scale factor, then extract the cell segmentation polygons as an `sf` geometry column and attach them to the nodes.
-
-```{r , eval=FALSE, message=FALSE, results='hide'}
-# If available, add tissue image
-gs_image(gs) <- SpatialExperiment::imgRaster(spe)
-
-# This image requires to rescale node coordinates to its resolution
-gs_scale_factor(gs) <- scaleFactors(spe, image_id = "hires")
-
-# If available, add geometry
+# Cell outlines, stored in metadata
 cellseg <- metadata(spe)$cellseg
-cellseg <- cellseg$geometry[match(gs$name, cellseg$cell_id)]
-gs_geometry(gs, "cellseg") <- sf::st_make_valid(cellseg)
+# One outline per cell, in column order
+cellseg <- cellseg$geometry[match(colnames(spe), cellseg$cell_id)]
+# Repair invalid outlines
+cellseg <- sf::st_make_valid(cellseg)
+# Add to colData()
+spe$cellseg <- cellseg
 ```
+
+At this point, [OSTA](https://bioconductor.org/books/release/OSTA/pages/seq-workflow-visium-hd-seg.html) provides several pre-processing recommendations, including converting to a `SpatialFeatureExperiment`, spatially-aware quality control, and cell type annotation. These are general best practices for preparing spatial data, already thoroughly demonstrated in the OSTA workflow itself. Here, we apply only a basic quality control and annotation, and focus on a possible downstream application using `RGraphSpace` to manipulate and visualize the segmented data directly.
+
+# Creating a *GraphSpaceExperiment* object
+
+Create a `GraphSpaceExperiment` from the `SpatialExperiment`. The object keeps the Bioconductor data (assays, `colData()`) and adds the spatial graph used by *RGraphSpace*. The tissue image, its scale factor and the cell outlines in `colData()` are imported along with it.
+
+```{r , eval=FALSE, message=FALSE, results='hide'}
+# Create a GraphSpaceExperiment from the SpatialExperiment
+gse <- GraphSpaceExperiment(spe)
+```
+
+## Set the scale factor
+
+The `hires` image is imported with its scale factor. The node coordinates refer to the original full-resolution image, which is not included in the download; the scale factor, from `scaleFactors()`, rescales them to fit the `hires` image. If the image was not loaded with the data, it can be added at this point:
+
+```{r , eval=FALSE, message=FALSE, results='hide'}
+# gs_image(gse) <- SpatialExperiment::imgRaster(spe, image_id = "hires")
+# gs_scale_factor(gse) <- scaleFactors(spe, image_id = "hires")
+```
+
+## Set the physical unit
+
+Optionally, set the physical unit, used to draw scale bars. Visium HD coordinates are provided in pixels of the full-resolution image ([Space Ranger outputs](https://www.10xgenomics.com/support/software/space-ranger/latest/analysis/spatial-outputs){target="_blank" rel="noopener"}), and `microns_per_pixel` gives the size of one pixel in micrometers.
+
+```{r , eval=FALSE, message=FALSE, results='hide'}
+# For this dataset, one coordinate unit is one full-resolution pixel
+gs_coords_unit(gse) <- c(um = metadata(spe)$scalefactors$microns_per_pixel)
+```
+
+See [defining coordinate units](physical-scales.html#defining-coordinate-units) for the general rule.
+
+
+# Annotate and cluster cells
+
+We first remove low-quality cells and log-normalize the counts. Each cell is then labelled with the most similar cell type of a matched single-cell reference from the same study [@oliveira2025], using *SingleR*. For other annotation strategies, see the [OSTA annotation workflow](https://www.bioconductor.org/books/release/OSTA/pages/ind-clustering.html).
+
+<details class="aside">
+<summary>`r fontawesome::fa("code")` Show the annotation steps</summary>
+
+```{r, eval=FALSE}
+# Quality control: remove cells with outlying metrics
+qc <- computeRnaQcMetrics(counts(gse), 
+  subsets = list(mito = grepl("^MT-", rownames(gse))))
+keep <- filterRnaQcMetrics(suggestRnaQcThresholds(qc), qc)
+gse <- gse[, keep]
+
+# Log-normalize the dataset
+size.factors <- centerSizeFactors(Matrix::colSums(counts(gse)))
+logcounts(gse) <- normalizeCounts(counts(gse), size.factors)
+```
+
+The reference is single-cell data (Chromium) from the same study, annotated by the authors at two levels of detail. Only cells from the same patient as this tissue section (P2) are kept.
+
+```{r, eval=FALSE}
+# Retrieve annotation dataset from OSF repo
+id <- "Chromium_HumanColon_Oliveira"
+pa <- OSTA.data_load(id)
+dir.create(td <- tempfile())
+unzip(pa, exdir=td)
+
+# Read into 'SingleCellExperiment'
+fs <- list.files(td, full.names=TRUE)
+h5 <- grep("h5$", fs, value=TRUE)
+sce_ref <- DropletUtils::read10xCounts(h5, col.names=TRUE)
+
+# Use gene symbols as feature names
+rownames(sce_ref) <- make.unique(rowData(sce_ref)$Symbol)
+
+# Add cell metadata
+csv <- grep("csv$", fs, value=TRUE)
+cd <- read.csv(csv, row.names=1)
+colData(sce_ref)[names(cd)] <- cd[colnames(sce_ref), ]
+
+# Exclude cells deemed to be of low-quality
+sce_ref <- sce_ref[, sce_ref$QCFilter == "Keep"]
+
+# Keep cells from same patient ("P2" sample)
+sce_ref <- sce_ref[, grepl("P2", sce_ref$Patient)]
+
+# Optionally, keep the counts in memory for faster processing
+counts(sce_ref) <- as(counts(sce_ref), "dgCMatrix")
+
+# Log-normalize the reference
+size.factors <- centerSizeFactors(Matrix::colSums(counts(sce_ref)))
+logcounts(sce_ref) <- normalizeCounts(counts(sce_ref), size.factors)
+```
+
+Each cell of `gse` is labelled with the most similar reference cell type, at both levels: coarse cell types (`Level1`, including tumor cells) and more detailed subtypes (`Level2`). Cells without a confident match are labelled "Unassigned".
+
+```{r, eval=FALSE}
+# Coarse cell types (Level1)
+pred_level1 <- SingleR::SingleR(test = gse, 
+  ref = sce_ref, labels = sce_ref$Level1, 
+  de.method = "wilcox", aggr.ref = TRUE,
+  aggr.args = list(ncenters = 20))
+pred_level1$pruned.labels[is.na(pred_level1$pruned.labels)] <- "Unassigned"
+gse$celltype <- factor(pred_level1$pruned.labels)
+
+# Detailed cell types (Level2)
+pred_level2 <- SingleR::SingleR(test = gse, 
+  ref = sce_ref, labels = sce_ref$Level2, 
+  de.method = "wilcox", aggr.ref = TRUE,
+  aggr.args = list(ncenters = 20))
+pred_level2$pruned.labels[is.na(pred_level2$pruned.labels)] <- "Unassigned"
+gse$celltype_detailed <- factor(pred_level2$pruned.labels)
+
+table(gse$celltype)
+#> B cells           Endothelial            Fibroblast Intestinal Epithelial 
+#>   14550                  9308                 36374                 16718 
+#> Myeloid              Neuronal         Smooth Muscle               T cells 
+#>   18802                   285                 10879                  5167 
+#> Tumor            Unassigned 
+#> 99017                   961 
+```
+
+</details>
+
+The clustering step is optional: none of the plots below use clusters, and the ROI provided for downstream analysis already includes them.
+
+<details class="aside">
+<summary>`r fontawesome::fa("code")` Show the clustering steps</summary>
+
+```{r, eval=FALSE}
+# Highly variable genes and PCA on them
+gene.var <- modelGeneVariances(logcounts(gse))
+hvgs <- chooseHighlyVariableGenes(gene.var$statistics$residuals)
+gse <- runPca.se(gse, features = hvgs)
+
+# Build a cellular shared nearest-neighbor (SNN) graph,
+# and cluster it with the Leiden community detection algorithm
+gse <- clusterGraph.se(gse, reddim.type = "PCA", method = "leiden")
+
+# UMAP of the PCA, stored as reducedDim(gse, "UMAP")
+gse <- runUmap.se(gse, num.threads = 8)
+```
+
+```{r, eval=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+# # References of labelled cell types: broad (HPCA) and immune-specific (DICE)
+# library("celldex")
+# hpca <- celldex::HumanPrimaryCellAtlasData()
+# dice <- celldex::DatabaseImmuneCellExpressionData()
+# 
+# # Annotate each cluster with the most similar reference cell type;
+# # ambiguous assignments are left as NA
+# pred <- SingleR::SingleR(test = logcounts(gse), 
+#   ref = list(HPCA = hpca, DICE = dice), 
+#   labels = list(hpca$label.main, dice$label.main),
+#   clusters = gse$clusters)
+# gse$celltype_singler <- pred$pruned.labels[match(gse$clusters, rownames(pred))]
+# table(gse$celltype_singler, useNA = "ifany")
+```
+
+The cells are then plotted in UMAP space, colored by cluster and by cell type, to check that clusters and labels agree.
+
+```{r, eval=FALSE}
+# Cells in UMAP space, colored by cluster and by cell type
+df <- data.frame(reducedDim(gse, "UMAP"), 
+  Clusters = gse$clusters, 
+  Celltype = gse$celltype)
+colnames(df)[1:2] <- c("UMAP1", "UMAP2")
+
+# Legends below the plots, in compact rows
+umap_theme <- theme(legend.position = "bottom", 
+  legend.title.position = "top",
+  legend.text = element_text(size = 7), 
+  legend.title = element_text(size = 8),
+  legend.key.size = unit(0.3, "cm"), 
+  aspect.ratio = 1)
+
+p1 <- ggplot(df, aes(UMAP1, UMAP2, colour = Clusters)) +
+  geom_point(size = 0.05) + theme_minimal() + umap_theme +
+  guides(colour = guide_legend(ncol = 6, override.aes = list(size = 2)))
+p2 <- ggplot(df, aes(UMAP1, UMAP2, colour = Celltype)) +
+  geom_point(size = 0.05) + theme_minimal() + umap_theme +
+  guides(colour = guide_legend(ncol = 3, override.aes = list(size = 2)))
+
+p1 + p2
+```
+
+```{r spe1_umap.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+# ggsave(filename = "./vignettes/articles/figs_dev/spe1_umap.png",
+#   height=5, width=8, units="in", device="png", dpi=150, plot = p1 + p2)
+```
+
+```{r spe1_umap, echo=FALSE, out.width = '100%', purl=FALSE}
+knitr::include_graphics("figs_dev/spe1_umap.png")
+```
+
+</details>
+
+# Normalize node coordinates
 
 Next, we examine the spatial boundaries of the nodes relative to the image. Some coordinates in this dataset fall outside the valid image range (e.g., negative values), a known artifact of tissue sampling at subcellular resolution (2 µm), where bins can extend beyond the tissue boundaries. The OSTA workflow addresses a related issue for some operations, filtering out bins that overlay empty tissue (see the [setup section](https://bioconductor.org/books/release/OSTA/pages/seq-workflow-visium-hd-bin.html)). These out-of-bounds nodes must also be removed here before the graph is normalized to the image space.
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
-gs
-#> A GraphSpace-class object for:
-#> IGRAPH eed9b8c UN-- 220703 0 -- 
-#> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n), 
-#> | sample_id (v/c), arrowType (e/n)
-#> + node payload: 2 (map, cellseg)
-#> + features: 18132 (SAMD11, NOC2L, KLHL17, PLEKHN1, ...)
-#> + samples: 220703 (cellid_000000003-1, cellid_000000004-1, ...)
+gse
+#> class: GraphSpaceExperiment 
+#> dim: 18132 212061 
+#> metadata(6): resouces spatialList ... scalefactors PCA
+#> assays(2): counts logcounts
+#> rownames(18132): SAMD11 NOC2L ... MT-ND6 MT-CYB
+#> rowData names(3): ID Symbol Type
+#> colnames(212061): cellid_000000003-1 cellid_000000004-1 ... cellid_000268813-1 cellid_000268814-1
+#> colData names(5): map sample_id celltype celltype_detailed clusters
+#> reducedDimNames(2): PCA UMAP
+#> mainExpName: NULL
+#> altExpNames(0):
+#> + graph: 212061 nodes, 0 edges
+#> + node attributes(4): x y nodeLabel nodeSize
+#> + geometries(1): cellseg
+#> + feature source: counts
 #> + node spatial boundaries: raw graph
 #> | x: [3237, 5199] (cols)
 #> | y: [-1, 1810] (rows)
 #> + image spatial boundaries: raw image
 #> | x: [1, 6000] (cols)
 #> | y: [1, 3886] (rows)
+#> + scale factor: 0.07973
+#> + coordinate unit: 0.2737 um
 ```
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # Remove out-of-bounds nodes
-gs <- gs[gs$y > 1, ] 
+gse <- gs_subset_nodes(gse, y >= 1)
 
-# Normalize node coordinates to the image space
-gs <- normalizeGraphSpace(gs, mar = 0, equal.mar = TRUE) 
+# Normalize node coordinates to the image space, cropping 
+# the image tightly around the nodes (no margin)
+gse <- normalizeGraphSpace(gse, mar = 0, equal.mar = TRUE)
+```
+
+# Overview of cell types
+
+With cells annotated, we plot each one at its position in the tissue, colored by cell type.
+
+```{r , eval=FALSE}
+# Set a reusable theme
+my_theme <- theme_gspace_coords(theme = "th3", is_norm = TRUE, 
+  xlab = "Tissue coordinates 1", ylab = "Tissue coordinates 2")
+
+# Set cell type colors
+types <- c("Tumor", "Endothelial", "Fibroblast", "Myeloid", 
+  "B cells", "T cells", "Intestinal Epithelial", "Smooth Muscle",
+  "Neuronal", "Unassigned")
+ct_pal <- c(palette.colors(9, "Paired"), "grey")
+ct_pal <- setNames(ct_pal, types)
+```
+
+```{r , eval=FALSE}
+# Plot each node at its position in the tissue
+p <- ggplot(gse) + 
+  geom_nodespace(mapping = aes(color = celltype), size = 0.2, pch = 19) +
+  scale_color_manual(values = ct_pal, name = "Cell type") +
+  annotation_gspace_scalebar(box = TRUE) +
+  my_theme + theme_gspace_legend(discrete_colour = TRUE)
+
+p
+```
+
+```{r spe1_seg0.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+ggsave(filename = "./vignettes/articles/figs_dev/spe1_seg0.png",
+  height=5, width=7, units="in", device="png", dpi=150, plot=p)
+```
+
+```{r spe1_seg0, echo=FALSE, out.width = '100%', purl=FALSE}
+knitr::include_graphics("figs_dev/spe1_seg0.png")
 ```
 
 # Spatial feature visualization
 
-```{r , eval=FALSE, message=FALSE, results='hide'}
-# Inspect the data range
-# log2(range(gs[["fdata"]]) + 1)
+Next, we visualize *PIGR* expression across the full tissue, overlaying node markers on the tissue image. Nodes with no detectable expression are made transparent. A box indicates the region selected for closer inspection.
 
+```{r , eval=FALSE, message=FALSE, results='hide'}
 # Set color palette and data range for use across plots
-cpal <- hcl.colors(100, palette = "Spectral", rev = T)
+cpal <- hcl.colors(100, palette = "Spectral", rev = TRUE)
 data_range <- c(0, 7)
 
-# Set a reusable theme
-my_theme <- theme_gspace_coords(theme = "th3", is_norm = TRUE, 
-  xlab = "Tissue coordinates 1", ylab = "Tissue coordinates 2")
-```
-
-Plot the full tissue, nodes colored by *PIGR* expression over the tissue image, with cells showing no expression made transparent. A box marks a region of interest to crop next.
-
-```{r , eval=FALSE, message=FALSE, results='hide'}
 # Plot node-level PIGR expression over the tissue image; 
 # a box marks the region of interest
-p <- ggplot(gs) + 
-  annotation_gspace_image(gs, opacity = 0.5) +
+p <- ggplot(gse) + 
+  annotation_gspace_image(gse, opacity = 0.5) +
   geom_nodespace(mapping = aes(colour = log2(PIGR + 1), 
       alpha = as.numeric(PIGR > 0)  ), size = 0.3, pch = 19) +
   scale_colour_continuous(palette = cpal, limits = data_range) +
   scale_alpha_identity() + my_theme +
+  annotation_gspace_scalebar() + 
   annotate("rect", 
     xmin = 0.5, xmax = 0.8, 
     ymin = 0.3, ymax = 0.65, 
@@ -175,34 +428,35 @@ p
 ```
 
 ```{r spe1_seg1.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
-# ggsave(filename = "./vignettes/articles/figs_dev/spe1_seg1.png",
-#   height=5, width=6, units="in", device="png", dpi=150, plot=p)
+ggsave(filename = "./vignettes/articles/figs_dev/spe1_seg1.png",
+  height=5, width=6, units="in", device="png", dpi=150, plot=p)
 ```
 
 ```{r spe1_seg1, echo=FALSE, out.width = '100%', purl=FALSE}
 knitr::include_graphics("figs_dev/spe1_seg1.png")
 ```
 
-Crop to the marked region and re-normalize node coordinates to the new space.
+Crop to the selected region and re-normalize the node coordinates to the new spatial extent.
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
-# Crop to the marked region and re-normalize coordinates
-gs_crop1 <- cropGraphSpace(gs, 
+# Crop the selected region and re-normalize coordinates
+gse_crop1 <- cropGraphSpace(gse, 
   xmin = 0.5, xmax = 0.8, 
   ymin = 0.3, ymax = 0.65)
-gs_crop1 <- normalizeGraphSpace(gs_crop1, mar = 0)
+gse_crop1 <- normalizeGraphSpace(gse_crop1, mar = 0)
 ```
 
-Zooming further, a second box marks a smaller region for a closer crop.
+We can then zoom in further to inspect a smaller region. A second box indicates the area selected for the next crop.
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # Plot the cropped region; a second box marks a smaller region for a closer crop
-p <- ggplot(gs_crop1) + 
-  annotation_gspace_image(gs_crop1, opacity = 0.5) +
+p <- ggplot(gse_crop1) + 
+  annotation_gspace_image(gse_crop1, opacity = 0.5) +
   geom_nodespace(mapping = aes(colour = log2(PIGR + 1), 
       alpha = as.numeric(PIGR > 0)), size = 0.7, pch = 19) +
   scale_colour_continuous(palette = cpal, limits = data_range) +
   scale_alpha_identity() + my_theme +
+  annotation_gspace_scalebar(box = TRUE) +
   annotate("rect", 
     xmin = 0.2, xmax = 0.5, 
     ymin = 0.5, ymax = 0.8, 
@@ -213,58 +467,58 @@ p
 ```
 
 ```{r spe1_seg2.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
-# ggsave(filename = "./vignettes/articles/figs_dev/spe1_seg2.png",
-#   height=5, width=6, units="in", device="png", dpi=150, plot=p)
+ggsave(filename = "./vignettes/articles/figs_dev/spe1_seg2.png",
+  height=5, width=6, units="in", device="png", dpi=150, plot=p)
 ```
 
 ```{r spe1_seg2, echo=FALSE, out.width = '100%', purl=FALSE}
 knitr::include_graphics("figs_dev/spe1_seg2.png")
 ```
 
-Crop to this smaller region. This time, the geometry is also explicitly re-normalized, since it will be plotted directly in the next steps rather than just the node markers.
+Crop to this smaller region to define our region of interest (ROI). Here, we also explicitly re-normalize the cell geometries, ensuring they remain aligned with the node coordinates when plotted directly in the following steps.
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
-# Crop to the smaller region and re-normalize coordinates, including the geometry
-gs_crop2 <- cropGraphSpace(gs_crop1, 
+# Crop the selected ROI and re-normalize node coordinates and geometries
+gse_roi1 <- cropGraphSpace(gse_crop1, 
   xmin = 0.2, xmax = 0.5, 
   ymin = 0.5, ymax = 0.8)
-gs_crop2 <- normalizeGraphSpace(gs_crop2, mar = 0)
-gs_crop2 <- normalizeGeometry(gs_crop2, name = "cellseg")
+gse_roi1 <- normalizeGraphSpace(gse_roi1, mar = 0, 
+  norm.geometry = TRUE)
 ```
 
-At this resolution, the real cell segmentation boundaries can be drawn directly over the tissue image, alongside the node centroids. In this plot, we can observe the correct alignment between the geometry and the image.
+At this resolution, the actual cell segmentation boundaries can be overlaid on the tissue image, together with the node centroids. Their alignment illustrates the correspondence between the segmented cell geometries and the spatial coordinates represented by the nodes.
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # Plot segmentation boundaries over the tissue image, with node centroids
-p <- ggplot(gs_crop2) + 
-  annotation_gspace_image(gs_crop2, opacity = 1) +
+p <- ggplot(gse_roi1) + 
+  annotation_gspace_image(gse_roi1, opacity = 1) +
   geom_sf( aes(geometry = cellseg), fill = NA, 
     linewidth = 0.3, colour = "cyan") +
-  geom_nodespace(colour = "black", size = 0.1, pch = 19) +
-  scale_fill_continuous(palette = cpal, limits = data_range) +
+  geom_nodespace(colour = "white", size = 0.5, pch = 19) +
   my_theme
 p
 ```
 
 ```{r spe1_seg3.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
-# ggsave(filename = "./vignettes/articles/figs_dev/spe1_seg3.png",
-#   height=5, width=6, units="in", device="png", dpi=120, plot=p)
+ggsave(filename = "./vignettes/articles/figs_dev/spe1_seg3.png",
+  height=5, width=6, units="in", device="png", dpi=120, plot=p)
 ```
 
 ```{r spe1_seg3, echo=FALSE, out.width = '100%', purl=FALSE}
 knitr::include_graphics("figs_dev/spe1_seg3.png")
 ```
 
-Finally, fill each cell's own segmented shape by its *PIGR* expression directly, with the tissue image dropped now that the shapes themselves carry the spatial detail.
+We can now map *PIGR* expression directly onto the individual cell shapes. With the tissue image omitted, the segmented geometries themselves provide the spatial context, revealing expression patterns at single-cell resolution.
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # Fill each segmented shape by PIGR expression
-p <- ggplot(gs_crop2) + 
+p <- ggplot(gse_roi1) + 
   geom_sf( aes(geometry = cellseg, fill = log2(PIGR + 1) ), 
-    colour = adjustcolor("white", 1)) +
+    colour = "white") +
   geom_nodespace(colour = "black", size = 0.1, pch = 19) +
   scale_fill_continuous(palette = cpal, limits = data_range) +
-  scale_colour_identity() + my_theme
+  annotation_gspace_scalebar(box = TRUE) +
+  my_theme
 p
 ```
 
@@ -281,10 +535,66 @@ p
 knitr::include_graphics("figs_dev/spe1_seg4.png")
 ```
 
+# Save the region of interest
+
+The selected GraphSpaceExperiment, `gse_roi1`, holds the cells of the ROI with their assays, outlines, image and coordinates aligned. It is saved for downstream analysis, continued in [downstream analysis of a spatial region of interest](spatial-roi-analysis.html).
+
+```{r, eval=FALSE}
+# Assays as in-memory matrices, so the saved file is self-contained
+counts(gse_roi1) <- as(counts(gse_roi1), "dgCMatrix")
+logcounts(gse_roi1) <- as(logcounts(gse_roi1), "dgCMatrix")
+
+# If the image is a 'SpatRaster', store it as a raster
+# gs_image(gse_roi1) <- as.raster(terra::as.array(gs_image(gse_roi1)), max = 255)
+
+# Save the region of interest
+save(gse_roi1, file = "gs_spatial_roi1.RData")
+```
+
+```{r save-roi-data, eval=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+# #--- Select a second ROI
+# gse_roi2 <- cropGraphSpace(gse, xmin = 0.65, xmax = 0.8, ymin = 0.65, ymax = 0.8)
+# gse_roi2 <- normalizeGraphSpace(gse_roi2, mar = 0, norm.geometry = TRUE)
+# counts(gse_roi2) <- as(counts(gse_roi2), "dgCMatrix")
+# logcounts(gse_roi2) <- as(logcounts(gse_roi2), "dgCMatrix")
+# 
+# #--- gse_roi1
+# save(gse_roi1, file = "../gs_spatial_roi1.RData")
+# 
+# #--- gse_roi2
+# save(gse_roi2, file = "../gs_spatial_roi2.RData")
+
+##--- Developer notes: publish the demonstration ROI
+
+# ##--- publish as a release of the data repository (run in a terminal)
+# gh release create v1 gs_spatial_roi1.RData gs_spatial_roi2.RData \
+#   --repo sysbiolab/RGraphSpace-data \
+#   --title "Demonstration data v1" \
+#   --notes "ROIs from the Visium HD segmentation vignette (GraphSpaceExperiment)."
+#
+# ##--- to replace the files later
+# gh release upload v1 gs_spatial_roi1.RData gs_spatial_roi2.RData \
+#   --repo sysbiolab/RGraphSpace-data --clobber
+# 
+# ##--- to delete the file later
+# gh release delete-asset v1 gs_spatial_roi.RData \
+#   --repo sysbiolab/RGraphSpace-data --yes
+```
+
+```{r Download ROI data, eval=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+# # Download the demonstration ROI
+# url <- paste0("https://github.com/sysbiolab/RGraphSpace-data/releases/download/",
+#   "v1/gs_spatial_roi1.RData")
+# f <- tempfile(fileext = ".RData")
+# download.file(url, f, mode = "wb")
+# 
+# # Load 'gse_roi1'
+# load(f)
+```
 
 # Coercing *SpatialExperiment* objects {#sp-coercion}
 
-Rather than relying on the `as.GraphSpace(spe, ...)` coercion method used earlier, a `GraphSpace` can also be built manually from a `SpatialExperiment`'s individual components. This mirrors what the coercion method does internally, and offers more direct control over what gets included and how. Note in particular that the expression matrix is attached to a dedicated `@fdata` slot via `gs_fdata()`, rather than merged into the node table, keeping the high-dimensional features available for aesthetic mapping without being treated as node attributes.
+When Bioconductor classes are not needed downstream, a plain `GraphSpace` can be built directly from the components of a `SpatialExperiment`. This gives direct control over what is included. Note in particular that the expression matrix is attached to a dedicated `@fdata` slot via `gs_fdata()`, rather than merged into the node table, keeping the high-dimensional features available for aesthetic mapping without being treated as node attributes.
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # Extract tissue coordinates
@@ -306,13 +616,16 @@ gs <- as.GraphSpace(coords)
 gs_fdata(gs) <- as(SummarizedExperiment::assay(spe, "counts"), "dgCMatrix")
 
 # If available, add tissue image and set a scale factor to node coordinates 
-gs_image(gs) <- SpatialExperiment::imgRaster(spe)
+gs_image(gs) <- SpatialExperiment::imgRaster(spe, image_id = "hires")
 gs_scale_factor(gs) <- scaleFactors(spe, image_id = "hires")
 
-# If available, add geometry
-cellseg <- metadata(spe)$cellseg
-cellseg <- cellseg$geometry[match(gs$name, cellseg$cell_id)]
-gs_geometry(gs, "cellseg") <- sf::st_make_valid(cellseg)
+# Set coordinate unit
+gs_coords_unit(gs) <- c(um = metadata(spe)$scalefactors$microns_per_pixel)
+
+# If not already in colData(), add geometry
+# cellseg <- metadata(spe)$cellseg
+# cellseg <- cellseg$geometry[match(gs$name, cellseg$cell_id)]
+# gs_geometry(gs, "cellseg") <- sf::st_make_valid(cellseg)
 ```
 
 # Session information

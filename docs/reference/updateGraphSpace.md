@@ -8,6 +8,9 @@ adding any missing slots with default values.
 ``` r
 # S4 method for class 'GraphSpace'
 updateGraphSpace(x, verbose = TRUE)
+
+# S4 method for class 'GraphSpaceInterface'
+updateGraphSpace(x, verbose = TRUE)
 ```
 
 ## Arguments

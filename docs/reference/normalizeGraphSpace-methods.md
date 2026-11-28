@@ -8,7 +8,7 @@ mapping nodes to pixel coordinates of a background image.
 ## Usage
 
 ``` r
-# S4 method for class 'GraphSpace'
+# S4 method for class 'GraphSpaceInterface'
 normalizeGraphSpace(
   gs,
   mar = 0.1,
@@ -22,6 +22,9 @@ normalizeGraphSpace(
   norm.geometry = FALSE,
   verbose = TRUE
 )
+
+# S4 method for class 'GraphSpaceInterface'
+denormalizeGraphSpace(gs, verbose = TRUE)
 ```
 
 ## Arguments
@@ -46,7 +49,7 @@ normalizeGraphSpace(
   reference map. When enabled, `x` and `y` graph coordinates are
   interpreted as pixel coordinates in the image matrix. Images can be
   inspected and assigned with
-  [`gs_image`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md).
+  [`gs_image`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-image.md).
 
 - flip.x:
 
@@ -76,12 +79,13 @@ normalizeGraphSpace(
 
 - equal.mar:
 
-  Logical; when an image is available, whether to fit the image with
-  equal margins around the graph, resulting in a tighter crop of the
-  image. If FALSE (default), the image is fitted to the full square
-  figure area, resulting in unequal margins when the graph aspect ratio
-  differs from 1. Both methods preserve the aspect ratios of the image
-  and graph.
+  Logical; when an image is used (`image.space = TRUE`), whether to crop
+  the image tightly around the graph, with the margin `mar` applied to
+  each axis separately; the rest of the square canvas is left blank. If
+  `FALSE` (default), a square window of the image is kept around the
+  graph, showing more of the image along the graph's shorter axis. Both
+  preserve the aspect ratios of the image and graph; for very thin
+  graphs, `TRUE` leaves little of the image visible.
 
 - norm.geometry:
 
@@ -120,7 +124,7 @@ of `GraphSpace` objects before rendering.
 ## See also
 
 [`cropGraphSpace`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-transform.md),
-[`gs_image`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
+[`gs_image`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-image.md)
 
 ## Examples
 

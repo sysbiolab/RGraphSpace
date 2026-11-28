@@ -27,7 +27,7 @@ knitr::opts_chunk$set(
 
 ```{r Check required version, eval=TRUE, message=FALSE}
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.7"){
+if (packageVersion("RGraphSpace") < "1.5.8"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -203,7 +203,7 @@ keep <- gs$node_var > 0
 gs2  <- gs_subset_nodes(gs, keep)
 
 # Combining with pipes
-gs2 <- gs |>
+gs |>
   gs_subset_nodes(node_group == "C") |>
   gs_subset_edges(edge_var > 0)
 ```
@@ -263,27 +263,54 @@ gs[, quote(name1 == "n1" & edge_var > 0)]
 gs[quote(node_group == "A"), gs_edges(gs)$edge_var > 0]
 ```
 
-The `[[` operator, by contrast, is a simple accessor: `x[["nodes"]]`, `x[["edges"]]`, `x[["graph"]]`, and `x[["fdata"]]` return the corresponding component unmodified, equivalent to `getGraphSpace(x, "nodes")` and so on. No subsetting or synchronization logic applies.
+
+# Extraction operators
+
+The `[[` and `$` operators give direct access to the **node fields** of a `GraphSpace` object: vertex attributes, payloads, and nested tables with their columns. As for lists and data frames, `gs[["name"]]` and `gs$name` are equivalent, and `[[` also accepts a name stored in a variable. A companion `.DollarNames` method enables tab-completion after `gs$` in interactive sessions (*e.g.* via RStudio console).
 
 ```{r , eval=TRUE, message=FALSE, results='hide'}
-gs[["nodes"]]   # same as getGraphSpace(gs, "nodes")
-gs[["edges"]]   # same as getGraphSpace(gs, "edges")
-gs[["graph"]]   # same as getGraphSpace(gs, "graph")
-gs[["fdata"]]   # same as getGraphSpace(gs, "fdata")
+# Read a node field
+gs$nodeSize
+gs[["nodeSize"]]
+
+# Use a name stored in a variable
+field <- "nodeSize"
+gs[[field]]
 ```
 
-# The `$` accessor
-
-The `$` operator provides direct, attribute-style access to a single **vertex attribute** of a `GraphSpace` object, similar to how `$` works on a data frame or list. A companion `.DollarNames` method enables tab-completion after `gs$` in interactive sessions (*e.g.* via RStudio console), listing all columns currently in the node table.
-
-Arbitrary attributes created via `$<-` are stored as **payload**: they are added to the node table but not expanded into vertex attributes in the underlying `igraph` object. [Geometries](#geometries) use this same storage path to avoid expanding large, complex objects into vertex attributes.
+With two indices, `[[` reads or sets the value of a single node, as for a data-frame cell. The node can be given by name or by position.
 
 ```{r , eval=TRUE, message=FALSE}
+gs[["n1", "nodeSize"]]
+gs[[1, "nodeSize"]]
+```
+
+Fields are selected by name only: `gs[[2]]` is an error. Field positions in the node table can change as the graph is edited, so a position could silently refer to a different field.
+
+Structural components are not node fields: they are accessed with dedicated functions. In earlier versions, `gs[["nodes"]]` and similar calls returned these components; they now return `NULL`, with a warning pointing to `getGraphSpace()`.
+
+```{r , eval=TRUE, message=FALSE, results='hide'}
+gs_nodes(gs)                 # node table
+gs_edges(gs)                 # edge table
+gs_graph(gs)                 # igraph object
+getGraphSpace(gs, "fdata")   # any other component, by name
+```
+
+## Setting and removing fields
+
+Assignments through `[[<-` and `$<-` are routed by name:
+
+- **Vertex attributes** (existing ones, or *RGraphSpace* attributes such as `nodeLineColor`) are set on the `igraph` object, and the node table is kept in sync.
+- **New names** are stored as **payload**: they are added to the node table but not expanded into vertex attributes in the underlying `igraph` object. [Geometries](#geometries) use this same storage path to avoid expanding large, complex objects into vertex attributes.
+- **Data frames and matrices** are stored as a single **nested table**. Their columns can be read directly by name, the same names used in plots and filters, so column names must be unique across tables. To change a column, update it through its table.
+
+```{r , eval=TRUE, message=FALSE, results='hide'}
 # Set an existing vertex attribute
 gs$nodeSize <- 5
 
-# Modify one element
+# Modify one element, by position or by node name
 gs$nodeSize[1] <- 10
+gs[["n2", "nodeSize"]] <- 8
 
 # Add a new RGraphSpace vertex attribute
 gs$nodeLineColor <- "grey"
@@ -291,20 +318,51 @@ gs$nodeLineColor <- "grey"
 # Add a new node variable (payload)
 gs$new_node_var <- 1
 
-gs
+# Add a nested table
+gs[["tab"]] <- data.frame(score = seq_len(gs_vcount(gs)))
+gs[["score"]]                            # read a column by its name
+gs[["tab"]][["score"]] <- rev(gs$score)  # update it through its table
+gs[["n1", "score"]] <- 100               # or one node at a time
 ```
 
-Assigning `NULL` deletes an attribute, whether stored as a vertex attribute or as payload.
+Assigning `NULL` deletes a field, whether stored as a vertex attribute, as payload, or as a nested table.
 
 ```{r , eval=TRUE, message=FALSE}
+gs
+
 # Delete a vertex attribute
 gs$nodeLineColor <- NULL
 
 # Delete a payload
 gs$new_node_var <- NULL
 
+# Delete a nested table
+gs[["tab"]] <- NULL
+
 gs
 ```
+
+## Node coordinates
+
+Node coordinates follow the same rules, with one distinction. `$` and `[[` edit the coordinates in the node table, which are the positions used for plotting (*e.g.* after normalization). The raw coordinates, stored in the `igraph` object, are left unchanged, so normalization can always be recomputed from them. Raw coordinates are edited with the graph accessor `gs_vertex_attr()`; on a normalized object, this resets the normalization.
+
+```{r , eval=TRUE, message=TRUE}
+gs_norm <- normalizeGraphSpace(gs)
+
+# Move node 'n1' in the plot space; raw coordinates are unchanged
+gs_norm[["n1", "x"]] <- 0.5
+
+gs_norm$x[1]                    # plot position
+
+gs_vertex_attr(gs_norm, "x")[1] # raw coordinate
+
+# Edit a raw coordinate: this resets the normalization
+gs_vertex_attr(gs_norm, "x")[1] <- 0
+
+gs_norm <- normalizeGraphSpace(gs_norm)
+```
+
+`denormalizeGraphSpace()` restores the plot positions from the raw coordinates, discarding any normalization and any positions edited with `$` or `[[`.
 
 # Other accessors
 
@@ -313,11 +371,11 @@ Here we show typical usage of other accessors used across the tutorials. Output 
 ## Graph-related accessors
 
 ```{r , eval=TRUE, message=FALSE, results='hide'}
-# Vertex names
-names(gs)
+# Node names (vertex names)
+rownames(gs)
 
-# Vertex attribute names
-gs_names(gs)
+# Node field names (vertex attributes)
+colnames(gs)
 
 # Return the node data frame
 gs_nodes(gs)
@@ -340,7 +398,7 @@ gs_ecount(gs)
 ```{r , eval=TRUE, message=FALSE, results='hide'}
 # Make a sparse Matrix aligned to nodes
 mtx <- Matrix::Matrix(0, gs_vcount(gs), 2)
-rownames(mtx) <- names(gs)
+rownames(mtx) <- rownames(gs)
 colnames(mtx) <- c("feature1", "feature2")
 
 # Add a sparse matrix

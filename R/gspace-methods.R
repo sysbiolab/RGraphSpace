@@ -421,7 +421,7 @@ setMethod("GraphSpace", signature(g = "data.frame"),
 #' @rdname plotGraphSpace-methods
 #' @aliases plotGraphSpace
 #' @export
-setMethod("plotGraphSpace", "GraphSpace", 
+setMethod("plotGraphSpace", "GraphSpaceInterface", 
   function(gs, theme = "th0", xlab = "Graph coordinates 1", 
     ylab = "Graph coordinates 2", node.labels = FALSE, label.size = 3, 
     label.color = "grey20", add.image = TRUE, raster = FALSE, dpi = 300, 
@@ -448,42 +448,41 @@ setMethod("plotGraphSpace", "GraphSpace",
     theme <- rlang::arg_match(theme, values = c("th0", "th1", "th2", "th3"))
     
     label_aes <- aes(label = NA_character_)
-    if ("nodeLabel" %in% gs_names(gs) && 
+    if ("nodeLabel" %in% colnames(gs@nodes) && 
         (isTRUE(node.labels) || is.character(node.labels))) {
       
-      gs$plotLabel <- gs$nodeLabel
+      plot_label <- gs@nodes$nodeLabel
       
       if (is.character(node.labels)) {
         .validate_gs_args("allCharacter", "node.labels", node.labels)
-        gs$plotLabel[!gs$plotLabel %in% node.labels] <- NA_character_
+        plot_label[!plot_label %in% node.labels] <- NA_character_
       }
+      gs@nodes$plotLabel <- plot_label
       plotLabel <- NULL
       label_aes <- aes(label = plotLabel)
     }
     
     if(missing(label.size)){
-      label.size <- gs$nodeLabelSize %||% label.size
+      label.size <- gs@nodes$nodeLabelSize %||% label.size
     }
     
     if(missing(label.color)){
-      label.color <- gs$nodeLabelColor %||% label.color
+      label.color <- gs@nodes$nodeLabelColor %||% label.color
     }
     
     #--- initialize a ggplot object
+    ggp <- ggplot()
     if(.has_image(gs) && add.image){
-      ggp <- ggplot(gs) + 
-        annotation_gspace_image(gs) +
-        geom_edgespace(raster = raster, dpi = dpi, dev = dev) +
-        geom_nodespace(mapping = label_aes, label_size = label.size, 
-          label_colour = label.color, raster = raster, 
-          dpi = dpi, dev = dev)
-    } else {
-      ggp <- ggplot(gs) + 
-        geom_edgespace(raster = raster, dpi = dpi, dev = dev) +
-        geom_nodespace(mapping = label_aes, label_size = label.size,
-          label_colour = label.color, raster = raster, 
-          dpi = dpi, dev = dev)
+      ggp <- ggp + annotation_gspace_image(gs)
     }
+    ggp <- ggp + 
+      geom_edgespace(raster = raster, dpi = dpi, dev = dev, data = gs) +
+      geom_nodespace(mapping = label_aes, label_size = label.size,
+        label_colour = label.color, raster = raster, 
+        dpi = dpi, dev = dev, data = gs)
+    
+    #--- build-time clipping
+    class(ggp) <- c("gspace_plot", class(ggp))
     
     #--- apply custom theme
     ggp <- ggp + theme_gspace_coords(theme = theme, 
@@ -565,9 +564,10 @@ setMethod("plotGraphSpace", signature(gs = "gs_graph"), .plot_graph_wrapper)
 #' gs <- GraphSpace(gtoy1)
 #' plot(gs)
 #'
+#' @aliases plot.GraphSpace
 #' @importFrom graphics plot
 #' @export
-plot.GraphSpace <- function(x, ...) {
+plot.GraphSpaceInterface <- function(x, ...) {
   plotGraphSpace(x, ...)
 }
 

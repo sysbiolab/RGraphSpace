@@ -246,69 +246,6 @@ test_that("self-loops kept and flagged under simplify = FALSE", {
 })
 
 #-------------------------------------------------------------------------------
-# Minimal SpatialExperiment for testing as.GraphSpace().
-# Satisfies exactly what the coercion path touches: an assay (default "counts"),
-# 2-col spatialCoords, and shared colnames for id alignment
-make_toy_spe <- function(ncells = 3, ngenes = 2) {
-  cell_ids <- paste0("c", seq_len(ncells))
-  gene_ids <- paste0("g", seq_len(ngenes))
-  counts <- matrix(
-    seq_len(ngenes * ncells), nrow = ngenes, ncol = ncells,
-    dimnames = list(gene_ids, cell_ids)
-  )
-  coords <- matrix(
-    c(seq_len(ncells), seq_len(ncells) * 2), ncol = 2,
-    dimnames = list(cell_ids, c("x", "y"))
-  )
-  assays <- list(counts)
-  names(assays) <- "counts"
-  spe <- SpatialExperiment::SpatialExperiment(
-    assays = assays, spatialCoords = coords)
-  spe
-}
-
-test_that("SpatialExperiment coercion (integration)", {
-  skip_if_not_installed("SpatialExperiment")
-  skip_if_not_installed("SummarizedExperiment")
-  spe <- make_toy_spe()
-  gs <- suppressMessages(as.GraphSpace(spe))
-  expect_s4_class(gs, "GraphSpace")
-  expect_equal(nrow(gs_nodes(gs)), 3L)
-  expect_true(.has_fdata(gs))
-})
-
-#-------------------------------------------------------------------------------
-# Minimal Seurat (embedding path) for testing as.GraphSpace().
-# Needs: an assay with named cells, and a 2-D reduction for Embeddings().
-make_toy_seurat <- function(ncells = 3, ngenes = 4) {
-  cell_ids <- paste0("c", seq_len(ncells))
-  gene_ids <- paste0("g", seq_len(ngenes))
-  counts <- matrix(
-    seq_len(ngenes * ncells), nrow = ngenes, ncol = ncells,
-    dimnames = list(gene_ids, cell_ids)
-  )
-  obj <- SeuratObject::CreateSeuratObject(counts = counts)
-  # a 2-D embedding named so Embeddings(obj) returns an ncells x 2 matrix
-  emb <- matrix(
-    c(seq_len(ncells), seq_len(ncells) * 2), ncol = 2,
-    dimnames = list(cell_ids, c("PC_1", "PC_2"))
-  )
-  obj[["pca"]] <- SeuratObject::CreateDimReducObject(
-    embeddings = emb, key = "PC_", assay = SeuratObject::DefaultAssay(obj)
-  )
-  obj
-}
-
-test_that("Seurat coercion, embedding space (integration)", {
-  skip_if_not_installed("SeuratObject")
-  seu <- suppressWarnings(make_toy_seurat())
-  gs  <- suppressMessages(as.GraphSpace(seu, space = "embedding", layer = "counts"))
-  expect_s4_class(gs, "GraphSpace")
-  expect_equal(nrow(gs_nodes(gs)), 3L)
-  expect_true(.has_fdata(gs))
-})
-
-#-------------------------------------------------------------------------------
 # Regression tests for adding and subsetting edges and nodes
 
 # Helper: a non-simplified graph with four parallel new1/new2
@@ -371,8 +308,25 @@ test_that("gs_subset_nodes() for node ordering and feature subsetting", {
   expect_identical(colnames(gs_subset_nodes(gs, F1 > 1)@nodes), colnames(gs@nodes))
 })
 
+test_that("gs_set_edges replaces all edges and can set the graph type", {
+  gs <- normalizeGraphSpace(GraphSpace(gtoy1, verbose = FALSE))
+  xy <- gs_coords(gs)
+  e <- data.frame(from = c("n1", "n2"), to = c("n2", "n1"), weight = c(1, 2))
+  # undirected: the reverse edge is parallel and dropped
+  expect_warning(gs1 <- gs_set_edges(gs, e, directed = FALSE))
+  expect_equal(gs_ecount(gs1), 1L)
+  # directed: both edges kept; nodes and coordinates unchanged
+  gs2 <- gs_set_edges(gs, e, directed = TRUE)
+  expect_true(igraph::is_directed(gs_graph(gs2)))
+  expect_equal(gs_edges(gs2)$weight, c(1, 2))
+  expect_identical(gs_coords(gs2), xy)
+  # NULL removes all edges
+  gs_set_edges(gs2) <- NULL
+  expect_equal(gs_ecount(gs2), 0L)
+})
+
 #-------------------------------------------------------------------------------
-# Regression tests for gs_add_features() 
+# Regression tests for gs_add_features() and @fdata
 
 make_gs_feat <- function() {
   g <- igraph::make_ring(4)
@@ -386,7 +340,7 @@ test_that("gs_add_features() stores features aligned to node order", {
     dimnames = list(c("d", "b", "a", "c"), c("f1", "f2")))
   gs <- gs_add_features(make_gs_feat(), feats)
   fd <- gs_fetch_features(gs)
-  expect_identical(rownames(fd), names(gs))
+  expect_identical(rownames(fd), rownames(gs))
   expect_equal(as.vector(fd[, "f1"]), c(3, 2, 4, 1))
   expect_identical(gs_features(gs), c("f1", "f2"))
 })
@@ -399,6 +353,41 @@ test_that("gs_fetch_features() subsets variables and returns data.frames", {
   expect_s3_class(df, "data.frame")
   expect_equal(df$f2, c(10, 20, 30, 40))
   expect_null(gs_fetch_features(gs, vars = "unknown"))
+})
+
+test_that("features can be named with strings through the .data pronoun", {
+  gs <- GraphSpace(data.frame(x = 1:3, y = 1:3, row.names = c("a", "b", "c")),
+    verbose = FALSE)
+  feats <- matrix(c(1, 5, 9), ncol = 1, 
+    dimnames = list(c("a", "b", "c"), "geneA"))
+  gs <- suppressMessages(gs_add_features(gs, feats))
+  gene <- "geneA"
+  fill_of <- function(mapping) {
+    ggplot2::layer_data(ggplot2::ggplot(gs) + geom_nodespace(mapping))$fill
+  }
+  bare <- fill_of(ggplot2::aes(fill = geneA))
+  expect_equal(fill_of(ggplot2::aes(fill = .data[["geneA"]])), bare)
+  expect_equal(fill_of(ggplot2::aes(fill = .data[[gene]])), bare)
+  expect_equal(gs_vcount(gs_subset_nodes(gs, .data[[gene]] > 2)), 2L)
+})
+
+test_that("@fdata is stored as features x nodes", {
+  g <- make_gs_feat()
+  feats <- matrix(1:8, ncol = 2, dimnames = list(c("a", "b", "c", "d"), 
+    c("f1", "f2")))
+  g <- gs_add_features(g, feats)
+  expect_identical(dim(gs_fdata(g)), c(2L, 4L))
+  old <- g; old@fdata <- Matrix::t(g@fdata)
+  expect_error(gs_fdata(old), "Outdated")
+  expect_identical(dim(gs_fdata(updateGraphSpace(old))), c(2L, 4L))
+})
+
+test_that("gs_subset_nodes() filters on nested payload columns", {
+  g <- igraph::make_graph(c("a","b", "b","c"), directed = FALSE)
+  igraph::V(g)$x <- 1:3; igraph::V(g)$y <- 1:3
+  gs <- GraphSpace(g, verbose = FALSE)
+  gs_payload(gs, "tab") <- data.frame(score = c(1, 5, 9))
+  expect_identical(gs_subset_nodes(gs, score > 2)@nodes$name, c("b", "c"))
 })
 
 #-------------------------------------------------------------------------------
@@ -650,3 +639,358 @@ test_that("segments colour/width expand to one value per segment", {
   expect_equal(col[3], col[4])   # instance 2 solid
   expect_false(isTRUE(all.equal(col[1], col[3])))  # instances differ
 })
+
+#-------------------------------------------------------------------------------
+#--- more geometry
+
+test_that("gs_vertex_attr<- redirects sf objects to geometry", {
+  skip_if_not_installed("sf")
+  data("gtoy1", package = "RGraphSpace")
+  gs <- suppressMessages(GraphSpace(gtoy1))
+  shapes <- sfshape_ngons(n = gs_vcount(gs))
+  gs <- suppressMessages({
+    gs_vertex_attr(gs, "shape") <- sf::st_sf(geometry = shapes)
+    gs
+  })
+  expect_s3_class(gs_geometry(gs, "shape"), "sfc")
+})
+
+#-------------------------------------------------------------------------------
+#--- gs_coords_unit
+
+# Physical unit (gs_coords_unit) and scale bar (annotation_gspace_scalebar)
+.unit_gs <- function() {
+  set.seed(1)
+  n <- 60
+  g <- igraph::make_empty_graph(n)
+  igraph::V(g)$name <- paste0("v", seq_len(n))
+  igraph::V(g)$x <- stats::runif(n, 0, 600)
+  igraph::V(g)$y <- stats::runif(n, 0, 400)
+  gs <- suppressMessages(GraphSpace(g, verbose = FALSE))
+  gs_coords_unit(gs) <- c(um = 0.5)
+  gs
+}
+
+test_that("gs_coords_unit stores and returns the unit", {
+  gs <- .unit_gs()
+  expect_identical(gs_coords_unit(gs), c(um = 0.5))
+  gs_coords_unit(gs) <- c(mm = 2)
+  expect_identical(gs_coords_unit(gs), c(mm = 2))
+  gs_coords_unit(gs) <- "um"
+  expect_identical(gs_coords_unit(gs), c(um = 1))
+  gs_coords_unit(gs) <- NULL
+  expect_null(gs_coords_unit(gs))
+  expect_error(gs_coords_extent(gs, raw = TRUE, unit = "um"), "No unit")
+})
+
+test_that("gs_coords_unit rejects invalid input", {
+  gs <- .unit_gs()
+  expect_error(gs_coords_unit(gs) <- 0.5, "named number")
+  expect_error(gs_coords_unit(gs) <- c(deg = 1), "project them first")
+  expect_error(gs_coords_unit(gs) <- c(um = -1), "positive")
+})
+
+test_that("gs_coords(unit) keeps physical distances in any state", {
+  gs <- .unit_gs()
+  ref <- stats::dist(gs_coords(gs, raw = TRUE)) * 0.5   # input units x 0.5 um
+  um <- function(z) as.vector(stats::dist(gs_coords(z, unit = "um")))
+  n <- suppressMessages(normalizeGraphSpace(gs, verbose = FALSE))
+  r <- suppressMessages(rotateGraphSpace(n, verbose = FALSE))
+  s <- gs
+  suppressMessages(gs_scale_factor(s) <- 0.5)
+  for (z in list(gs, n, r, s)) expect_equal(um(z), as.vector(ref))
+  cr <- suppressMessages(cropGraphSpace(n, 0.1, 0.9, 0.3, 0.7, verbose = FALSE))
+  keep <- rownames(gs_coords(cr))
+  expect_equal(um(cr), as.vector(stats::dist(gs_coords(gs, raw = TRUE)[keep, ])) * 0.5)
+  # the stored unit never changes
+  expect_identical(gs_coords_unit(cr), c(um = 0.5))
+})
+
+test_that("gs_coords_unit is compatible with 'units'", {
+  skip_if_not_installed("units")
+  gs <- .unit_gs()
+  gs_coords_unit(gs) <- units::set_units(2, "mm")
+  expect_identical(gs_coords_unit(gs), c(mm = 2))
+  expect_s3_class(gs_coords_unit(gs, as_units = TRUE), "units")
+  gs_coords_unit(gs) <- units::set_units(1, "inch")
+  expect_identical(names(gs_coords_unit(gs)), "inch")
+  expect_equal(gs_coords(gs, unit = "m"), gs_coords(gs) * 0.0254)
+  expect_error(gs_coords_unit(gs) <- units::set_units(5, "s"), "length")
+})
+
+#-------------------------------------------------------------------------------
+#--- scalebar
+
+test_that("annotation_gspace_scalebar adds a scale bar", {
+  gs <- suppressMessages(normalizeGraphSpace(.unit_gs(), verbose = FALSE))
+  p <- ggplot2::ggplot(gs) + geom_nodespace() + annotation_gspace_scalebar()
+  expect_no_error(ggplot2::ggplotGrob(p))
+  p <- plotGraphSpace(gs) + annotation_gspace_scalebar(gs, box = TRUE)
+  expect_no_error(ggplot2::ggplotGrob(p))
+  gs_coords_unit(gs) <- NULL
+  p <- ggplot2::ggplot(gs) + geom_nodespace() + annotation_gspace_scalebar()
+  expect_warning(ggplot2::ggplotGrob(p), "physical unit")
+})
+
+test_that("gs_coords_unit covers map scales and non-metric units", {
+  gs <- .unit_gs()
+  gs_coords_unit(gs) <- c(km = 1)
+  n <- suppressMessages(normalizeGraphSpace(gs, verbose = FALSE))
+  expect_equal(as.vector(stats::dist(gs_coords(n, unit = "km"))),
+    as.vector(stats::dist(gs_coords(gs, raw = TRUE))))
+  skip_if_not_installed("units")
+  gs_coords_unit(gs) <- c(mi = 1)
+  expect_identical(gs_coords_unit(gs), c(mi = 1))
+  expect_error(gs_coords_unit(gs) <- units::set_units(1, "arc_degree"),
+    "project them first")
+})
+
+#-------------------------------------------------------------------------------
+# Import/export: as.GraphSpace() and its reverse methods
+
+# Toy objects with 3 cells (c1-c3), 4 genes, an annotation column and 
+# coordinates: spatial for SpatialExperiment, a UMAP for 
+# SingleCellExperiment, a PCA for Seurat
+.toy_counts <- function() {
+  matrix(1:12, nrow = 4,
+    dimnames = list(paste0("g", 1:4), paste0("c", 1:3)))
+}
+.toy_xy <- function() {
+  matrix(c(1, 2, 3, 2, 4, 6), ncol = 2,
+    dimnames = list(paste0("c", 1:3), c("x", "y")))
+}
+
+make_toy_spe <- function() {
+  spe <- SpatialExperiment::SpatialExperiment(
+    assays = list(counts = .toy_counts()), spatialCoords = .toy_xy())
+  spe$group <- c("a", "b", "a")
+  spe
+}
+
+make_toy_sce <- function() {
+  counts <- .toy_counts()
+  sce <- SingleCellExperiment::SingleCellExperiment(
+    assays = list(counts = counts, logcounts = log1p(counts)),
+    reducedDims = list(UMAP = .toy_xy() * 10))
+  sce$`cell type` <- c("a", "b", "a")
+  sce
+}
+
+make_toy_seurat <- function(assay = "RNA") {
+  seu <- suppressWarnings(
+    SeuratObject::CreateSeuratObject(counts = .toy_counts(), assay = assay))
+  pca <- .toy_xy()
+  colnames(pca) <- c("PC_1", "PC_2")
+  seu[["pca"]] <- SeuratObject::CreateDimReducObject(
+    embeddings = pca, key = "PC_", assay = assay)
+  seu$group <- c("a", "b", "a")
+  seu
+}
+
+test_that("SpatialExperiment round trip keeps coordinates, counts and metadata", {
+  skip_if_not_installed("SpatialExperiment")
+  spe <- make_toy_spe()
+  gs <- suppressMessages(as.GraphSpace(spe))
+  expect_equal(gs_coords(gs, raw = TRUE), SpatialExperiment::spatialCoords(spe))
+  spe2 <- suppressMessages(gs_to_spe(gs))
+  expect_equal(SpatialExperiment::spatialCoords(spe2),
+    SpatialExperiment::spatialCoords(spe))
+  expect_equal(as.matrix(SummarizedExperiment::assay(spe2, "counts")),
+    SummarizedExperiment::assay(spe, "counts"))
+  expect_equal(spe2$group, spe$group)
+})
+
+test_that("sfc columns of colData are imported as geometries", {
+  skip_if_not_installed("SpatialExperiment")
+  skip_if_not_installed("sf")
+  spe <- make_toy_spe()
+  spe$cellseg <- sf::st_buffer(sf::st_sfc(lapply(1:3, function(i)
+    sf::st_point(SpatialExperiment::spatialCoords(spe)[i, ]))), 0.1)
+  gs <- suppressMessages(as.GraphSpace(spe))
+  expect_false(is.null(gs_geometry(gs, "cellseg")))
+  expect_false("cellseg" %in% names(gs_payload(gs)))
+})
+
+test_that("SingleCellExperiment round trip keeps the reduction, assay and metadata", {
+  skip_if_not_installed("SingleCellExperiment")
+  sce <- make_toy_sce()
+  gs <- suppressMessages(as.GraphSpace(sce, assay = "logcounts"))
+  sce2 <- suppressMessages(gs_to_sce(gs))
+  expect_equal(SingleCellExperiment::reducedDimNames(sce2), "UMAP")
+  expect_equal(unname(SingleCellExperiment::reducedDim(sce2, "UMAP")),
+    unname(SingleCellExperiment::reducedDim(sce, "UMAP")))
+  expect_equal(SummarizedExperiment::assayNames(sce2), "logcounts")
+  expect_equal(as.matrix(SummarizedExperiment::assay(sce2, "logcounts")),
+    SummarizedExperiment::assay(sce, "logcounts"))
+  expect_equal(sce2$`cell type`, sce$`cell type`)
+})
+
+test_that("Seurat round trip keeps the assay, reduction, counts and metadata", {
+  skip_if_not_installed("SeuratObject")
+  seu <- make_toy_seurat(assay = "Spatial")
+  gs <- suppressMessages(as.GraphSpace(seu, layer = "counts"))
+  seu2 <- suppressMessages(gs_to_seurat(gs))
+  expect_equal(SeuratObject::DefaultAssay(seu2), "Spatial")
+  expect_equal(SeuratObject::Reductions(seu2), "pca")
+  expect_equal(unname(SeuratObject::Embeddings(seu2, "pca")),
+    unname(SeuratObject::Embeddings(seu, "pca")))
+  expect_equal(as.matrix(SeuratObject::LayerData(seu2, layer = "counts")),
+    as.matrix(SeuratObject::LayerData(seu, layer = "counts")))
+  expect_equal(unname(seu2$group), unname(seu$group))
+})
+
+test_that("Seurat round trip keeps payloads and geometries", {
+  skip_if_not_installed("SpatialExperiment")
+  skip_if_not_installed("SeuratObject")
+  skip_if_not_installed("sf")
+  gs <- suppressMessages(as.GraphSpace(make_toy_spe()))
+  gs$map <- I(list(1, "a", TRUE))
+  boxes <- sf::st_buffer(sf::st_as_sfc(sf::st_as_sf(
+    as.data.frame(.toy_xy()), coords = c("x", "y"))), 0.3, nQuadSegs = 1)
+  gs_geometry(gs, "cellseg") <- boxes
+  gs2 <- suppressMessages(as.GraphSpace(suppressMessages(
+    SeuratObject::as.Seurat(gs))))
+  expect_equal(gs_coords(gs2, raw = TRUE), gs_coords(gs, raw = TRUE))
+  expect_equal(gs2$map, gs$map, ignore_attr = TRUE)
+  expect_equal(sf::st_area(gs_geometry(gs2, "cellseg", raw = TRUE)),
+    sf::st_area(boxes))
+})
+
+test_that("coordinates are read from a reduction or from colData", {
+  skip_if_not_installed("SpatialExperiment")
+  spe <- make_toy_spe()
+  umap <- SpatialExperiment::spatialCoords(spe) * 10
+  SingleCellExperiment::reducedDim(spe, "UMAP") <- umap
+  gs <- suppressMessages(as.GraphSpace(spe, space = "embedding"))
+  expect_equal(unname(gs_coords(gs, raw = TRUE)), unname(umap))
+  se <- SummarizedExperiment::SummarizedExperiment(
+    assays = list(counts = .toy_counts()), 
+    colData = as.data.frame(.toy_xy()))
+  gs <- suppressMessages(as.GraphSpace(se))
+  expect_equal(gs_coords(gs, raw = TRUE), .toy_xy())
+})
+
+test_that("a cell-cell graph is imported as edges and exported back", {
+  skip_if_not_installed("SeuratObject")
+  skip_if_not_installed("SingleCellExperiment")
+  cells <- paste0("c", 1:3)
+  # symmetric, with self-loops, as Seurat's SNN graphs
+  snn <- Matrix::sparseMatrix(i = c(1, 2, 2, 3, 1, 2, 3), 
+    j = c(2, 1, 3, 2, 1, 2, 3), x = c(0.5, 0.5, 0.9, 0.9, 1, 1, 1),
+    dims = c(3, 3), dimnames = list(cells, cells))
+  expected <- data.frame(name1 = c("c1", "c2"), name2 = c("c2", "c3"), 
+    weight = c(0.5, 0.9))
+  seu <- make_toy_seurat()
+  seu[["RNA_snn"]] <- SeuratObject::as.Graph(snn)
+  gs <- suppressMessages(as.GraphSpace(seu, layer = "counts", 
+    graph = "RNA_snn"))
+  expect_equal(gs_edges(gs)[, names(expected)], expected, ignore_attr = TRUE)
+  # export: the same graph, without self-loops, under the same name
+  snn_out <- snn
+  diag(snn_out) <- 0
+  seu2 <- suppressMessages(gs_to_seurat(gs))
+  expect_equal(as.matrix(seu2[["RNA_snn"]]), as.matrix(Matrix::drop0(snn_out)))
+  sce2 <- suppressMessages(gs_to_sce(gs))
+  expect_equal(SingleCellExperiment::colPairNames(sce2), "RNA_snn")
+})
+
+test_that("SpatialFeatureExperiment round trip keeps geometries and unit", {
+  skip_if_not_installed("SpatialFeatureExperiment")
+  skip_if_not_installed("sf")
+  xy <- .toy_xy()
+  # one square per cell, around its coordinates
+  squares <- sf::st_sfc(lapply(seq_len(nrow(xy)), function(i) {
+    m <- sweep(cbind(c(-1, 1, 1, -1, -1), c(-1, -1, 1, 1, -1)), 2, xy[i, ], "+")
+    sf::st_polygon(list(m))
+  }))
+  sfe <- suppressWarnings(SpatialFeatureExperiment::SpatialFeatureExperiment(
+    assays = list(counts = .toy_counts()), unit = "micron",
+    colGeometries = list(cellSeg = sf::st_sf(geometry = squares))))
+  gs <- suppressMessages(as.GraphSpace(sfe))
+  expect_equal(sf::st_geometry(gs_geometry(gs, "cellSeg")), squares,
+    ignore_attr = TRUE)
+  sfe2 <- suppressMessages(gs_to_sfe(gs))
+  expect_equal(SpatialFeatureExperiment::unit(sfe2), "micron")
+  expect_equal(sf::st_geometry(SpatialFeatureExperiment::cellSeg(sfe2)),
+    squares, ignore_attr = TRUE)
+  expect_equal(as.matrix(SummarizedExperiment::assay(sfe2, "counts")),
+    .toy_counts())
+})
+
+test_that("geometries stay aligned with coordinates through transformations", {
+  skip_if_not_installed("sf")
+  xy <- data.frame(x = c(20, 60, 100), y = c(15, 70, 40))
+  gs <- GraphSpace(xy, verbose = FALSE)
+  gs_geometry(gs, "pt") <- sf::st_as_sfc(sf::st_as_sf(xy, coords = c("x", "y")))
+  gs_scale_factor(gs) <- 0.5
+  gs_coords_unit(gs) <- c(um = 2)
+  gs_image(gs) <- as.raster(matrix("grey", nrow = 60, ncol = 80))
+  aligned <- function(g, raw = TRUE) {
+    pt <- gs_geometry(g, "pt", raw = raw, unit = "um")
+    isTRUE(all.equal(unname(sf::st_coordinates(pt)), 
+      unname(gs_coords(g, raw = raw, unit = "um"))))
+  }
+  for (f in list(rotateGraphSpace, flipGraphSpace, transposeGraphSpace)) {
+    expect_true(aligned(suppressMessages(f(gs))))
+  }
+  gs <- suppressMessages(normalizeGeometry(normalizeGraphSpace(gs), "pt"))
+  gs_crop <- suppressMessages(cropGraphSpace(gs, xmax = 0.8))
+  expect_true(aligned(gs_crop) && aligned(gs_crop, raw = FALSE))
+})
+
+test_that("payloads and geometries go to colData() in SPE and SCE", {
+  skip_if_not_installed("SpatialExperiment")
+  skip_if_not_installed("sf")
+  gs <- suppressMessages(as.GraphSpace(make_toy_spe()))
+  gs$map <- I(list(1, "a", TRUE))
+  gs_geometry(gs, "pt") <- sf::st_as_sfc(sf::st_as_sf(
+    as.data.frame(.toy_xy()), coords = c("x", "y")))
+  for (obj in suppressMessages(list(gs_to_spe(gs), gs_to_sce(gs)))) {
+    expect_equal(obj$map, gs$map, ignore_attr = TRUE)
+    expect_s3_class(obj$pt, "sfc")
+  }
+})
+
+#-------------------------------------------------------------------------------
+# Node renaming
+
+test_that("rownames<- renames nodes in every slot", {
+  gs <- gs_add_features(make_gs_feat(), matrix(1:8, ncol = 2, 
+    dimnames = list(c("a", "b", "c", "d"), c("f1", "f2"))))
+  rownames(gs) <- c("w", "x", "y", "z")
+  expect_identical(rownames(gs), c("w", "x", "y", "z"))
+  expect_setequal(igraph::V(gs_graph(gs))$name, c("w", "x", "y", "z"))
+  expect_true(all(c(gs@edges$name1, gs@edges$name2) %in% rownames(gs)))
+  expect_identical(colnames(gs_fdata(gs)), rownames(gs))
+  expect_equal(gs_fetch_features(gs, "f2", as_df = TRUE)$f2, 5:8)
+  expect_true(validObject(gs))
+})
+
+test_that("rownames<- rejects invalid names and field changes", {
+  gs <- make_gs_feat()
+  expect_error(rownames(gs) <- c("w", "w", "y", "z"), "unique")
+  expect_error(rownames(gs) <- c("w", "x"), "one per node")
+  expect_error(rownames(gs) <- c("w", NA, "y", "z"), "non-missing")
+  expect_error(colnames(gs) <- paste0("f", seq_along(colnames(gs))), 
+    "Field names")
+})
+
+
+test_that("gs_vertex_attr(x, 'name') <- renames nodes", {
+  gs <- make_gs_feat()
+  gs_vertex_attr(gs, "name") <- c("w", "x", "y", "z")
+  expect_identical(gs_vertex_attr(gs, "name"), c("w", "x", "y", "z"))
+  expect_identical(rownames(gs), c("w", "x", "y", "z"))
+  expect_error(gs_vertex_attr(gs, "name") <- c("w", "x"), "one per node")
+})
+
+#-------------------------------------------------------------------------------
+# GraphSpaceInterface
+
+test_that("GraphSpace extends GraphSpaceInterface", {
+  gs <- make_gs_feat()
+  expect_true(is(gs, "GraphSpaceInterface"))
+  expect_true(isVirtualClass("GraphSpaceInterface"))
+  expect_identical(gs_names(gs), colnames(gs))
+})
+

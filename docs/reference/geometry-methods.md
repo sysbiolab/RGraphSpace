@@ -7,10 +7,10 @@ two different situations.
 ## Usage
 
 ``` r
-# S4 method for class 'GraphSpace'
+# S4 method for class 'GraphSpaceInterface'
 normalizeGeometry(gs, name = "geometry", verbose = TRUE)
 
-# S4 method for class 'GraphSpace'
+# S4 method for class 'GraphSpaceInterface'
 fitGeometry(
   gs,
   name = "geometry",
@@ -100,7 +100,7 @@ ggplot(gs) +
  
 # normalizeGeometry(): shapes already in raw node coordinates,
 # realigned to the normalized node frame
-raw <- getGraphSpace(gs, "coords")
+raw <- gs@coords
 outlines <- sf::st_sfc(Map(sfshape_ngon, raw$x, raw$y, radius = 1))
 gs_geometry(gs, name = "outline") <- outlines
 gs <- normalizeGeometry(gs, name = "outline")

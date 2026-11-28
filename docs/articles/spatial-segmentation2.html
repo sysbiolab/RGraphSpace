@@ -16,7 +16,8 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Spatial-segmented data with SpatialExperiment and RGraphSpace">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<script src="../extra.js"></script><meta property="og:title" content="Spatial-segmented data with SpatialExperiment and RGraphSpace">
 <style>
   .contents h1, .page-header h1 {
     font-size: 2.2rem !important;
@@ -44,7 +45,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.7</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.8</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +70,7 @@
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
     <li><a class="dropdown-item" href="../articles/mapping-images.html">Mapping graphs to images</a></li>
+    <li><a class="dropdown-item" href="../articles/physical-scales.html">Metric scales and scale bars</a></li>
     <li><a class="dropdown-item" href="../articles/interoperability.html">Interoperability: ggraph &amp; sf</a></li>
     <li><a class="dropdown-item" href="../articles/interactive.html">Interactive visualization</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -78,6 +80,7 @@
     <li><a class="dropdown-item" href="../articles/spatial-segmentation1.html">Spatial segmentation with Seurat</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-segmentation2.html">Spatial segmentation with SpatialExperiment</a></li>
     <li><a class="dropdown-item" href="../articles/nested-geometries.html">Nested geometries and high-resolution images</a></li>
+    <li><a class="dropdown-item" href="../articles/spatial-roi-analysis.html">Downstream analysis of a spatial region of interest</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Index</a></li>
@@ -105,7 +108,7 @@
                         <h4 data-toc-skip class="author">Sysbiolab
 Team</h4>
             
-            <h4 data-toc-skip class="date">2026-10-19</h4>
+            <h4 data-toc-skip class="date">2026-11-28</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sysbiolab/RGraphSpace/blob/HEAD/vignettes/articles/spatial-segmentation2.Rmd" class="external-link"><code>vignettes/articles/spatial-segmentation2.Rmd</code></a></small>
       <div class="d-none name"><code>spatial-segmentation2.Rmd</code></div>
@@ -113,7 +116,25 @@ Team</h4>
 
     
     
-<p><strong>Package</strong>: RGraphSpace 1.5.7 <br></p>
+<style type="text/css">
+details.aside {
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-left: 4px solid rgba(128, 128, 128, 0.6);
+  border-radius: 6px;
+  background: rgba(128, 128, 128, 0.06);
+  padding: 0.6em 1em;
+  margin: 1em 0;
+}
+details.aside summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+details.aside[open] summary {
+  margin-bottom: 0.8em;
+}
+</style>
+<p><strong>Packages</strong>: RGraphSpace 1.5.8; RGraphSpaceExperiment
+0.1.0 <br></p>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
@@ -137,7 +158,7 @@ handling Visium HD spatial transcriptomics data.</p>
 <p><svg aria-hidden="true" role="img" viewbox="0 0 512 512" style="height:1em;width:1em;vertical-align:-0.125em;margin-left:auto;margin-right:auto;font-size:inherit;fill:orange;overflow:visible;position:relative;"><path d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480H40c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24V296c0 13.3 10.7 24 24 24s24-10.7 24-24V184c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"></path></svg><strong>Note:</strong> If you are new to <em>SpatialExperiment</em>, we
 recommend reviewing the OSTA’s <a href="https://bioconductor.org/books/release/OSTA/pages/seq-workflow-visium-hd-seg.html" target="_blank" rel="noopener" class="external-link">Visium HD Workflow</a> before
 proceeding.</p>
-<p><strong>Computational requirement:</strong></p>
+<p><strong>Computational requirements:</strong></p>
 <ul>
 <li><p>Hardware: Workstation with RAM &gt;= 32 GB for large
 datasets</p></li>
@@ -152,9 +173,12 @@ Before proceeding, ensure that all packages described in the <a href="install.ht
 installed.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Check versions</span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"RGraphSpace"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="st">"1.5.7"</span><span class="op">)</span><span class="op">{</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"RGraphSpace"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="st">"1.5.8"</span><span class="op">)</span><span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"Need to update 'RGraphSpace' for this vignette"</span><span class="op">)</span></span>
 <span>  <span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"sysbiolab/RGraphSpace"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"RGraphSpaceExperiment"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">{</span></span>
+<span>  <span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"sysbiolab/RGraphSpaceExperiment"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -162,11 +186,13 @@ installed.</p>
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Load packages</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://github.com/sysbiolab/RGraphSpace" class="external-link">"RGraphSpace"</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://github.com/sysbiolab/RGraphSpaceExperiment" class="external-link">"RGraphSpaceExperiment"</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://github.com/drighelli/SpatialExperiment" class="external-link">"SpatialExperiment"</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://github.com/estellad/OSTA.data" class="external-link">"OSTA.data"</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://github.com/waldronlab/VisiumIO" class="external-link">"VisiumIO"</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://patchwork.data-imaginist.com" class="external-link">"patchwork"</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://github.com/libscran/scrapper" class="external-link">"scrapper"</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://github.com/SingleR-inc/SingleR" class="external-link">"SingleR"</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://r-spatial.github.io/sf/" class="external-link">"sf"</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="loading-the-dataset">Loading the dataset<a class="anchor" aria-label="anchor" href="#loading-the-dataset"></a>
@@ -184,47 +210,223 @@ into a <code>SpatialExperiment</code>.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/unzip.html" class="external-link">unzip</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/OSTA.data/man/OSTA.data.html" class="external-link">OSTA.data_load</a></span><span class="op">(</span><span class="va">id</span><span class="op">)</span>, exdir <span class="op">=</span> <span class="va">td</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Read into 'SpatialExperiment'</span></span>
+<span><span class="va">fpath</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">td</span>, <span class="st">"segmented_outputs"</span><span class="op">)</span></span>
 <span><span class="va">spe</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/VisiumIO/man/TENxVisiumHD-class.html" class="external-link">TENxVisiumHD</a></span><span class="op">(</span></span>
-<span>  segmented_outputs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">td</span>, <span class="st">"segmented_outputs"</span><span class="op">)</span>,</span>
-<span>  format <span class="op">=</span> <span class="st">"h5"</span>, </span>
+<span>  segmented_outputs <span class="op">=</span> <span class="va">fpath</span>,</span>
+<span>  format <span class="op">=</span> <span class="st">"h5"</span>,</span>
 <span>  images <span class="op">=</span> <span class="st">"hires"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">import</span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rstudio.github.io/reticulate/reference/import.html" class="external-link">import</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Assign unique symbols to rownames</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span> <span class="op">&lt;-</span>  <span class="fu"><a href="https://rdrr.io/r/base/make.unique.html" class="external-link">make.unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span><span class="op">$</span><span class="va">Symbol</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/make.unique.html" class="external-link">make.unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span><span class="op">$</span><span class="va">Symbol</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Optionally, keep the counts in memory for faster processing</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html" class="external-link">counts</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/methods/as.html" class="external-link">as</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html" class="external-link">counts</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span>, <span class="st">"dgCMatrix"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Optionally, load the physical scale of node coordinates</span></span>
+<span><span class="co"># directly from Space Ranger, to set the physical unit below</span></span>
+<span><span class="va">fpath</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">fpath</span>, <span class="st">"spatial"</span>, <span class="st">"scalefactors_json.json"</span><span class="op">)</span></span>
+<span><span class="fu">metadata</span><span class="op">(</span><span class="va">spe</span><span class="op">)</span><span class="op">$</span><span class="va">scalefactors</span> <span class="op">&lt;-</span> <span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/jsonlite/man/fromJSON.html" class="external-link">fromJSON</a></span><span class="op">(</span><span class="va">fpath</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="prepare-cell-geometries">Prepare cell geometries<a class="anchor" aria-label="anchor" href="#prepare-cell-geometries"></a>
+</h3>
+<p>This <code>spe</code> object has cell outlines, stored as polygon
+geometries in <code>metadata()</code>, a free-form list that is not tied
+to the cells. We will add these geometries to <code><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData()</a></code>,
+aligned with the cells, so that each outline stays with its cell when
+the object is subset or reordered, and the outlines become available as
+cell data.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Cell outlines, stored in metadata</span></span>
+<span><span class="va">cellseg</span> <span class="op">&lt;-</span> <span class="fu">metadata</span><span class="op">(</span><span class="va">spe</span><span class="op">)</span><span class="op">$</span><span class="va">cellseg</span></span>
+<span><span class="co"># One outline per cell, in column order</span></span>
+<span><span class="va">cellseg</span> <span class="op">&lt;-</span> <span class="va">cellseg</span><span class="op">$</span><span class="va">geometry</span><span class="op">[</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/match.html" class="external-link">match</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span>, <span class="va">cellseg</span><span class="op">$</span><span class="va">cell_id</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co"># Repair invalid outlines</span></span>
+<span><span class="va">cellseg</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/valid.html" class="external-link">st_make_valid</a></span><span class="op">(</span><span class="va">cellseg</span><span class="op">)</span></span>
+<span><span class="co"># Add to colData()</span></span>
+<span><span class="va">spe</span><span class="op">$</span><span class="va">cellseg</span> <span class="op">&lt;-</span> <span class="va">cellseg</span></span></code></pre></div>
 <p>At this point, <a href="https://bioconductor.org/books/release/OSTA/pages/seq-workflow-visium-hd-seg.html" class="external-link">OSTA</a>
 provides several pre-processing recommendations, including converting to
-a <code>SpatialFeatureExperiment</code>, non-spatial and spatially-aware
-quality control, and cell type annotation. These are general best
-practices for preparing spatial data, already thoroughly demonstrated in
-the OSTA workflow itself, so we do not repeat them here. Instead, this
-vignette focuses on a possible downstream application using
+a <code>SpatialFeatureExperiment</code>, spatially-aware quality
+control, and cell type annotation. These are general best practices for
+preparing spatial data, already thoroughly demonstrated in the OSTA
+workflow itself. Here, we apply only a basic quality control and
+annotation, and focus on a possible downstream application using
 <code>RGraphSpace</code> to manipulate and visualize the segmented data
-directly. For this purpose, we will need only raw data.</p>
+directly.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="creating-a-graphspace-object">Creating a GraphSpace object<a class="anchor" aria-label="anchor" href="#creating-a-graphspace-object"></a>
+<h2 id="creating-a-graphspaceexperiment-object">Creating a <em>GraphSpaceExperiment</em> object<a class="anchor" aria-label="anchor" href="#creating-a-graphspaceexperiment-object"></a>
 </h2>
-<p>Convert the <code>SpatialExperiment</code> object into a
-<code>GraphSpace</code>.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Coerce 'SpatialExperiment' to 'GraphSpace'</span></span>
-<span><span class="va">gs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/as.GraphSpace.html">as.GraphSpace</a></span><span class="op">(</span><span class="va">spe</span>, assay <span class="op">=</span> <span class="st">"counts"</span><span class="op">)</span></span></code></pre></div>
-<p>Attach the tissue image and its scale factor, then extract the cell
-segmentation polygons as an <code>sf</code> geometry column and attach
-them to the nodes.</p>
+<p>Create a <code>GraphSpaceExperiment</code> from the
+<code>SpatialExperiment</code>. The object keeps the Bioconductor data
+(assays, <code><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData()</a></code>) and adds the spatial graph used by
+<em>RGraphSpace</em>. The tissue image, its scale factor and the cell
+outlines in <code><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData()</a></code> are imported along with it.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># If available, add tissue image</span></span>
-<span><span class="fu"><a href="../reference/GraphSpace-accessors.html">gs_image</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu">SpatialExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialImage-class.html" class="external-link">imgRaster</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="co"># Create a GraphSpaceExperiment from the SpatialExperiment</span></span>
+<span><span class="va">gse</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/RGraphSpaceExperiment/man/GraphSpaceExperiment.html" class="external-link">GraphSpaceExperiment</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="set-the-scale-factor">Set the scale factor<a class="anchor" aria-label="anchor" href="#set-the-scale-factor"></a>
+</h3>
+<p>The <code>hires</code> image is imported with its scale factor. The
+node coordinates refer to the original full-resolution image, which is
+not included in the download; the scale factor, from
+<code><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html" class="external-link">scaleFactors()</a></code>, rescales them to fit the <code>hires</code>
+image. If the image was not loaded with the data, it can be added at
+this point:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># gs_image(gse) &lt;- SpatialExperiment::imgRaster(spe, image_id = "hires")</span></span>
+<span><span class="co"># gs_scale_factor(gse) &lt;- scaleFactors(spe, image_id = "hires")</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="set-the-physical-unit">Set the physical unit<a class="anchor" aria-label="anchor" href="#set-the-physical-unit"></a>
+</h3>
+<p>Optionally, set the physical unit, used to draw scale bars. Visium HD
+coordinates are provided in pixels of the full-resolution image (<a href="https://www.10xgenomics.com/support/software/space-ranger/latest/analysis/spatial-outputs" target="_blank" rel="noopener" class="external-link">Space Ranger outputs</a>), and
+<code>microns_per_pixel</code> gives the size of one pixel in
+micrometers.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># For this dataset, one coordinate unit is one full-resolution pixel</span></span>
+<span><span class="fu"><a href="../reference/GraphSpace-unit.html">gs_coords_unit</a></span><span class="op">(</span><span class="va">gse</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>um <span class="op">=</span> <span class="fu">metadata</span><span class="op">(</span><span class="va">spe</span><span class="op">)</span><span class="op">$</span><span class="va">scalefactors</span><span class="op">$</span><span class="va">microns_per_pixel</span><span class="op">)</span></span></code></pre></div>
+<p>See <a href="physical-scales.html#defining-coordinate-units">defining
+coordinate units</a> for the general rule.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="annotate-and-cluster-cells">Annotate and cluster cells<a class="anchor" aria-label="anchor" href="#annotate-and-cluster-cells"></a>
+</h2>
+<p>We first remove low-quality cells and log-normalize the counts. Each
+cell is then labelled with the most similar cell type of a matched
+single-cell reference from the same study <span class="citation">(Oliveira et al. 2025)</span>, using <em>SingleR</em>.
+For other annotation strategies, see the <a href="https://www.bioconductor.org/books/release/OSTA/pages/ind-clustering.html" class="external-link">OSTA
+annotation workflow</a>.</p>
+<details class="aside"><summary><svg aria-hidden="true" role="img" viewbox="0 0 640 512" style="height:1em;width:1.25em;vertical-align:-0.125em;margin-left:auto;margin-right:auto;font-size:inherit;fill:currentColor;overflow:visible;position:relative;"><path d="M392.8 1.2c-17-4.9-34.7 5-39.6 22l-128 448c-4.9 17 5 34.7 22 39.6s34.7-5 39.6-22l128-448c4.9-17-5-34.7-22-39.6zm80.6 120.1c-12.5 12.5-12.5 32.8 0 45.3L562.7 256l-89.4 89.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l112-112c12.5-12.5 12.5-32.8 0-45.3l-112-112c-12.5-12.5-32.8-12.5-45.3 0zm-306.7 0c-12.5-12.5-32.8-12.5-45.3 0l-112 112c-12.5 12.5-12.5 32.8 0 45.3l112 112c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256l89.4-89.4c12.5-12.5 12.5-32.8 0-45.3z"></path></svg>
+Show the annotation steps
+</summary><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Quality control: remove cells with outlying metrics</span></span>
+<span><span class="va">qc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scrapper/man/rna_quality_control.html" class="external-link">computeRnaQcMetrics</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html" class="external-link">counts</a></span><span class="op">(</span><span class="va">gse</span><span class="op">)</span>, </span>
+<span>  subsets <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>mito <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^MT-"</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">gse</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">keep</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scrapper/man/rna_quality_control.html" class="external-link">filterRnaQcMetrics</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/scrapper/man/rna_quality_control.html" class="external-link">suggestRnaQcThresholds</a></span><span class="op">(</span><span class="va">qc</span><span class="op">)</span>, <span class="va">qc</span><span class="op">)</span></span>
+<span><span class="va">gse</span> <span class="op">&lt;-</span> <span class="va">gse</span><span class="op">[</span>, <span class="va">keep</span><span class="op">]</span></span>
 <span></span>
-<span><span class="co"># This image requires to rescale node coordinates to its resolution</span></span>
-<span><span class="fu"><a href="../reference/GraphSpace-accessors.html">gs_scale_factor</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html" class="external-link">scaleFactors</a></span><span class="op">(</span><span class="va">spe</span>, image_id <span class="op">=</span> <span class="st">"hires"</span><span class="op">)</span></span>
+<span><span class="co"># Log-normalize the dataset</span></span>
+<span><span class="va">size.factors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scrapper/man/centerSizeFactors.html" class="external-link">centerSizeFactors</a></span><span class="op">(</span><span class="fu">Matrix</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">colSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html" class="external-link">counts</a></span><span class="op">(</span><span class="va">gse</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/assays.html" class="external-link">logcounts</a></span><span class="op">(</span><span class="va">gse</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scrapper/man/normalizeCounts.html" class="external-link">normalizeCounts</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html" class="external-link">counts</a></span><span class="op">(</span><span class="va">gse</span><span class="op">)</span>, <span class="va">size.factors</span><span class="op">)</span></span></code></pre></div>
+<p>The reference is single-cell data (Chromium) from the same study,
+annotated by the authors at two levels of detail. Only cells from the
+same patient as this tissue section (P2) are kept.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Retrieve annotation dataset from OSF repo</span></span>
+<span><span class="va">id</span> <span class="op">&lt;-</span> <span class="st">"Chromium_HumanColon_Oliveira"</span></span>
+<span><span class="va">pa</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/OSTA.data/man/OSTA.data.html" class="external-link">OSTA.data_load</a></span><span class="op">(</span><span class="va">id</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">td</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/unzip.html" class="external-link">unzip</a></span><span class="op">(</span><span class="va">pa</span>, exdir<span class="op">=</span><span class="va">td</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># If available, add geometry</span></span>
-<span><span class="va">cellseg</span> <span class="op">&lt;-</span> <span class="fu">metadata</span><span class="op">(</span><span class="va">spe</span><span class="op">)</span><span class="op">$</span><span class="va">cellseg</span></span>
-<span><span class="va">cellseg</span> <span class="op">&lt;-</span> <span class="va">cellseg</span><span class="op">$</span><span class="va">geometry</span><span class="op">[</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">gs</span><span class="op">$</span><span class="va">name</span>, <span class="va">cellseg</span><span class="op">$</span><span class="va">cell_id</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="fu"><a href="../reference/GraphSpace-accessors.html">gs_geometry</a></span><span class="op">(</span><span class="va">gs</span>, <span class="st">"cellseg"</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/valid.html" class="external-link">st_make_valid</a></span><span class="op">(</span><span class="va">cellseg</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># Read into 'SingleCellExperiment'</span></span>
+<span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">td</span>, full.names<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">h5</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"h5$"</span>, <span class="va">fs</span>, value<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">sce_ref</span> <span class="op">&lt;-</span> <span class="fu">DropletUtils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/DropletUtils/man/read10xCounts.html" class="external-link">read10xCounts</a></span><span class="op">(</span><span class="va">h5</span>, col.names<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Use gene symbols as feature names</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">sce_ref</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/make.unique.html" class="external-link">make.unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span><span class="va">sce_ref</span><span class="op">)</span><span class="op">$</span><span class="va">Symbol</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Add cell metadata</span></span>
+<span><span class="va">csv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"csv$"</span>, <span class="va">fs</span>, value<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">cd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">csv</span>, row.names<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span><span class="va">sce_ref</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="../reference/GraphSpace-accessors.html">names</a></span><span class="op">(</span><span class="va">cd</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">cd</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">sce_ref</span><span class="op">)</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="co"># Exclude cells deemed to be of low-quality</span></span>
+<span><span class="va">sce_ref</span> <span class="op">&lt;-</span> <span class="va">sce_ref</span><span class="op">[</span>, <span class="va">sce_ref</span><span class="op">$</span><span class="va">QCFilter</span> <span class="op">==</span> <span class="st">"Keep"</span><span class="op">]</span></span>
+<span></span>
+<span><span class="co"># Keep cells from same patient ("P2" sample)</span></span>
+<span><span class="va">sce_ref</span> <span class="op">&lt;-</span> <span class="va">sce_ref</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"P2"</span>, <span class="va">sce_ref</span><span class="op">$</span><span class="va">Patient</span><span class="op">)</span><span class="op">]</span></span>
+<span></span>
+<span><span class="co"># Optionally, keep the counts in memory for faster processing</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html" class="external-link">counts</a></span><span class="op">(</span><span class="va">sce_ref</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/methods/as.html" class="external-link">as</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html" class="external-link">counts</a></span><span class="op">(</span><span class="va">sce_ref</span><span class="op">)</span>, <span class="st">"dgCMatrix"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Log-normalize the reference</span></span>
+<span><span class="va">size.factors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scrapper/man/centerSizeFactors.html" class="external-link">centerSizeFactors</a></span><span class="op">(</span><span class="fu">Matrix</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">colSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html" class="external-link">counts</a></span><span class="op">(</span><span class="va">sce_ref</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/assays.html" class="external-link">logcounts</a></span><span class="op">(</span><span class="va">sce_ref</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scrapper/man/normalizeCounts.html" class="external-link">normalizeCounts</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html" class="external-link">counts</a></span><span class="op">(</span><span class="va">sce_ref</span><span class="op">)</span>, <span class="va">size.factors</span><span class="op">)</span></span></code></pre></div>
+<p>Each cell of <code>gse</code> is labelled with the most similar
+reference cell type, at both levels: coarse cell types
+(<code>Level1</code>, including tumor cells) and more detailed subtypes
+(<code>Level2</code>). Cells without a confident match are labelled
+“Unassigned”.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Coarse cell types (Level1)</span></span>
+<span><span class="va">pred_level1</span> <span class="op">&lt;-</span> <span class="fu">SingleR</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SingleR/man/SingleR.html" class="external-link">SingleR</a></span><span class="op">(</span>test <span class="op">=</span> <span class="va">gse</span>, </span>
+<span>  ref <span class="op">=</span> <span class="va">sce_ref</span>, labels <span class="op">=</span> <span class="va">sce_ref</span><span class="op">$</span><span class="va">Level1</span>, </span>
+<span>  de.method <span class="op">=</span> <span class="st">"wilcox"</span>, aggr.ref <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  aggr.args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>ncenters <span class="op">=</span> <span class="fl">20</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">pred_level1</span><span class="op">$</span><span class="va">pruned.labels</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">pred_level1</span><span class="op">$</span><span class="va">pruned.labels</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"Unassigned"</span></span>
+<span><span class="va">gse</span><span class="op">$</span><span class="va">celltype</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">pred_level1</span><span class="op">$</span><span class="va">pruned.labels</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Detailed cell types (Level2)</span></span>
+<span><span class="va">pred_level2</span> <span class="op">&lt;-</span> <span class="fu">SingleR</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SingleR/man/SingleR.html" class="external-link">SingleR</a></span><span class="op">(</span>test <span class="op">=</span> <span class="va">gse</span>, </span>
+<span>  ref <span class="op">=</span> <span class="va">sce_ref</span>, labels <span class="op">=</span> <span class="va">sce_ref</span><span class="op">$</span><span class="va">Level2</span>, </span>
+<span>  de.method <span class="op">=</span> <span class="st">"wilcox"</span>, aggr.ref <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  aggr.args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>ncenters <span class="op">=</span> <span class="fl">20</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">pred_level2</span><span class="op">$</span><span class="va">pruned.labels</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">pred_level2</span><span class="op">$</span><span class="va">pruned.labels</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"Unassigned"</span></span>
+<span><span class="va">gse</span><span class="op">$</span><span class="va">celltype_detailed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">pred_level2</span><span class="op">$</span><span class="va">pruned.labels</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">gse</span><span class="op">$</span><span class="va">celltype</span><span class="op">)</span></span>
+<span><span class="co">#&gt; B cells           Endothelial            Fibroblast Intestinal Epithelial </span></span>
+<span><span class="co">#&gt;   14550                  9308                 36374                 16718 </span></span>
+<span><span class="co">#&gt; Myeloid              Neuronal         Smooth Muscle               T cells </span></span>
+<span><span class="co">#&gt;   18802                   285                 10879                  5167 </span></span>
+<span><span class="co">#&gt; Tumor            Unassigned </span></span>
+<span><span class="co">#&gt; 99017                   961 </span></span></code></pre></div>
+</details><p>The clustering step is optional: none of the plots below use
+clusters, and the ROI provided for downstream analysis already includes
+them.</p>
+<details class="aside"><summary><svg aria-hidden="true" role="img" viewbox="0 0 640 512" style="height:1em;width:1.25em;vertical-align:-0.125em;margin-left:auto;margin-right:auto;font-size:inherit;fill:currentColor;overflow:visible;position:relative;"><path d="M392.8 1.2c-17-4.9-34.7 5-39.6 22l-128 448c-4.9 17 5 34.7 22 39.6s34.7-5 39.6-22l128-448c4.9-17-5-34.7-22-39.6zm80.6 120.1c-12.5 12.5-12.5 32.8 0 45.3L562.7 256l-89.4 89.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l112-112c12.5-12.5 12.5-32.8 0-45.3l-112-112c-12.5-12.5-32.8-12.5-45.3 0zm-306.7 0c-12.5-12.5-32.8-12.5-45.3 0l-112 112c-12.5 12.5-12.5 32.8 0 45.3l112 112c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256l89.4-89.4c12.5-12.5 12.5-32.8 0-45.3z"></path></svg>
+Show the clustering steps
+</summary><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Highly variable genes and PCA on them</span></span>
+<span><span class="va">gene.var</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scrapper/man/modelGeneVariances.html" class="external-link">modelGeneVariances</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/assays.html" class="external-link">logcounts</a></span><span class="op">(</span><span class="va">gse</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">hvgs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scrapper/man/chooseHighlyVariableGenes.html" class="external-link">chooseHighlyVariableGenes</a></span><span class="op">(</span><span class="va">gene.var</span><span class="op">$</span><span class="va">statistics</span><span class="op">$</span><span class="va">residuals</span><span class="op">)</span></span>
+<span><span class="va">gse</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scrapper/man/runPca.se.html" class="external-link">runPca.se</a></span><span class="op">(</span><span class="va">gse</span>, features <span class="op">=</span> <span class="va">hvgs</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Build a cellular shared nearest-neighbor (SNN) graph,</span></span>
+<span><span class="co"># and cluster it with the Leiden community detection algorithm</span></span>
+<span><span class="va">gse</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scrapper/man/clusterGraph.se.html" class="external-link">clusterGraph.se</a></span><span class="op">(</span><span class="va">gse</span>, reddim.type <span class="op">=</span> <span class="st">"PCA"</span>, method <span class="op">=</span> <span class="st">"leiden"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># UMAP of the PCA, stored as reducedDim(gse, "UMAP")</span></span>
+<span><span class="va">gse</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/scrapper/man/runUmap.se.html" class="external-link">runUmap.se</a></span><span class="op">(</span><span class="va">gse</span>, num.threads <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span></code></pre></div>
+<p>The cells are then plotted in UMAP space, colored by cluster and by
+cell type, to check that clusters and labels agree.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Cells in UMAP space, colored by cluster and by cell type</span></span>
+<span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/reducedDims.html" class="external-link">reducedDim</a></span><span class="op">(</span><span class="va">gse</span>, <span class="st">"UMAP"</span><span class="op">)</span>, </span>
+<span>  Clusters <span class="op">=</span> <span class="va">gse</span><span class="op">$</span><span class="va">clusters</span>, </span>
+<span>  Celltype <span class="op">=</span> <span class="va">gse</span><span class="op">$</span><span class="va">celltype</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"UMAP1"</span>, <span class="st">"UMAP2"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Legends below the plots, in compact rows</span></span>
+<span><span class="va">umap_theme</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span>, </span>
+<span>  legend.title.position <span class="op">=</span> <span class="st">"top"</span>,</span>
+<span>  legend.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">7</span><span class="op">)</span>, </span>
+<span>  legend.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">8</span><span class="op">)</span>,</span>
+<span>  legend.key.size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="st">"cm"</span><span class="op">)</span>, </span>
+<span>  aspect.ratio <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">df</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">UMAP1</span>, <span class="va">UMAP2</span>, colour <span class="op">=</span> <span class="va">Clusters</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="va">umap_theme</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html" class="external-link">guides</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_legend.html" class="external-link">guide_legend</a></span><span class="op">(</span>ncol <span class="op">=</span> <span class="fl">6</span>, override.aes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">df</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">UMAP1</span>, <span class="va">UMAP2</span>, colour <span class="op">=</span> <span class="va">Celltype</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="va">umap_theme</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html" class="external-link">guides</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_legend.html" class="external-link">guide_legend</a></span><span class="op">(</span>ncol <span class="op">=</span> <span class="fl">3</span>, override.aes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">p1</span> <span class="op">+</span> <span class="va">p2</span></span></code></pre></div>
+<p><img src="figs_dev/spe1_umap.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
+</details>
+</div>
+<div class="section level2">
+<h2 id="normalize-node-coordinates">Normalize node coordinates<a class="anchor" aria-label="anchor" href="#normalize-node-coordinates"></a>
+</h2>
 <p>Next, we examine the spatial boundaries of the nodes relative to the
 image. Some coordinates in this dataset fall outside the valid image
 range (e.g., negative values), a known artifact of tissue sampling at
@@ -233,54 +435,87 @@ boundaries. The OSTA workflow addresses a related issue for some
 operations, filtering out bins that overlay empty tissue (see the <a href="https://bioconductor.org/books/release/OSTA/pages/seq-workflow-visium-hd-bin.html" class="external-link">setup
 section</a>). These out-of-bounds nodes must also be removed here before
 the graph is normalized to the image space.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">gs</span></span>
-<span><span class="co">#&gt; A GraphSpace-class object for:</span></span>
-<span><span class="co">#&gt; IGRAPH eed9b8c UN-- 220703 0 -- </span></span>
-<span><span class="co">#&gt; + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n), </span></span>
-<span><span class="co">#&gt; | sample_id (v/c), arrowType (e/n)</span></span>
-<span><span class="co">#&gt; + node payload: 2 (map, cellseg)</span></span>
-<span><span class="co">#&gt; + features: 18132 (SAMD11, NOC2L, KLHL17, PLEKHN1, ...)</span></span>
-<span><span class="co">#&gt; + samples: 220703 (cellid_000000003-1, cellid_000000004-1, ...)</span></span>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">gse</span></span>
+<span><span class="co">#&gt; class: GraphSpaceExperiment </span></span>
+<span><span class="co">#&gt; dim: 18132 212061 </span></span>
+<span><span class="co">#&gt; metadata(6): resouces spatialList ... scalefactors PCA</span></span>
+<span><span class="co">#&gt; assays(2): counts logcounts</span></span>
+<span><span class="co">#&gt; rownames(18132): SAMD11 NOC2L ... MT-ND6 MT-CYB</span></span>
+<span><span class="co">#&gt; rowData names(3): ID Symbol Type</span></span>
+<span><span class="co">#&gt; colnames(212061): cellid_000000003-1 cellid_000000004-1 ... cellid_000268813-1 cellid_000268814-1</span></span>
+<span><span class="co">#&gt; colData names(5): map sample_id celltype celltype_detailed clusters</span></span>
+<span><span class="co">#&gt; reducedDimNames(2): PCA UMAP</span></span>
+<span><span class="co">#&gt; mainExpName: NULL</span></span>
+<span><span class="co">#&gt; altExpNames(0):</span></span>
+<span><span class="co">#&gt; + graph: 212061 nodes, 0 edges</span></span>
+<span><span class="co">#&gt; + node attributes(4): x y nodeLabel nodeSize</span></span>
+<span><span class="co">#&gt; + geometries(1): cellseg</span></span>
+<span><span class="co">#&gt; + feature source: counts</span></span>
 <span><span class="co">#&gt; + node spatial boundaries: raw graph</span></span>
 <span><span class="co">#&gt; | x: [3237, 5199] (cols)</span></span>
 <span><span class="co">#&gt; | y: [-1, 1810] (rows)</span></span>
 <span><span class="co">#&gt; + image spatial boundaries: raw image</span></span>
 <span><span class="co">#&gt; | x: [1, 6000] (cols)</span></span>
-<span><span class="co">#&gt; | y: [1, 3886] (rows)</span></span></code></pre></div>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<span><span class="co">#&gt; | y: [1, 3886] (rows)</span></span>
+<span><span class="co">#&gt; + scale factor: 0.07973</span></span>
+<span><span class="co">#&gt; + coordinate unit: 0.2737 um</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Remove out-of-bounds nodes</span></span>
-<span><span class="va">gs</span> <span class="op">&lt;-</span> <span class="va">gs</span><span class="op">[</span><span class="va">gs</span><span class="op">$</span><span class="va">y</span> <span class="op">&gt;</span> <span class="fl">1</span>, <span class="op">]</span> </span>
+<span><span class="va">gse</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gs_subset.html">gs_subset_nodes</a></span><span class="op">(</span><span class="va">gse</span>, <span class="va">y</span> <span class="op">&gt;=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Normalize node coordinates to the image space</span></span>
-<span><span class="va">gs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/normalizeGraphSpace-methods.html">normalizeGraphSpace</a></span><span class="op">(</span><span class="va">gs</span>, mar <span class="op">=</span> <span class="fl">0</span>, equal.mar <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> </span></code></pre></div>
+<span><span class="co"># Normalize node coordinates to the image space, cropping </span></span>
+<span><span class="co"># the image tightly around the nodes (no margin)</span></span>
+<span><span class="va">gse</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/normalizeGraphSpace-methods.html">normalizeGraphSpace</a></span><span class="op">(</span><span class="va">gse</span>, mar <span class="op">=</span> <span class="fl">0</span>, equal.mar <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="overview-of-cell-types">Overview of cell types<a class="anchor" aria-label="anchor" href="#overview-of-cell-types"></a>
+</h2>
+<p>With cells annotated, we plot each one at its position in the tissue,
+colored by cell type.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Set a reusable theme</span></span>
+<span><span class="va">my_theme</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/theme_gspace.html">theme_gspace_coords</a></span><span class="op">(</span>theme <span class="op">=</span> <span class="st">"th3"</span>, is_norm <span class="op">=</span> <span class="cn">TRUE</span>, </span>
+<span>  xlab <span class="op">=</span> <span class="st">"Tissue coordinates 1"</span>, ylab <span class="op">=</span> <span class="st">"Tissue coordinates 2"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Set cell type colors</span></span>
+<span><span class="va">types</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Tumor"</span>, <span class="st">"Endothelial"</span>, <span class="st">"Fibroblast"</span>, <span class="st">"Myeloid"</span>, </span>
+<span>  <span class="st">"B cells"</span>, <span class="st">"T cells"</span>, <span class="st">"Intestinal Epithelial"</span>, <span class="st">"Smooth Muscle"</span>,</span>
+<span>  <span class="st">"Neuronal"</span>, <span class="st">"Unassigned"</span><span class="op">)</span></span>
+<span><span class="va">ct_pal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/grDevices/palette.html" class="external-link">palette.colors</a></span><span class="op">(</span><span class="fl">9</span>, <span class="st">"Paired"</span><span class="op">)</span>, <span class="st">"grey"</span><span class="op">)</span></span>
+<span><span class="va">ct_pal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">ct_pal</span>, <span class="va">types</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Plot each node at its position in the tissue</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gse</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="../reference/geom_nodespace.html">geom_nodespace</a></span><span class="op">(</span>mapping <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>color <span class="op">=</span> <span class="va">celltype</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">0.2</span>, pch <span class="op">=</span> <span class="fl">19</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="va">ct_pal</span>, name <span class="op">=</span> <span class="st">"Cell type"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/annotation_gspace_scalebar.html">annotation_gspace_scalebar</a></span><span class="op">(</span>box <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">my_theme</span> <span class="op">+</span> <span class="fu"><a href="../reference/theme_gspace.html">theme_gspace_legend</a></span><span class="op">(</span>discrete_colour <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">p</span></span></code></pre></div>
+<p><img src="figs_dev/spe1_seg0.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="spatial-feature-visualization">Spatial feature visualization<a class="anchor" aria-label="anchor" href="#spatial-feature-visualization"></a>
 </h2>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Inspect the data range</span></span>
-<span><span class="co"># log2(range(gs[["fdata"]]) + 1)</span></span>
-<span></span>
-<span><span class="co"># Set color palette and data range for use across plots</span></span>
-<span><span class="va">cpal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/palettes.html" class="external-link">hcl.colors</a></span><span class="op">(</span><span class="fl">100</span>, palette <span class="op">=</span> <span class="st">"Spectral"</span>, rev <span class="op">=</span> <span class="cn">T</span><span class="op">)</span></span>
+<p>Next, we visualize <em>PIGR</em> expression across the full tissue,
+overlaying node markers on the tissue image. Nodes with no detectable
+expression are made transparent. A box indicates the region selected for
+closer inspection.</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Set color palette and data range for use across plots</span></span>
+<span><span class="va">cpal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/palettes.html" class="external-link">hcl.colors</a></span><span class="op">(</span><span class="fl">100</span>, palette <span class="op">=</span> <span class="st">"Spectral"</span>, rev <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">data_range</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">7</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Set a reusable theme</span></span>
-<span><span class="va">my_theme</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/theme_gspace.html">theme_gspace_coords</a></span><span class="op">(</span>theme <span class="op">=</span> <span class="st">"th3"</span>, is_norm <span class="op">=</span> <span class="cn">TRUE</span>, </span>
-<span>  xlab <span class="op">=</span> <span class="st">"Tissue coordinates 1"</span>, ylab <span class="op">=</span> <span class="st">"Tissue coordinates 2"</span><span class="op">)</span></span></code></pre></div>
-<p>Plot the full tissue, nodes colored by <em>PIGR</em> expression over
-the tissue image, with cells showing no expression made transparent. A
-box marks a region of interest to crop next.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Plot node-level PIGR expression over the tissue image; </span></span>
+<span><span class="co"># Plot node-level PIGR expression over the tissue image; </span></span>
 <span><span class="co"># a box marks the region of interest</span></span>
-<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="../reference/annotation_gspace_image.html">annotation_gspace_image</a></span><span class="op">(</span><span class="va">gs</span>, opacity <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gse</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="../reference/annotation_gspace_image.html">annotation_gspace_image</a></span><span class="op">(</span><span class="va">gse</span>, opacity <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_nodespace.html">geom_nodespace</a></span><span class="op">(</span>mapping <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log2</a></span><span class="op">(</span><span class="va">PIGR</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span>, </span>
 <span>      alpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">PIGR</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span>  <span class="op">)</span>, size <span class="op">=</span> <span class="fl">0.3</span>, pch <span class="op">=</span> <span class="fl">19</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_colour_continuous.html" class="external-link">scale_colour_continuous</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="va">cpal</span>, limits <span class="op">=</span> <span class="va">data_range</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_identity.html" class="external-link">scale_alpha_identity</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="va">my_theme</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/annotation_gspace_scalebar.html">annotation_gspace_scalebar</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/annotate.html" class="external-link">annotate</a></span><span class="op">(</span><span class="st">"rect"</span>, </span>
 <span>    xmin <span class="op">=</span> <span class="fl">0.5</span>, xmax <span class="op">=</span> <span class="fl">0.8</span>, </span>
 <span>    ymin <span class="op">=</span> <span class="fl">0.3</span>, ymax <span class="op">=</span> <span class="fl">0.65</span>, </span>
@@ -289,24 +524,25 @@ box marks a region of interest to crop next.</p>
 <span></span>
 <span><span class="va">p</span></span></code></pre></div>
 <p><img src="figs_dev/spe1_seg1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
-<p>Crop to the marked region and re-normalize node coordinates to the
-new space.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Crop to the marked region and re-normalize coordinates</span></span>
-<span><span class="va">gs_crop1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/GraphSpace-transform.html">cropGraphSpace</a></span><span class="op">(</span><span class="va">gs</span>, </span>
+<p>Crop to the selected region and re-normalize the node coordinates to
+the new spatial extent.</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Crop the selected region and re-normalize coordinates</span></span>
+<span><span class="va">gse_crop1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/GraphSpace-transform.html">cropGraphSpace</a></span><span class="op">(</span><span class="va">gse</span>, </span>
 <span>  xmin <span class="op">=</span> <span class="fl">0.5</span>, xmax <span class="op">=</span> <span class="fl">0.8</span>, </span>
 <span>  ymin <span class="op">=</span> <span class="fl">0.3</span>, ymax <span class="op">=</span> <span class="fl">0.65</span><span class="op">)</span></span>
-<span><span class="va">gs_crop1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/normalizeGraphSpace-methods.html">normalizeGraphSpace</a></span><span class="op">(</span><span class="va">gs_crop1</span>, mar <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
-<p>Zooming further, a second box marks a smaller region for a closer
-crop.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<span><span class="va">gse_crop1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/normalizeGraphSpace-methods.html">normalizeGraphSpace</a></span><span class="op">(</span><span class="va">gse_crop1</span>, mar <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
+<p>We can then zoom in further to inspect a smaller region. A second box
+indicates the area selected for the next crop.</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Plot the cropped region; a second box marks a smaller region for a closer crop</span></span>
-<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gs_crop1</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="../reference/annotation_gspace_image.html">annotation_gspace_image</a></span><span class="op">(</span><span class="va">gs_crop1</span>, opacity <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gse_crop1</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="../reference/annotation_gspace_image.html">annotation_gspace_image</a></span><span class="op">(</span><span class="va">gse_crop1</span>, opacity <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_nodespace.html">geom_nodespace</a></span><span class="op">(</span>mapping <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log2</a></span><span class="op">(</span><span class="va">PIGR</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span>, </span>
 <span>      alpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">PIGR</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">0.7</span>, pch <span class="op">=</span> <span class="fl">19</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_colour_continuous.html" class="external-link">scale_colour_continuous</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="va">cpal</span>, limits <span class="op">=</span> <span class="va">data_range</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_identity.html" class="external-link">scale_alpha_identity</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="va">my_theme</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/annotation_gspace_scalebar.html">annotation_gspace_scalebar</a></span><span class="op">(</span>box <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/annotate.html" class="external-link">annotate</a></span><span class="op">(</span><span class="st">"rect"</span>, </span>
 <span>    xmin <span class="op">=</span> <span class="fl">0.2</span>, xmax <span class="op">=</span> <span class="fl">0.5</span>, </span>
 <span>    ymin <span class="op">=</span> <span class="fl">0.5</span>, ymax <span class="op">=</span> <span class="fl">0.8</span>, </span>
@@ -315,58 +551,77 @@ crop.</p>
 <span></span>
 <span><span class="va">p</span></span></code></pre></div>
 <p><img src="figs_dev/spe1_seg2.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
-<p>Crop to this smaller region. This time, the geometry is also
-explicitly re-normalized, since it will be plotted directly in the next
-steps rather than just the node markers.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Crop to the smaller region and re-normalize coordinates, including the geometry</span></span>
-<span><span class="va">gs_crop2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/GraphSpace-transform.html">cropGraphSpace</a></span><span class="op">(</span><span class="va">gs_crop1</span>, </span>
+<p>Crop to this smaller region to define our region of interest (ROI).
+Here, we also explicitly re-normalize the cell geometries, ensuring they
+remain aligned with the node coordinates when plotted directly in the
+following steps.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Crop the selected ROI and re-normalize node coordinates and geometries</span></span>
+<span><span class="va">gse_roi1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/GraphSpace-transform.html">cropGraphSpace</a></span><span class="op">(</span><span class="va">gse_crop1</span>, </span>
 <span>  xmin <span class="op">=</span> <span class="fl">0.2</span>, xmax <span class="op">=</span> <span class="fl">0.5</span>, </span>
 <span>  ymin <span class="op">=</span> <span class="fl">0.5</span>, ymax <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span>
-<span><span class="va">gs_crop2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/normalizeGraphSpace-methods.html">normalizeGraphSpace</a></span><span class="op">(</span><span class="va">gs_crop2</span>, mar <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="va">gs_crop2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/geometry-methods.html">normalizeGeometry</a></span><span class="op">(</span><span class="va">gs_crop2</span>, name <span class="op">=</span> <span class="st">"cellseg"</span><span class="op">)</span></span></code></pre></div>
-<p>At this resolution, the real cell segmentation boundaries can be
-drawn directly over the tissue image, alongside the node centroids. In
-this plot, we can observe the correct alignment between the geometry and
-the image.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<span><span class="va">gse_roi1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/normalizeGraphSpace-methods.html">normalizeGraphSpace</a></span><span class="op">(</span><span class="va">gse_roi1</span>, mar <span class="op">=</span> <span class="fl">0</span>, </span>
+<span>  norm.geometry <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>At this resolution, the actual cell segmentation boundaries can be
+overlaid on the tissue image, together with the node centroids. Their
+alignment illustrates the correspondence between the segmented cell
+geometries and the spatial coordinates represented by the nodes.</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Plot segmentation boundaries over the tissue image, with node centroids</span></span>
-<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gs_crop2</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="../reference/annotation_gspace_image.html">annotation_gspace_image</a></span><span class="op">(</span><span class="va">gs_crop2</span>, opacity <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gse_roi1</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="../reference/annotation_gspace_image.html">annotation_gspace_image</a></span><span class="op">(</span><span class="va">gse_roi1</span>, opacity <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>geometry <span class="op">=</span> <span class="va">cellseg</span><span class="op">)</span>, fill <span class="op">=</span> <span class="cn">NA</span>, </span>
 <span>    linewidth <span class="op">=</span> <span class="fl">0.3</span>, colour <span class="op">=</span> <span class="st">"cyan"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/geom_nodespace.html">geom_nodespace</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"black"</span>, size <span class="op">=</span> <span class="fl">0.1</span>, pch <span class="op">=</span> <span class="fl">19</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_colour_continuous.html" class="external-link">scale_fill_continuous</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="va">cpal</span>, limits <span class="op">=</span> <span class="va">data_range</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/geom_nodespace.html">geom_nodespace</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"white"</span>, size <span class="op">=</span> <span class="fl">0.5</span>, pch <span class="op">=</span> <span class="fl">19</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">my_theme</span></span>
 <span><span class="va">p</span></span></code></pre></div>
 <p><img src="figs_dev/spe1_seg3.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
-<p>Finally, fill each cell’s own segmented shape by its <em>PIGR</em>
-expression directly, with the tissue image dropped now that the shapes
-themselves carry the spatial detail.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<p>We can now map <em>PIGR</em> expression directly onto the individual
+cell shapes. With the tissue image omitted, the segmented geometries
+themselves provide the spatial context, revealing expression patterns at
+single-cell resolution.</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Fill each segmented shape by PIGR expression</span></span>
-<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gs_crop2</span><span class="op">)</span> <span class="op">+</span> </span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gse_roi1</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>geometry <span class="op">=</span> <span class="va">cellseg</span>, fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log2</a></span><span class="op">(</span><span class="va">PIGR</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op">)</span>, </span>
-<span>    colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/adjustcolor.html" class="external-link">adjustcolor</a></span><span class="op">(</span><span class="st">"white"</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    colour <span class="op">=</span> <span class="st">"white"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_nodespace.html">geom_nodespace</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"black"</span>, size <span class="op">=</span> <span class="fl">0.1</span>, pch <span class="op">=</span> <span class="fl">19</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_colour_continuous.html" class="external-link">scale_fill_continuous</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="va">cpal</span>, limits <span class="op">=</span> <span class="va">data_range</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_identity.html" class="external-link">scale_colour_identity</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="va">my_theme</span></span>
+<span>  <span class="fu"><a href="../reference/annotation_gspace_scalebar.html">annotation_gspace_scalebar</a></span><span class="op">(</span>box <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">my_theme</span></span>
 <span><span class="va">p</span></span></code></pre></div>
 <p><img src="figs_dev/spe1_seg4.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
+<h2 id="save-the-region-of-interest">Save the region of interest<a class="anchor" aria-label="anchor" href="#save-the-region-of-interest"></a>
+</h2>
+<p>The selected GraphSpaceExperiment, <code>gse_roi1</code>, holds the
+cells of the ROI with their assays, outlines, image and coordinates
+aligned. It is saved for downstream analysis, continued in <a href="spatial-roi-analysis.html">downstream analysis of a spatial region
+of interest</a>.</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Assays as in-memory matrices, so the saved file is self-contained</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html" class="external-link">counts</a></span><span class="op">(</span><span class="va">gse_roi1</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/methods/as.html" class="external-link">as</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/dge.html" class="external-link">counts</a></span><span class="op">(</span><span class="va">gse_roi1</span><span class="op">)</span>, <span class="st">"dgCMatrix"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/assays.html" class="external-link">logcounts</a></span><span class="op">(</span><span class="va">gse_roi1</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/methods/as.html" class="external-link">as</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/assays.html" class="external-link">logcounts</a></span><span class="op">(</span><span class="va">gse_roi1</span><span class="op">)</span>, <span class="st">"dgCMatrix"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># If the image is a 'SpatRaster', store it as a raster</span></span>
+<span><span class="co"># gs_image(gse_roi1) &lt;- as.raster(terra::as.array(gs_image(gse_roi1)), max = 255)</span></span>
+<span></span>
+<span><span class="co"># Save the region of interest</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/save.html" class="external-link">save</a></span><span class="op">(</span><span class="va">gse_roi1</span>, file <span class="op">=</span> <span class="st">"gs_spatial_roi1.RData"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="sp-coercion">Coercing <em>SpatialExperiment</em> objects<a class="anchor" aria-label="anchor" href="#sp-coercion"></a>
 </h2>
-<p>Rather than relying on the <code>as.GraphSpace(spe, ...)</code>
-coercion method used earlier, a <code>GraphSpace</code> can also be
-built manually from a <code>SpatialExperiment</code>’s individual
-components. This mirrors what the coercion method does internally, and
-offers more direct control over what gets included and how. Note in
-particular that the expression matrix is attached to a dedicated
-<code>@fdata</code> slot via <code><a href="../reference/GraphSpace-accessors.html">gs_fdata()</a></code>, rather than merged
-into the node table, keeping the high-dimensional features available for
-aesthetic mapping without being treated as node attributes.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<p>When Bioconductor classes are not needed downstream, a plain
+<code>GraphSpace</code> can be built directly from the components of a
+<code>SpatialExperiment</code>. This gives direct control over what is
+included. Note in particular that the expression matrix is attached to a
+dedicated <code>@fdata</code> slot via <code><a href="../reference/GraphSpace-features.html">gs_fdata()</a></code>, rather
+than merged into the node table, keeping the high-dimensional features
+available for aesthetic mapping without being treated as node
+attributes.</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Extract tissue coordinates</span></span>
 <span><span class="va">coords</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html" class="external-link">spatialCoords</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">coords</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span></span>
@@ -383,21 +638,24 @@ aesthetic mapping without being treated as node attributes.</p>
 <span></span>
 <span><span class="co"># If available, add high-dimensional feature data</span></span>
 <span><span class="co"># Stored separately for lazy aesthetic mapping</span></span>
-<span><span class="fu"><a href="../reference/GraphSpace-accessors.html">gs_fdata</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/methods/as.html" class="external-link">as</a></span><span class="op">(</span><span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">spe</span>, <span class="st">"counts"</span><span class="op">)</span>, <span class="st">"dgCMatrix"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/GraphSpace-features.html">gs_fdata</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/methods/as.html" class="external-link">as</a></span><span class="op">(</span><span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">spe</span>, <span class="st">"counts"</span><span class="op">)</span>, <span class="st">"dgCMatrix"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># If available, add tissue image and set a scale factor to node coordinates </span></span>
-<span><span class="fu"><a href="../reference/GraphSpace-accessors.html">gs_image</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu">SpatialExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialImage-class.html" class="external-link">imgRaster</a></span><span class="op">(</span><span class="va">spe</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/GraphSpace-accessors.html">gs_scale_factor</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html" class="external-link">scaleFactors</a></span><span class="op">(</span><span class="va">spe</span>, image_id <span class="op">=</span> <span class="st">"hires"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/GraphSpace-image.html">gs_image</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu">SpatialExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialImage-class.html" class="external-link">imgRaster</a></span><span class="op">(</span><span class="va">spe</span>, image_id <span class="op">=</span> <span class="st">"hires"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/GraphSpace-coords.html">gs_scale_factor</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment-methods.html" class="external-link">scaleFactors</a></span><span class="op">(</span><span class="va">spe</span>, image_id <span class="op">=</span> <span class="st">"hires"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># If available, add geometry</span></span>
-<span><span class="va">cellseg</span> <span class="op">&lt;-</span> <span class="fu">metadata</span><span class="op">(</span><span class="va">spe</span><span class="op">)</span><span class="op">$</span><span class="va">cellseg</span></span>
-<span><span class="va">cellseg</span> <span class="op">&lt;-</span> <span class="va">cellseg</span><span class="op">$</span><span class="va">geometry</span><span class="op">[</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">gs</span><span class="op">$</span><span class="va">name</span>, <span class="va">cellseg</span><span class="op">$</span><span class="va">cell_id</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="fu"><a href="../reference/GraphSpace-accessors.html">gs_geometry</a></span><span class="op">(</span><span class="va">gs</span>, <span class="st">"cellseg"</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/valid.html" class="external-link">st_make_valid</a></span><span class="op">(</span><span class="va">cellseg</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># Set coordinate unit</span></span>
+<span><span class="fu"><a href="../reference/GraphSpace-unit.html">gs_coords_unit</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>um <span class="op">=</span> <span class="fu">metadata</span><span class="op">(</span><span class="va">spe</span><span class="op">)</span><span class="op">$</span><span class="va">scalefactors</span><span class="op">$</span><span class="va">microns_per_pixel</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># If not already in colData(), add geometry</span></span>
+<span><span class="co"># cellseg &lt;- metadata(spe)$cellseg</span></span>
+<span><span class="co"># cellseg &lt;- cellseg$geometry[match(gs$name, cellseg$cell_id)]</span></span>
+<span><span class="co"># gs_geometry(gs, "cellseg") &lt;- sf::st_make_valid(cellseg)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="session-information">Session information<a class="anchor" aria-label="anchor" href="#session-information"></a>
 </h2>
-<pre><code><span><span class="co">#&gt; R version 4.6.1 (2026-06-24)</span></span>
+<pre><code><span><span class="co">#&gt; R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>
 <span><span class="co">#&gt; Running under: Ubuntu 24.04.5 LTS</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -421,48 +679,50 @@ aesthetic mapping without being treated as node attributes.</p>
 <span><span class="co">#&gt; [8] base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt;  [1] sf_1.1-2                    patchwork_1.3.2            </span></span>
-<span><span class="co">#&gt;  [3] VisiumIO_1.8.0              TENxIO_1.14.0              </span></span>
-<span><span class="co">#&gt;  [5] OSTA.data_1.4.0             SpatialExperiment_1.22.0   </span></span>
-<span><span class="co">#&gt;  [7] SingleCellExperiment_1.34.0 SummarizedExperiment_1.42.0</span></span>
-<span><span class="co">#&gt;  [9] Biobase_2.72.0              GenomicRanges_1.64.0       </span></span>
-<span><span class="co">#&gt; [11] Seqinfo_1.2.0               IRanges_2.46.0             </span></span>
-<span><span class="co">#&gt; [13] S4Vectors_0.50.1            BiocGenerics_0.58.1        </span></span>
-<span><span class="co">#&gt; [15] generics_0.1.4              MatrixGenerics_1.24.0      </span></span>
-<span><span class="co">#&gt; [17] matrixStats_1.5.0           RGraphSpace_1.5.7          </span></span>
-<span><span class="co">#&gt; [19] ggplot2_4.0.3              </span></span>
+<span><span class="co">#&gt;  [1] sf_1.1-3                    SingleR_2.14.2             </span></span>
+<span><span class="co">#&gt;  [3] scrapper_1.6.3              patchwork_1.3.2            </span></span>
+<span><span class="co">#&gt;  [5] VisiumIO_1.8.0              TENxIO_1.14.0              </span></span>
+<span><span class="co">#&gt;  [7] OSTA.data_1.4.0             SpatialExperiment_1.24.0   </span></span>
+<span><span class="co">#&gt;  [9] SingleCellExperiment_1.36.0 SummarizedExperiment_1.44.0</span></span>
+<span><span class="co">#&gt; [11] Biobase_2.74.0              GenomicRanges_1.66.0       </span></span>
+<span><span class="co">#&gt; [13] Seqinfo_1.4.0               IRanges_2.48.0             </span></span>
+<span><span class="co">#&gt; [15] S4Vectors_0.52.0            BiocGenerics_0.60.0        </span></span>
+<span><span class="co">#&gt; [17] generics_0.1.4              MatrixGenerics_1.26.0      </span></span>
+<span><span class="co">#&gt; [19] matrixStats_1.5.0           RGraphSpaceExperiment_0.1.0</span></span>
+<span><span class="co">#&gt; [21] RGraphSpace_1.5.8           ggplot2_4.0.4              </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] DBI_1.3.0            httr2_1.3.0          rlang_1.3.0         </span></span>
-<span><span class="co">#&gt;  [4] magrittr_2.0.5       otel_0.2.0           e1071_1.7-17        </span></span>
-<span><span class="co">#&gt;  [7] compiler_4.6.1       RSQLite_3.53.2       systemfonts_1.3.2   </span></span>
+<span><span class="co">#&gt;  [4] magrittr_2.0.5       otel_0.3.0           e1071_1.7-17        </span></span>
+<span><span class="co">#&gt;  [7] compiler_4.6.2       RSQLite_3.54.1       systemfonts_1.3.4   </span></span>
 <span><span class="co">#&gt; [10] vctrs_0.7.3          httpcode_0.3.0       pkgconfig_2.0.3     </span></span>
 <span><span class="co">#&gt; [13] fastmap_1.2.0        dbplyr_2.6.0         magick_2.9.1        </span></span>
-<span><span class="co">#&gt; [16] XVector_0.52.0       fontawesome_0.5.3    rmarkdown_2.32      </span></span>
+<span><span class="co">#&gt; [16] XVector_0.54.0       fontawesome_0.5.3    rmarkdown_2.32      </span></span>
 <span><span class="co">#&gt; [19] tzdb_0.5.0           ggbeeswarm_0.7.3     ragg_1.5.2          </span></span>
-<span><span class="co">#&gt; [22] purrr_1.2.2          bit_4.6.0            xfun_0.59           </span></span>
-<span><span class="co">#&gt; [25] cachem_1.1.0         jsonlite_2.0.0       blob_1.3.0          </span></span>
-<span><span class="co">#&gt; [28] DelayedArray_0.38.2  R6_2.6.1             bslib_0.11.0        </span></span>
-<span><span class="co">#&gt; [31] stringi_1.8.9        RColorBrewer_1.1-3   jquerylib_0.1.4     </span></span>
-<span><span class="co">#&gt; [34] Rcpp_1.1.2           knitr_1.51           readr_2.2.0         </span></span>
-<span><span class="co">#&gt; [37] BiocBaseUtils_1.14.2 Matrix_1.7-6         igraph_2.3.4        </span></span>
-<span><span class="co">#&gt; [40] tidyselect_1.2.1     rstudioapi_0.19.0    dichromat_2.0-1     </span></span>
-<span><span class="co">#&gt; [43] abind_1.4-8          yaml_2.3.12          curl_7.1.0          </span></span>
-<span><span class="co">#&gt; [46] lattice_0.23-1       tibble_3.3.1         withr_3.0.3         </span></span>
-<span><span class="co">#&gt; [49] S7_0.2.2             evaluate_1.0.5       ggrastr_1.0.2       </span></span>
-<span><span class="co">#&gt; [52] desc_1.4.3           units_1.0-1          proxy_0.4-29        </span></span>
-<span><span class="co">#&gt; [55] BiocFileCache_3.2.0  pillar_1.11.1        filelock_1.0.3      </span></span>
-<span><span class="co">#&gt; [58] KernSmooth_2.23-27   hms_1.1.4            scales_1.4.0        </span></span>
-<span><span class="co">#&gt; [61] class_7.3-24         glue_1.8.1           tools_4.6.1         </span></span>
-<span><span class="co">#&gt; [64] BiocIO_1.22.0        fs_2.1.0             tidygraph_1.3.1     </span></span>
-<span><span class="co">#&gt; [67] grid_4.6.1           tidyr_1.3.2          beeswarm_0.4.0      </span></span>
-<span><span class="co">#&gt; [70] vipor_0.4.7          cli_3.6.6            textshaping_1.0.5   </span></span>
-<span><span class="co">#&gt; [73] S4Arrays_1.12.0      dplyr_1.2.1          gtable_0.3.6        </span></span>
-<span><span class="co">#&gt; [76] sass_0.4.10          digest_0.6.39        classInt_0.4-11     </span></span>
-<span><span class="co">#&gt; [79] SparseArray_1.12.2   crul_1.6.0           osfr_0.2.9          </span></span>
-<span><span class="co">#&gt; [82] rjson_0.2.23         htmlwidgets_1.6.4    farver_2.1.2        </span></span>
-<span><span class="co">#&gt; [85] memoise_2.0.1        htmltools_0.5.9      pkgdown_2.2.0       </span></span>
-<span><span class="co">#&gt; [88] lifecycle_1.0.5      httr_1.4.8           bit64_4.8.2</span></span></code></pre>
+<span><span class="co">#&gt; [22] purrr_1.2.2          bit_4.6.0            xfun_0.62           </span></span>
+<span><span class="co">#&gt; [25] beachmat_2.28.0      cachem_1.1.0         jsonlite_2.0.0      </span></span>
+<span><span class="co">#&gt; [28] blob_1.3.0           DelayedArray_0.40.0  parallel_4.6.2      </span></span>
+<span><span class="co">#&gt; [31] R6_2.6.1             bslib_0.12.0         stringi_1.8.9       </span></span>
+<span><span class="co">#&gt; [34] RColorBrewer_1.1-3   jquerylib_0.1.4      Rcpp_1.1.2          </span></span>
+<span><span class="co">#&gt; [37] knitr_1.52           readr_2.2.0          BiocBaseUtils_1.14.2</span></span>
+<span><span class="co">#&gt; [40] Matrix_1.7-6         igraph_2.3.4         tidyselect_1.2.1    </span></span>
+<span><span class="co">#&gt; [43] rstudioapi_0.19.0    dichromat_2.0-1      abind_1.4-8         </span></span>
+<span><span class="co">#&gt; [46] yaml_2.3.12          curl_8.2.0           lattice_0.23-1      </span></span>
+<span><span class="co">#&gt; [49] tibble_3.3.1         withr_3.0.3          S7_1.0.0            </span></span>
+<span><span class="co">#&gt; [52] evaluate_1.0.5       ggrastr_1.0.3        desc_1.4.3          </span></span>
+<span><span class="co">#&gt; [55] units_1.0-1          proxy_0.4-29         BiocFileCache_3.4.0 </span></span>
+<span><span class="co">#&gt; [58] pillar_1.11.1        filelock_1.0.3       KernSmooth_2.23-27  </span></span>
+<span><span class="co">#&gt; [61] hms_1.1.4            scales_1.4.0         class_7.3-24        </span></span>
+<span><span class="co">#&gt; [64] glue_1.8.1           tools_4.6.2          BiocIO_1.22.0       </span></span>
+<span><span class="co">#&gt; [67] BiocNeighbors_2.6.0  fs_2.1.0             tidygraph_1.3.1     </span></span>
+<span><span class="co">#&gt; [70] grid_4.6.2           tidyr_1.3.2          beeswarm_0.4.0      </span></span>
+<span><span class="co">#&gt; [73] vipor_0.4.7          cli_3.6.6            textshaping_1.1.0   </span></span>
+<span><span class="co">#&gt; [76] S4Arrays_1.14.0      dplyr_1.2.1          gtable_0.3.6        </span></span>
+<span><span class="co">#&gt; [79] sass_0.5.0           digest_0.6.39        classInt_0.4-11     </span></span>
+<span><span class="co">#&gt; [82] SparseArray_1.13.5   crul_1.6.0           osfr_0.2.9          </span></span>
+<span><span class="co">#&gt; [85] rjson_0.2.23         htmlwidgets_1.6.4    farver_2.1.2        </span></span>
+<span><span class="co">#&gt; [88] memoise_2.0.1        htmltools_0.5.9      pkgdown_2.2.1       </span></span>
+<span><span class="co">#&gt; [91] lifecycle_1.0.5      httr_1.4.9           bit64_4.8.6</span></span></code></pre>
 </div>
 <div class="section level2">
 <h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -496,7 +756,7 @@ Transcriptomics Data in r Using Bioconductor.”</span>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

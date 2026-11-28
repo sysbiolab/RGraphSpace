@@ -25,11 +25,42 @@ as.GraphSpace(x, ...)
 # S3 method for class 'matrix'
 as.GraphSpace(x, ...)
 
-# S3 method for class 'SpatialExperiment'
+# S3 method for class 'SummarizedExperiment'
 as.GraphSpace(x, assay = "counts", ...)
 
+# S3 method for class 'SingleCellExperiment'
+as.GraphSpace(x, assay = "counts", reduction = NULL, graph = NULL, ...)
+
+# S3 method for class 'SpatialExperiment'
+as.GraphSpace(
+  x,
+  assay = "counts",
+  space = c("spatial", "embedding"),
+  reduction = NULL,
+  graph = NULL,
+  ...
+)
+
+# S3 method for class 'SpatialFeatureExperiment'
+as.GraphSpace(
+  x,
+  assay = "counts",
+  space = c("spatial", "embedding"),
+  reduction = NULL,
+  graph = NULL,
+  ...
+)
+
 # S3 method for class 'Seurat'
-as.GraphSpace(x, layer = NULL, space = c("embedding", "spatial"), ...)
+as.GraphSpace(
+  x,
+  layer = NULL,
+  space = NULL,
+  reduction = NULL,
+  fov = NULL,
+  graph = NULL,
+  ...
+)
 ```
 
 ## Arguments
@@ -40,14 +71,43 @@ as.GraphSpace(x, layer = NULL, space = c("embedding", "spatial"), ...)
 
 - ...:
 
-  Additional arguments passed to coercion methods.
+  Additional arguments passed to methods.
 
 - assay:
 
-  Name of the assay in the
-  [`SpatialExperiment`](https://rdrr.io/pkg/SpatialExperiment/man/SpatialExperiment.html)
-  object from which data should be retrieved (see
+  Name of the assay in a `SummarizedExperiment`, `SingleCellExperiment`
+  or `SpatialExperiment` object to use as feature data (see
   [`assay`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html)).
+
+- reduction:
+
+  Name of the reduction to use as node coordinates, for
+  `SingleCellExperiment` objects, `SpatialExperiment` objects with
+  `space = "embedding"`, and `Seurat` objects with
+  `space = "embedding"`. If `NULL` (default), see details.
+
+- graph:
+
+  Optional name of a cell-cell graph to import as edges: one of
+  [`Graphs`](https://satijalab.github.io/seurat-object/reference/ObjectAccess.html)
+  for `Seurat` objects (e.g. `"RNA_snn"`, from `FindNeighbors()`), or
+  one of
+  [`colPairNames`](https://rdrr.io/pkg/SingleCellExperiment/man/colPairs.html)
+  for `SingleCellExperiment` and `SpatialExperiment` objects. Edges are
+  undirected, one per pair of cells, with the graph values as edge
+  attribute `weight`; self-loops are left out. Such graphs can be dense;
+  use
+  [`gs_subset_edges`](https://sysbiolab.github.io/RGraphSpace/reference/gs_subset.md)
+  to keep the strongest edges (e.g.
+  `gs_subset_edges(gs, weight > 0.3)`). If `NULL` (default), no edges
+  are imported.
+
+- space:
+
+  What the node coordinates are: `"embedding"` or `"spatial"` (tissue
+  coordinates). The default is `"spatial"` for `SpatialExperiment`
+  objects; for `Seurat` objects (`NULL`), `"embedding"` if the object
+  has a reduction, else `"spatial"`.
 
 - layer:
 
@@ -55,11 +115,20 @@ as.GraphSpace(x, layer = NULL, space = c("embedding", "spatial"), ...)
   [`Seurat`](https://satijalab.github.io/seurat-object/reference/Seurat-class.html)
   object from which node data should be retrieved (see
   [`LayerData`](https://satijalab.github.io/seurat-object/reference/Layers.html)).
+  If `NULL`, the `data` layer is used when available, else `counts`.
 
-- space:
+- fov:
 
-  Character specifying the coordinate space used for node geometry.
-  Either `"embedding"` or `"spatial"`. See details.
+  For `Seurat` objects with `space = "spatial"`: name of the field of
+  view holding the tissue coordinates. Seurat keeps them in spatial
+  image objects
+  ([`SpatialImage`](https://satijalab.github.io/seurat-object/reference/SpatialImage-class.html),
+  such as
+  [`FOV`](https://satijalab.github.io/seurat-object/reference/FOV-class.html)
+  or a Visium slice), whose names are listed by
+  [`Images`](https://satijalab.github.io/seurat-object/reference/Images.html).
+  If `NULL` (default), the first one of the default assay, else the
+  first one. Only coordinates are imported, not images.
 
 ## Value
 
@@ -74,21 +143,70 @@ Graph objects are imported either through native methods or via
 [as_tbl_graph](https://tidygraph.data-imaginist.com/reference/tbl_graph.html)
 when available.
 
-For **Seurat** objects, coordinate extraction depends on the selected
-`space`:
+For `SummarizedExperiment`, `SingleCellExperiment`, `SpatialExperiment`,
+`SpatialFeatureExperiment` and `Seurat` objects, cells become nodes,
+cell metadata (`colData()` or `meta.data`) become node attributes, and
+an assay or layer becomes the feature data
+([`gs_fdata`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-features.md)).
+Node coordinates are taken from:
 
-- `space = "embedding"` uses the first two dimensions returned by
-  [`Embeddings`](https://satijalab.github.io/seurat-object/reference/Embeddings.html).
+- `SummarizedExperiment`: the `x` and `y` columns of `colData()`.
 
-- `space = "spatial"` uses tissue coordinates returned by
-  [`GetTissueCoordinates`](https://satijalab.github.io/seurat-object/reference/GetTissueCoordinates.html).
+- `SingleCellExperiment`: the first two dimensions of a reduction in
+  `reducedDims()`.
 
-Assay data are stored in the `data` slot of the resulting `GraphSpace`
-object. Node metadata from `x@meta.data` are appended to the node table.
+- `SpatialExperiment`: `spatialCoords()` (`space = "spatial"`), or a
+  reduction in `reducedDims()` (`space = "embedding"`).
+
+- `SpatialFeatureExperiment`: as for `SpatialExperiment`. With
+  `space = "spatial"`, `colGeometries()` (e.g. `cellSeg`, `nucSeg`) also
+  become geometry columns under their names (see
+  [`gs_geometry`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-geometry.md)),
+  except `centroids`, and a `"micron"` unit sets
+  `gs_coords_unit(gs) <- c(um = 1)`.
+
+- `Seurat`: the first two dimensions of a reduction
+  (`space = "embedding"`, see
+  [`Embeddings`](https://satijalab.github.io/seurat-object/reference/Embeddings.html)),
+  or tissue coordinates of a field of view (`space = "spatial"`, see
+  [`GetTissueCoordinates`](https://satijalab.github.io/seurat-object/reference/GetTissueCoordinates.html)).
+
+When `reduction` is `NULL`, a reduction named UMAP, TSNE or PCA is used,
+in that order (ignoring case), else the first one.
+
+Cell metadata are kept as node payloads. Columns named like fields that
+GraphSpace reserves (node identifiers `name` and `vertex`, coordinates
+`x` and `y`, and styling attributes such as `nodeSize`) are renamed with
+a suffix (e.g. `name.1`), with a warning.
+
+Objects of classes that extend
+[`GraphSpaceInterface-class`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpaceInterface-class.md)
+are converted by copying the interface slots, with their node data
+([`gs_node_data`](https://sysbiolab.github.io/RGraphSpace/reference/gs_node_data.md))
+as node attributes.
+
+What was read is recorded so that
+[`gs_to_spe`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-export.md),
+[`gs_to_sfe`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-export.md),
+[`gs_to_sce`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-export.md)
+and
+[`gs_to_seurat`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-export.md)
+return it to the same place: the assay or layer read into the feature
+data (Seurat's `data` layer as `"logcounts"`), whether the coordinates
+are spatial or an embedding, the name of the reduction or field of view
+they came from, the name of a Seurat assay, and the name of an imported
+graph. Adding or replacing features with
+[`gs_add_features`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-features.md)
+clears the feature data record. The records are kept in
+`getGraphSpace(gs, "pars")$coercion`.
 
 ## See also
 
-[`GraphSpace`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-class.md)
+[`GraphSpace`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-class.md),
+[`gs_to_spe`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-export.md),
+[`gs_to_sfe`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-export.md),
+[`gs_to_sce`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-export.md),
+[`gs_to_seurat`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-export.md)
 
 ## Examples
 

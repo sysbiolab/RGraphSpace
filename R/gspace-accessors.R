@@ -5,15 +5,25 @@
 #' \linkS4class{GraphSpace} object.
 #' 
 #' @param x A \linkS4class{GraphSpace} class object
-#' @param name Name of the attribute.
-#' @param value Replacement value for the selected slot or attribute.
 #' @param ... Additional arguments passed to extraction methods. 
 #' @details
 #' For \code{gs_nodes()}, the optional \code{vars} argument specifies
 #' node-associated features retrieved from the \code{fdata}
 #' container. See also \code{\link{gs_fetch_features}}.
+#' 
+#' \code{rownames(x)} returns the node names, and \code{colnames(x)} the
+#' node field names (i.e. attribute names). \code{rownames(x) <- value} 
+#' renames the nodes, by position, wherever node names are used (graph, 
+#' edges, coordinates, feature data); names must be unique and non-missing.
+#' Node labels (\code{nodeLabel}) are not changed. Field names can't be
+#' replaced. \code{gs_names(x)} also returns the node field names.
+#' 
 #' @return Updated \linkS4class{GraphSpace} object.
-#' @seealso \code{\link{gs_fetch_features}}
+#' @seealso \code{\link{GraphSpace-geometry}},
+#' \code{\link{GraphSpace-coords}}, \code{\link{GraphSpace-extraction}}, 
+#' \code{\link{GraphSpace-payload}}, \code{\link{GraphSpace-features}}, 
+#' \code{\link{GraphSpace-image}}
+#' 
 #' @examples
 #' library(RGraphSpace)
 #' library(igraph)
@@ -26,11 +36,11 @@
 #' 
 #' #--- Usage of GraphSpace accessors:
 #' 
-#' # Vertex names
-#' names(gs)
+#' # Node names (vertex names)
+#' rownames(gs)
 #' 
-#' # Vertex attribute names
-#' gs_names(gs)
+#' # Node field names (vertex attributes)
+#' colnames(gs)
 #' 
 #' # Get a data frame with nodes
 #' gs_nodes(gs)
@@ -38,95 +48,188 @@
 #' # Get a data frame with edges
 #' gs_edges(gs)
 #' 
-#' # Get an igraph object
-#' gs_graph(gs)
-#' 
-#' # Get a data frame with nodes
-#' gs_nodes(gs)
-#' 
 #' # Vertex count
 #' gs_vcount(gs)
 #' 
 #' # Edge count
 #' gs_ecount(gs)
 #' 
-#' # Images may be provided as raster or numeric matrices;
-#' # 'SpatRaster' objects are supported when the optional 
-#' # 'terra' package is available
-#' gs_image(gs) <- as_colorraster(volcano)
-#' 
-#' # Apply a scaling factor to node coordinates
-#' gs_scale_factor(gs) <- 0.1
-#' 
-#' # Undo scaling 
-#' gs_scale_factor(gs) <- 1
-#' 
-#' # Set a pixel budget for image operations
-#' gs_image_maxpixels(gs) <- 4e+06
-#' 
-#' # Normalize image and node coordinates to graph space
-#' gs <- normalizeGraphSpace(gs, image.space = FALSE)
-#' 
-#' # Add a sparse Matrix aligned to nodes
-#' library(Matrix)
-#' mtx <- Matrix(0, gs_vcount(gs), 2)
-#' rownames(mtx) <- names(gs)
-#' colnames(mtx) <- c("feature1","feature2")
-#' gs_fdata(gs) <- mtx
-#' 
-#' # Feature names
-#' gs_features(gs)
-#' 
-#' # Feature count
-#' gs_nfeatures(gs)
-#' 
-#' # Add an 'sfc' geometry column (requires the optional 'sf' package)
-#' if (requireNamespace("sf", quietly = TRUE)) {
-#'   gs_geometry(gs) <- sfshape_ngons(n = gs_vcount(gs))
-#' }
+#' # Get the underlying igraph object
+#' gs_graph(gs)
 #' 
 #' @name GraphSpace-accessors
 #' @aliases names
 #' @aliases gs_names
 #' @aliases gs_nodes
 #' @aliases gs_edges
-#' @aliases gs_graph
 #' @aliases gs_vcount
 #' @aliases gs_ecount
-#' @aliases gs_image
-#' @aliases gs_image<-
-#' @aliases gs_fdata
-#' @aliases gs_fdata<-
-#' @aliases gs_features
-#' @aliases gs_nfeatures
-#' @aliases gs_scale_factor
-#' @aliases gs_scale_factor<-
-#' @aliases gs_geometry
-#' @aliases gs_geometry<-
-#' @aliases gs_image_maxpixels
-#' @aliases gs_image_maxpixels<-
+#' @aliases gs_graph
 NULL
 
 ################################################################################
-### main accessors
+### basic accessors
 ################################################################################
 
 #' @rdname GraphSpace-accessors
-#' @aliases names,GraphSpace-method
+#' @aliases dimnames,GraphSpace-method
 #' @export
-setMethod("names", "GraphSpace", function(x) {
-  x@nodes$name
+setMethod("dimnames", "GraphSpace", function(x) {
+  # rownames(): node names; colnames(): node fields
+  list(rownames(x@nodes), colnames(x@nodes))
 })
 
 #' @rdname GraphSpace-accessors
+#' @aliases dimnames<-,GraphSpace-method
+#' @usage NULL
 #' @export
-setMethod("gs_names", "GraphSpace", function(x) {
+setReplaceMethod("dimnames", "GraphSpace", function(x, value) {
+  # Only node names (rows) can be replaced; field names (columns) can't
+  if (!is.list(value) || length(value) != 2L ||
+      !identical(as.character(value[[2L]]), colnames(x@nodes))) {
+    rlang::abort(c(
+      x = "Field names of a 'GraphSpace' object can't be replaced.",
+      i = "Node names can be replaced with 'rownames(x) <- value'."))
+  }
+  .gs_rename_nodes(x, value[[1L]])
+})
+
+# Renames nodes, by position, in every slot that holds node names
+.gs_rename_nodes <- function(x, value) {
+  
+  .check_outdated_gs(x, "fdata", type = "abort")
+  
+  old <- x@nodes$name
+  value <- as.character(value)
+  if (length(value) != length(old) || anyNA(value) || 
+      any(value == "") || anyDuplicated(value)) {
+    rlang::abort(paste("Node names must be unique and non-missing,", 
+      "one per node."))
+  }
+  if (identical(value, old)) return(x)
+  
+  # Matched by name, as slots needn't share the node order
+  new_of <- function(nm) value[match(nm, old)]
+  
+  x@nodes$name <- value
+  rownames(x@nodes) <- value
+  igraph::V(x@graph)$name <- new_of(igraph::V(x@graph)$name)
+  if (nrow(x@edges) > 0) {
+    x@edges$name1 <- new_of(x@edges$name1)
+    x@edges$name2 <- new_of(x@edges$name2)
+  }
+  if (nrow(x@coords) > 0) {
+    rownames(x@coords) <- new_of(rownames(x@coords))
+  }
+  if (ncol(x@fdata) > 0) {
+    colnames(x@fdata) <- new_of(colnames(x@fdata))
+  }
+  
+  .gs_validate(x)
+  x
+}
+
+#-------------------------------------------------------------------------------
+# To revise after two release cycles
+# names(): kept for backward compatibility with PathwaySpace; its usage is
+# hidden in the .Rd documentation (@usage NULL) to discourage use
+
+#' @rdname GraphSpace-accessors
+#' @aliases names<-,GraphSpace-method
+#' @usage NULL
+#' @export
+setReplaceMethod("names", "GraphSpace", function(x, value) {
+  rlang::abort(c(
+    x = "Node names of a 'GraphSpace' object can't be replaced.",
+    i = "Rename nodes in the igraph object, then rebuild the GraphSpace."))
+})
+
+#' @rdname GraphSpace-accessors
+#' @aliases names,GraphSpace-method
+#' @usage NULL
+#' @export
+setMethod("names", "GraphSpace", function(x) {
+  
+  # todo: return colnames(x@nodes) once PathwaySpace no longer uses it
+  
+  lifecycle::deprecate_soft("1.5.8", I("Using `names()` to get node names"),
+    "rownames()",
+    details = "For node field names, use `colnames()`.",
+    id = "gs_names_change")
+  
+  # node fields: the columns of the node table, the keys of `$` and `[[`
+  #colnames(x@nodes)
+  
+  # for backward compatibility with PathwaySpace 
+  rownames(x@nodes)
+})
+
+#-------------------------------------------------------------------------------
+
+#' @rdname GraphSpace-accessors
+#' @export
+setMethod("gs_names", "GraphSpaceInterface", function(x) {
   colnames(x@nodes)
 })
 
+################################################################################
+### igraph accessors
+################################################################################
+
 #' @rdname GraphSpace-accessors
 #' @export
-setMethod("gs_nodes", "GraphSpace", function(x, ...) {
+setMethod("gs_vcount", "GraphSpaceInterface", function(x) {
+  igraph::vcount(x@graph)
+})
+
+#' @rdname GraphSpace-accessors
+#' @export
+setMethod("gs_ecount", "GraphSpaceInterface", function(x) {
+  igraph::ecount(x@graph)
+})
+
+#' @rdname GraphSpace-accessors
+#' @export
+setMethod("gs_graph", "GraphSpaceInterface", function(x) {
+  g <- x@graph
+  attr(g, "gs_handler_type") <- "graph"
+  class(g) <- c("gs_graph", class(g))
+  g
+})
+
+#' @rdname GraphSpace-accessors
+#' @method as.igraph GraphSpaceInterface
+#' @export
+as.igraph.GraphSpaceInterface <- function(x, ...) {
+  x@graph
+}
+
+################################################################################
+### gs_nodes and  gs_edges accessors
+################################################################################
+
+#-------------------------------------------------------------------------------
+# Plot view of the node table: nested tables contribute their columns at
+# top level (vectors shared, not copied); top-level columns take precedence
+.flatten_nested <- function(nodes) {
+  is_nested <- vapply(nodes, function(v) length(dim(v)) == 2L, logical(1))
+  if (!any(is_nested)) return(nodes)
+  out <- nodes[!is_nested]
+  for (nm in names(nodes)[is_nested]) {
+    tab <- nodes[[nm]]
+    new <- setdiff(colnames(tab), names(out))
+    if (length(new) < ncol(tab)) {
+      rlang::warn(sprintf(
+        "Column(s) of '%s' already in the node table were not used: %s.",
+        nm, paste(setdiff(colnames(tab), new), collapse = ", ")),
+        .frequency = "regularly", .frequency_id = paste0("gs_flatten_", nm))
+    }
+    out[new] <- tab[new]
+  }
+  out
+}
+
+.gs_nodes_method <- function(x, ...) {
   
   args <- list(...)
   
@@ -134,7 +237,7 @@ setMethod("gs_nodes", "GraphSpace", function(x, ...) {
   
   render <- args$render %||% FALSE
   
-  nodes <- if (isTRUE(render)) .gs_nodes(x) else x@nodes
+  nodes <- if (isTRUE(render)) .flatten_nested(.gs_nodes(x)) else x@nodes
   
   if (.all_characterValues(vars)) {
     
@@ -142,7 +245,16 @@ setMethod("gs_nodes", "GraphSpace", function(x, ...) {
     
     if (!is.null(signal_df)) {
       
-      signal_vars <- setdiff(colnames(signal_df), colnames(nodes) )
+      signal_vars <- setdiff(colnames(signal_df), 
+        union(names(nodes), .gs_flat_names(nodes)))
+      
+      # Node attributes take precedence over features with the same name
+      for (nm in setdiff(colnames(signal_df), signal_vars)) {
+        rlang::warn(c(
+          sprintf("'%s' is both a node attribute and a feature.", nm),
+          "i" = "The node attribute is used; rename it to plot the feature."),
+          .frequency = "once", .frequency_id = paste0("gs_clash_", nm))
+      }
       
       if (length(signal_vars) > 0) {
         signal_df <- signal_df[ rownames(nodes), signal_vars, drop = FALSE]
@@ -161,11 +273,18 @@ setMethod("gs_nodes", "GraphSpace", function(x, ...) {
   
   nodes
   
-})
+}
+
+#' @rdname GraphSpaceRender-internal
+setMethod("gs_nodes", "GraphSpaceRender", .gs_nodes_method)
 
 #' @rdname GraphSpace-accessors
 #' @export
-setMethod("gs_edges", "GraphSpace", function(x, ...) {
+setMethod("gs_nodes", "GraphSpaceInterface", .gs_nodes_method)
+
+#-------------------------------------------------------------------------------
+
+.gs_edges_method <- function(x, ...) {
   
   args <- list(...)
   
@@ -178,212 +297,537 @@ setMethod("gs_edges", "GraphSpace", function(x, ...) {
   attr(edges, "gs_handler_type") <- "edge"
   class(edges) <- c("gs_edges", class(edges))
   edges
-})
-
-#' @rdname GraphSpace-accessors
-#' @export
-setMethod("gs_image", "GraphSpace", function(x) {
-  
-  .check_outdated_gs(x, c("image", "canvas"), type = "abort")
-  
-  # NOTE: returns the display CANVAS (materialized window via .get_canvas),
-  # not @image. The `gs_image<-` setter writes @image -- getter/setter are
-  # intentionally asymmetric: the "image" a caller sees is the rendered canvas
-  .get_canvas(x)
-  
-})
-
-#' @rdname GraphSpace-accessors
-#' @export
-setReplaceMethod("gs_image", "GraphSpace", function(x, value) {
-
-  .check_outdated_gs(x, c("image", "canvas"), type = "abort")
-  
-  # Lazy image: a terra SpatRaster is stored as-is;
-  # The display canvas is built from it during normalizeGraphSpace().
-  if (is.raster(value) || inherits(value, "SpatRaster")) {
-    x@image <- value
-  } else if(is.matrix(value)){
-    .validate_gs_args("numeric_mtx", "value", value)
-    rlang::inform(
-      c("i" = "Rasterizing numeric matrix.",
-        "*" = "Values outside [0,1] are rescaled before conversion.")
-    )
-    rng <- range(value, na.rm = TRUE)
-    if (diff(rng) == 0) {
-      if (rng[1] < 0 || rng[1] > 1) {
-        value[] <- 0
-      }
-    } else if (rng[1] < 0 || rng[2] > 1) {
-      value <- (value - rng[1]) / diff(rng)
-    }
-    x@image <- as.raster(value)
-  } else {
-    rlang::abort(
-      "`value` must be a 'SpatRaster', 'raster', or numeric matrix."
-    )
-  }
-  
-  # The canvas and image-space coordinates derive from the previous image
-  if (.is_image_space(x)) {
-    x <- .denormalize_graph_space(x)
-  }
-  
-  x
-  
-})
-
-#' @rdname GraphSpace-accessors
-#' @export
-setMethod("gs_image_maxpixels", "GraphSpace", function(x) {
-  x@pars$image.maxpixels %||% 4e6
-})
-
-#' @rdname GraphSpace-accessors
-#' @export
-setReplaceMethod("gs_image_maxpixels", "GraphSpace", function(x, value) {
-  .validate_gs_args("singleNumber", "value", value)
-  x@pars$image.maxpixels <- value
-  x
-})
-
-#' @rdname GraphSpace-accessors
-#' @export
-setMethod("gs_graph", "GraphSpace", function(x) {
-  g <- x@graph
-  attr(g, "gs_handler_type") <- "graph"
-  class(g) <- c("gs_graph", class(g))
-  g
-})
-
-#' @rdname GraphSpace-accessors
-#' @export
-setMethod("gs_fdata", "GraphSpace", function(x) {
-  
-  .check_outdated_gs(x, "fdata", type = "abort")
-  
-  x@fdata
-  
-})
-
-#' @rdname GraphSpace-accessors
-#' @export
-setReplaceMethod("gs_fdata", "GraphSpace", function(x, value) {
-  
-  .check_outdated_gs(x, "fdata", type = "abort")
-  
-  x <- gs_add_features(x, value)
-  
-  x
-})
-
-#' @rdname GraphSpace-accessors
-#' @export
-setMethod("gs_nfeatures", "GraphSpace", function(x) {
-  
-  .check_outdated_gs(x, "fdata", type = "abort")
-  
-  ncol(x@fdata)
-  
-})
-
-#' @rdname GraphSpace-accessors
-#' @export
-setMethod("gs_features", "GraphSpace", function(x) {
-  
-  .check_outdated_gs(x, "fdata", type = "abort")
-  
-  colnames(x@fdata)
-  
-})
-
-################################################################################
-### igraph accessors
-################################################################################
-
-#' @rdname GraphSpace-accessors
-#' @method as.igraph GraphSpace
-#' @export
-as.igraph.GraphSpace <- function(x, ...) {
-  x@graph
 }
 
-#' @rdname GraphSpace-accessors
-#' @export
-setMethod("gs_vcount", "GraphSpace", function(x) {
-  igraph::vcount(x@graph)
-})
+#' @rdname GraphSpaceRender-internal
+setMethod("gs_edges", "GraphSpaceRender", .gs_edges_method)
 
 #' @rdname GraphSpace-accessors
 #' @export
-setMethod("gs_ecount", "GraphSpace", function(x) {
-    igraph::ecount(x@graph)
-})
+setMethod("gs_edges", "GraphSpaceInterface", .gs_edges_method)
 
-################################################################################
-### Layout accessors (todo)
-################################################################################
-
-#' @rdname GraphSpace-accessors
-#' @export
-setMethod("gs_scale_factor", "GraphSpace", function(x) {
-  x@pars$scale.factor %||% 1
-})
-
-#' @rdname GraphSpace-accessors
-#' @export
-setReplaceMethod("gs_scale_factor", "GraphSpace", function(x, value) {
-  .validate_gs_args("singleNumber", "value", value)
-  x@pars$scale.factor <- value
-  x@coords$x <- igraph::V(x@graph)$x * value
-  x@coords$y <- igraph::V(x@graph)$y * value
-  x <- .denormalize_graph_space(x, verbose = .is_normalized(x))
-  x
-})
 
 ################################################################################
 ### Geometry accessors
 ################################################################################
 
-#' @rdname GraphSpace-accessors
+#-------------------------------------------------------------------------------
+#' Get or set node geometry
+#'
+#' @description
+#' \code{gs_geometry()} returns a node geometry column of a
+#' \linkS4class{GraphSpace} object, and \code{gs_geometry<-} adds, replaces
+#' or removes one. Geometry columns are \code{sfc} objects from the
+#' \pkg{sf} package, with one geometry per node, such as node shapes or
+#' cell boundaries.
+#'
+#' @param x A \linkS4class{GraphSpace} object.
+#' @param name Name of the geometry column (a single string).
+#' @param raw A single logical value. If \code{FALSE} (default), return 
+#' the working copy; if \code{TRUE}, the pristine copy, in the frame of the 
+#' raw coordinates. As in \code{\link{gs_coords}}.
+#' @param unit Optional length unit, such as \code{"um"}, to return the 
+#' geometry in, using the unit set with \code{\link{gs_coords_unit}}; 
+#' scaled as \code{gs_coords(x, raw, unit)}, so that both stay aligned.
+#' @param value An \code{sfc} geometry column, an \code{sf} object (its
+#' geometry is used) or a list of \code{sfg} geometries, with one geometry
+#' per node; or \code{NULL} to remove the column.
+#'
+#' @details
+#' Like node coordinates, geometry is kept in two forms: a raw copy, which 
+#' matches the raw coordinates, and a working copy, which matches the node 
+#' positions (see \code{\link{normalizeGeometry}}). Both follow coordinate 
+#' transformations and the scale factor. \code{gs_geometry()} returns the 
+#' working copy, or the raw copy with \code{raw = TRUE}. Setting a geometry 
+#' column updates both; invalid geometries are repaired with 
+#' \code{sf::st_make_valid()}.
+#'
+#' If \code{name} is already used by another node field, that field is
+#' removed and replaced, with a warning; structural columns and coordinates
+#' can't be replaced. Geometry columns can also be removed with
+#' \code{gs$name <- NULL}.
+#'
+#' @return
+#' \code{gs_geometry()} returns an \code{sfc} object, or \code{NULL} if
+#' \code{name} isn't a geometry column. \code{gs_geometry<-} returns the
+#' updated \linkS4class{GraphSpace} object.
+#'
+#' @seealso
+#' \code{\link{normalizeGeometry}}, \code{\link{sfshape_ngons}},
+#' \code{\link{sfshape_stars}}
+#'
+#' @examples
+#' library(RGraphSpace)
+#' data("gtoy1", package = "RGraphSpace")
+#' gs <- GraphSpace(gtoy1)
+#' 
+#' # Add node shapes as a geometry column (requires the 'sf' package)
+#' if (requireNamespace("sf", quietly = TRUE)) {
+#'   gs_geometry(gs) <- sfshape_ngons(n = gs_vcount(gs))
+#'   gs_geometry(gs)
+#'   
+#'   # The raw copy, in the frame of gs_coords(gs, raw = TRUE)
+#'   gs_geometry(gs, raw = TRUE)
+#'
+#'   # A second column, under another name
+#'   gs_geometry(gs, name = "stars") <- sfshape_stars(n = gs_vcount(gs))
+#'
+#'   # Remove a geometry column
+#'   gs_geometry(gs, name = "stars") <- NULL
+#' }
+#' 
+#' @aliases gs_geometry 
+#' @aliases gs_geometry<-
+#' @name GraphSpace-geometry
+NULL
+
+#' @rdname GraphSpace-geometry
 #' @export
-setMethod("gs_geometry", "GraphSpace", function(x, name = "geometry") {
-  x@nodes[[name]]
+setMethod("gs_geometry", "GraphSpaceInterface", function(x, name = "geometry", 
+  raw = FALSE, unit = NULL) {
+  .validate_gs_args("singleString", "name", name)
+  .validate_gs_args("singleLogical", "raw", raw)
+  # geometry columns only: other node fields are not returned
+  if (!name %in% .gs_geometry_cols(x@coords)) return(NULL)
+  g <- if (raw) x@coords[[name]] else x@nodes[[name]]
+  # the same factor as gs_coords(x, raw, unit)
+  if (!is.null(unit)) {
+    f <- .gs_coords_factor(x, raw = raw, unit)
+    g <- .fast_affine_sfc(g, diag(f, 2), c(0, 0))
+  }
+  g
 })
 
-#' @rdname GraphSpace-accessors
+#' @rdname GraphSpace-geometry
 #' @export
-setReplaceMethod("gs_geometry", "GraphSpace", function(x, 
+setReplaceMethod("gs_geometry", "GraphSpaceInterface", function(x, 
   name = "geometry", value) {
+  .validate_gs_args("singleString", "name", name)
+  is_geom <- name %in% .gs_geometry_cols(x@coords)
+  # NULL removes a geometry column from @nodes and @coords
+  if (is.null(value)) {
+    if (is_geom) x <- .gs_delete_v_attr(x, name)
+    return(x)
+  }
   .gs_require_sf()
-  if(name %in% gs_names(x)){
-    gs_vertex_attr(x, name) <- NULL
+  replaced <- name %in% colnames(x@nodes) && !is_geom
+  if (name %in% colnames(x@nodes)) {
+    x <- .gs_delete_v_attr(x, name)
   }
-  .add_node_geometry(x, name, value)
+  x <- .add_node_geometry(x, name, value, scale = TRUE)
+  if (replaced) {
+    rlang::warn(sprintf(
+      "'%s' was a node field; it was removed and replaced by geometry.", name))
+  }
+  x
 })
 
 ################################################################################
-### .DollarNames accessors
+### coord accessors
 ################################################################################
 
-#' @rdname GraphSpace-accessors
-#' @aliases $,GraphSpace-method
+#-------------------------------------------------------------------------------
+#' Get or set node coordinates
+#'
+#' @description
+#' \code{gs_coords()} returns the node coordinates of a
+#' \linkS4class{GraphSpace} object as a two-column matrix, and
+#' \code{gs_coords<-} replaces them.
+#'
+#' @param x A \linkS4class{GraphSpace} object.
+#' @param raw A single logical value. If \code{FALSE} (default), get or set
+#' the node positions used for plotting; if \code{TRUE}, the raw node
+#' coordinates (see Details).
+#' @param unit For \code{gs_coords()}: optional length unit, such as
+#' \code{"um"} or \code{"mm"}, to return the coordinates in that unit,
+#' using the unit set with \code{\link{gs_coords_unit}}. Node positions in a
+#' physical unit are measured from the origin of the plot space.
+#' @param value For \code{gs_coords<-}: a numeric matrix or data frame with
+#' two columns (x, y) and one row per node. Columns named \code{x} and
+#' \code{y} are matched by name, and rows named after nodes are matched by
+#' node name; otherwise, both are taken in order. For
+#' \code{gs_scale_factor<-}: a single positive number.
+#'
+#' @details
+#' A \linkS4class{GraphSpace} object keeps two sets of node coordinates:
+#' \itemize{
+#'   \item \strong{Node positions} (\code{raw = FALSE}): the coordinates used
+#'   for plotting. Normalization transforms them, and they can be edited with
+#'   \code{gs_coords<-}, \code{$} or \code{[[} without changing the raw
+#'   coordinates.
+#'   \item \strong{Raw coordinates} (\code{raw = TRUE}): the \code{x} and
+#'   \code{y} vertex attributes of the graph, with the scale factor applied.
+#'   Setting them edits the graph, as \code{\link{gs_vertex_attr}} does, and
+#'   resets the node positions; a normalized object is denormalized.
+#' }
+#' \code{\link{normalizeGraphSpace}} recomputes the node positions from the
+#' raw coordinates, and \code{\link{denormalizeGraphSpace}} resets them to
+#' the raw coordinates.
+#'
+#' The scale factor multiplies the graph's \code{x} and \code{y}
+#' attributes to give the raw coordinates (default \code{1}). Setting it
+#' recomputes the raw coordinates, and rescales geometries to match, and 
+#' resets the node positions; a normalized object is denormalized.
+#' 
+#' @return
+#' \code{gs_coords()} returns a numeric matrix with columns \code{x} and
+#' \code{y}, one row per node, named by node. \code{gs_coords<-} returns the
+#' updated \linkS4class{GraphSpace} object.
+#'
+#' @seealso
+#' \code{\link{normalizeGraphSpace}}, \code{\link{denormalizeGraphSpace}},
+#' \code{\link{gs_vertex_attr}}, \code{\link{gs_coords_unit}}
+#'
+#' @examples
+#' library(RGraphSpace)
+#' library(igraph)
+#'
+#' g <- make_ring(5)
+#' gs <- GraphSpace(g)
+#' gs <- normalizeGraphSpace(gs)
+#'
+#' # Node positions (used for plotting) and raw coordinates
+#' gs_coords(gs)
+#' gs_coords(gs, raw = TRUE)
+#'
+#' # Coordinates in micrometers, once the physical unit is set
+#' gs_coords_unit(gs) <- "um"
+#' gs_coords(gs, raw = TRUE, unit = "um")
+#' 
+#' # Move one node; raw coordinates are unchanged
+#' xy <- gs_coords(gs)
+#' xy["n1", ] <- c(0.5, 0.5)
+#' gs_coords(gs) <- xy
+#'
+#' # Set raw coordinates from a new layout (denormalizes the object)
+#' gs_coords(gs, raw = TRUE) <- layout_in_circle(gs_graph(gs))
+#' gs <- normalizeGraphSpace(gs)
+#'
+#' # Apply a scaling factor to node coordinates
+#' gs_scale_factor(gs) <- 0.1
+#' 
+#' # Undo scaling 
+#' gs_scale_factor(gs) <- 1
+#' 
+#' @aliases gs_coords 
+#' @aliases gs_coords<-
+#' @aliases gs_scale_factor
+#' @aliases gs_scale_factor<-
+#' @name GraphSpace-coords
+NULL
+
+#' @rdname GraphSpace-coords
 #' @export
-setMethod("$", "GraphSpace", function(x, name) {
-  
-  nodes <- x@nodes
-  
-  if (!(name %in% names(nodes))) {
-    return(NULL)
-  }
-  
-  nodes[[name]]
+setMethod("gs_coords", "GraphSpaceInterface", function(x, raw = FALSE,
+  unit = NULL) {
+  .validate_gs_args("singleLogical", "raw", raw)
+  xy <- if (raw) x@coords[, c("x", "y")] else x@nodes[, c("x", "y")]
+  xy <- as.matrix(xy)
+  rownames(xy) <- x@nodes$name
+  if (!is.null(unit)) xy <- xy * .gs_coords_factor(x, raw, unit)
+  xy
 })
 
-#' @rdname GraphSpace-accessors
-#' @aliases $<-,GraphSpace-method [[<-,GraphSpace-method
+#' @rdname GraphSpace-coords
+#' @export
+setMethod("gs_coords<-", "GraphSpaceInterface", function(x, raw = FALSE,
+  value) {
+  .validate_gs_args("singleLogical", "raw", raw)
+  xy <- .gs_check_xy(x, value)
+  if (!raw) {
+    # Like `$` and `[[`, edits the node positions in @nodes only; the raw
+    # coordinates (@graph) and their pristine copy (@coords) are untouched
+    x@nodes$x <- xy[, 1]
+    x@nodes$y <- xy[, 2]
+    return(x)
+  }
+  # Raw: same route as `gs_vertex_attr()`, editing the graph and rebuilding
+  # @coords and @nodes (denormalizes when normalized). Values are in the
+  # units of `gs_coords(x, raw = TRUE)`, i.e. with the scale factor applied
+  g <- x@graph
+  idx <- match(igraph::V(g)$name, x@nodes$name)
+  sf <- gs_scale_factor(x)
+  igraph::vertex_attr(g, "x") <- xy[idx, 1] / sf
+  igraph::vertex_attr(g, "y") <- xy[idx, 2] / sf
+  .updateNodeSpace(x, g, keep_xy = FALSE)
+})
+
+#-------------------------------------------------------------------------------
+# Node positions for `gs_coords<-`: a numeric matrix or data frame with two
+# columns (x, y, matched by name when named) and one row per node (matched
+# by node name when rows are named)
+.gs_check_xy <- function(x, value) {
+  if (!(is.matrix(value) || is.data.frame(value)) || ncol(value) != 2L) {
+    rlang::abort("Node positions must be a matrix or data frame with two columns (x, y).")
+  }
+  if (all(c("x", "y") %in% colnames(value))) value <- value[, c("x", "y")]
+  xy <- as.matrix(value)
+  if (!is.numeric(xy) || anyNA(xy)) {
+    rlang::abort("Node positions must be numeric, without missing values.")
+  }
+  storage.mode(xy) <- "double"
+  n <- nrow(x@nodes)
+  if (nrow(xy) != n) {
+    rlang::abort(sprintf("Node positions must have one row per node (%d).", n))
+  }
+  if (!is.null(rownames(xy))) {
+    idx <- match(x@nodes$name, rownames(xy))
+    if (anyNA(idx)) {
+      rlang::abort("Row names of node positions must match the node names.")
+    }
+    xy <- xy[idx, , drop = FALSE]
+  }
+  xy
+}
+
+#' @rdname GraphSpace-coords
+#' @export
+setMethod("gs_scale_factor", "GraphSpaceInterface", function(x) {
+  x@pars$scale.factor %||% 1
+})
+
+#' @rdname GraphSpace-coords
+#' @export
+setReplaceMethod("gs_scale_factor", "GraphSpaceInterface", function(x, value) {
+  .validate_gs_args("singleNumber", "value", value)
+  if (!is.finite(value) || value <= 0) {
+    rlang::abort("`value` must be a single positive number.")
+  }
+  ratio <- value / gs_scale_factor(x)
+  x@pars$scale.factor <- value
+  x@coords$x <- igraph::V(x@graph)$x * value
+  x@coords$y <- igraph::V(x@graph)$y * value
+  # pristine geometries live in the same raw frame as the coordinates
+  for (col in .gs_geometry_cols(x@coords)) {
+    x@coords[[col]] <- .fast_affine_sfc(x@coords[[col]], diag(ratio, 2), 
+      c(0, 0))
+  }
+  x <- .denormalize_graph_space(x, verbose = .is_normalized(x))
+  x
+})
+
+################################################################################
+### Extraction operators: `[[` and `$`
+################################################################################
+
+#-------------------------------------------------------------------------------
+#' Extraction operators for node attributes and payloads
+#'
+#' @description
+#' The \code{'[['} and \code{'$'} operators get and set node fields of a
+#' \linkS4class{GraphSpace} object: graph attributes, payloads, nested
+#' tables and their columns. The \code{gs_payload()} accessor works with
+#' payloads only.
+#'
+#' @param x A \linkS4class{GraphSpace} object.
+#' @param i A field name; or, with \code{j}, a node (name or position).
+#' @param j A field name, to access the value of node \code{i}.
+#' @param name Name of a node field (a single string).
+#' @param value Replacement value; \code{NULL} removes the field. With
+#' \code{j}, a single value for node \code{i}.
+#' @param ... Not used.
+#'
+#' @details
+#' \code{gs[[name]]} and \code{gs$name} are equivalent; \code{'[['} also
+#' accepts a name stored in a variable.
+#' \itemize{
+#'   \item Graph attributes are set on the graph; other names are stored
+#'   as payloads, in the node table only.
+#'   \item A data frame or matrix is stored as one nested table. Its columns
+#'   can be read directly by name (\code{gs[["var1"]]}), the same names used
+#'   in plots and filters, so they must be unique across tables. Update a
+#'   column through its table: \code{gs[["df1"]][["var1"]] <- value}.
+#'   \item \code{gs[[node, name]]} reads or sets the value of one node, as
+#'   for a data-frame cell. For a nested table, it reads the node's row;
+#'   values are set through the table's columns.
+#'   \item Absent names return \code{NULL}.
+#' }
+#' Fields are selected by name only. Unlike data-frame columns, field
+#' positions are not stable: the node table is rebuilt when graph attributes
+#' change, which can reorder fields. Nodes keep their order, so in
+#' \code{gs[[node, name]]} the node can also be given by position.
+#'
+#' \code{gs_payload()} only accepts payloads. With \code{name}, a data frame
+#' is stored as one nested table; without it, its columns are added as
+#' separate payloads.
+#'
+#' Structural components are accessed with dedicated functions, such as
+#' \code{\link{gs_nodes}}, \code{\link{gs_edges}}, \code{\link{gs_graph}}
+#' and \code{\link{getGraphSpace}}.
+#'
+#' @return
+#' The getters return the field (a vector, list or data frame), the value of
+#' one node, or \code{NULL}. The replacement forms return the updated
+#' \linkS4class{GraphSpace} object.
+#'
+#' @seealso
+#' \code{\link{gs_payload}}, \code{\link{gs_geometry}},
+#' \code{\link{gs_vertex_attr}}
+#'
+#' @examples
+#' library(RGraphSpace)
+#' library(igraph)
+#'
+#' g <- make_ring(5)
+#' gs <- GraphSpace(g)
+#'
+#' # Vectors
+#' gs$score <- 1:5
+#' gs[["score"]]
+#'
+#' # The value of one node, by name or position
+#' gs[["n3", "score"]]
+#' gs[[3, "score"]]
+#' gs[["n2", "nodeColor"]] <- "red"
+#'
+#' # A data frame is stored as one nested table
+#' gs[["tab"]] <- data.frame(var1 = 1:5, var2 = letters[1:5])
+#' gs[["tab"]]
+#' gs[["var1"]]                      # a column, by its plot name
+#' gs[["tab"]][["var1"]] <- 5:1      # update a column through its table
+#' gs[["n4", "var1"]] <- 40L         # update one node's value in the table
+#'
+#' # Payloads only
+#' gs_payload(gs)
+#' gs_payload(gs, name = "tab2", prefix = "s") <- data.frame(var1 = 1:5)
+#'
+#' # Remove
+#' gs[["score"]] <- NULL
+#' 
+#' @aliases [[,GraphSpace-method [[<-,GraphSpace-method
+#' @name GraphSpace-extraction
+NULL
+
+#' @rdname GraphSpace-extraction
+#' @export
+setMethod("[[", "GraphSpace", function(x, i, j, ...) {
+  if (missing(j)) {
+    .gs_check_field_name(i)
+    out <- .gs_get_field(x, i)
+    # former interface: `[[` returned GraphSpace slots
+    if (is.null(out) && i %in% methods::slotNames("GraphSpace")) {
+      rlang::warn(c(
+        x = sprintf("`gs[[\"%s\"]]` no longer returns the '%s' slot.", i, i),
+        i = sprintf("Use `getGraphSpace(gs, \"%s\")` instead.", i)))
+    }
+    return(out)
+  }
+  # gs[[node, field]]: the value of one node
+  .gs_check_field_name(j)
+  v <- .gs_get_field(x, j)
+  if (is.null(v)) return(NULL)
+  k <- .gs_node_index(x, i)
+  if (length(dim(v)) == 2L) v[k, , drop = FALSE] else v[[k]]
+})
+
+#' @rdname GraphSpace-extraction
+#' @export
+setReplaceMethod("[[", "GraphSpace", function(x, i, j, ..., value) {
+  if (missing(j)) {
+    .gs_check_field_name(i)
+    return(.gs_set_field(x, i, value))
+  }
+  # gs[[node, field]] <- value: set the value of one node
+  .gs_check_field_name(j)
+  if (length(value) != 1L) rlang::abort("Assign one value to one node.")
+  v <- .gs_get_field(x, j)
+  # default graph attributes not set yet start from their default value
+  defaults <- .get_default_vatt()
+  if (is.null(v) && j %in% names(defaults)) {
+    v <- rep(defaults[[j]], nrow(x@nodes))
+  }
+  if (is.null(v)) {
+    rlang::abort(sprintf(
+      "'%s' is not a node field; create it with `gs[[\"%s\"]] <- value`.", j, j))
+  }
+  if (length(dim(v)) == 2L) {
+    rlang::abort(sprintf("'%s' is a table; assign to one of its columns.", j))
+  }
+  if (.is_geometry(v)) {
+    rlang::abort("Use `gs_geometry()<-` to change node geometry.")
+  }
+  k <- .gs_node_index(x, i)
+  if (is.factor(v)) {
+    # factors keep their type: a new value becomes a new level
+    vals <- as.character(v)
+    vals[k] <- as.character(value)
+    v <- .gs_extend_factor(v, vals)
+  } else {
+    v[k] <- value
+  }
+  # a column of a nested table is written through its table
+  if (!(j %in% names(x@nodes))) {
+    tab <- .gs_table_of(x, j)
+    if (!is.null(tab)) {
+      t <- x@nodes[[tab]]
+      t[[j]] <- v
+      return(.gs_set_field(x, tab, t))
+    }
+  }
+  .gs_set_field(x, j, v)
+})
+
+#' @rdname GraphSpace-extraction
+#' @export
+setMethod("$", "GraphSpace", function(x, name) .gs_get_field(x, name))
+
+#' @rdname GraphSpace-extraction
 #' @export
 setReplaceMethod("$", "GraphSpace", function(x, name, value) {
+  .gs_set_field(x, name, value)
+})
+
+#-------------------------------------------------------------------------------
+# Fields are selected by a single name: their positions change when the
+# node table is rebuilt, so positions are not accepted
+.gs_check_field_name <- function(name) {
+  if (!is.character(name) || length(name) != 1L || is.na(name)) {
+    rlang::abort(c(
+      x = "Fields are selected by a single name.",
+      i = "Field positions change as the graph is edited; see `colnames(gs)`."))
+  }
+  invisible(NULL)
+}
+
+#-------------------------------------------------------------------------------
+# Position of one node, given by name or position
+.gs_node_index <- function(x, i) {
+  ok <- (is.character(i) || (is.numeric(i) && is.finite(i))) &&
+    length(i) == 1L && !is.na(i)
+  if (!ok) rlang::abort("The node must be a single name or position.")
+  k <- if (is.character(i)) match(i, x@nodes$name) else as.integer(i)
+  if (is.numeric(i) && i != round(i)) {
+    rlang::abort("A node position must be a whole number.")
+  }
+  if (is.na(k) || k < 1L || k > nrow(x@nodes)) {
+    rlang::abort(sprintf("Node '%s' not found.", i))
+  }
+  k
+}
+
+#-------------------------------------------------------------------------------
+# Name of the nested table holding a column `name`, or NULL
+.gs_table_of <- function(x, name) {
+  hit <- names(Filter(function(v) length(dim(v)) == 2L && name %in%
+      colnames(v), x@nodes))
+  if (length(hit)) hit[1] else NULL
+}
+
+#-------------------------------------------------------------------------------
+# Node fields, as used by `$`, `[[` and in plots: a node attribute by name,
+# or a column of a nested table (names are unique across both)
+.gs_get_field <- function(x, name) {
+  nodes <- x@nodes
+  if (name %in% names(nodes)) return(nodes[[name]])
+  for (v in nodes) {
+    if (length(dim(v)) == 2L && name %in% colnames(v)) return(v[[name]])
+  }
+  NULL
+}
+
+#-------------------------------------------------------------------------------
+# Set one node field by name (used by `$<-` and `[[<-`)
+.gs_set_field <- function(x, name, value) {
   
   if (name %in% .gs_protected_node_cols()) {
     rlang::abort(c(
@@ -391,20 +835,68 @@ setReplaceMethod("$", "GraphSpace", function(x, name, value) {
       i = "It is maintained internally and cannot be set directly."
     ))
   }
+  if (length(dim(value)) == 2L) return(.gs_set_nested(x, name, value))
+  
+  # existing geometry: removing or replacing it updates @nodes and @coords
+  geoms <- setdiff(colnames(x@coords), c("x", "y"))
+  if (name %in% geoms && !.is_geometry(value)) {
+    if (!is.null(value)) {
+      rlang::warn(sprintf(
+        "'%s' was node geometry; it was removed and replaced.", name))
+    }
+    x <- .gs_delete_v_attr(x, name)
+    if (is.null(value)) return(x)
+  }
+  
+  # Transformed coordinates: `$` and `[[` edit @nodes only; raw coordinates
+  # are edited with the graph accessor `gs_vertex_attr()`
+  if (name %in% c("x", "y")) {
+    n <- nrow(x@nodes)
+    if (is.null(value)) {
+      rlang::abort(sprintf("Node coordinate '%s' can't be removed.", name))
+    }
+    if (!is.numeric(value) || anyNA(value) || !(length(value) %in% c(1L, n))) {
+      rlang::abort(sprintf(
+        "'%s' must be numeric, with one value or one per node.", name))
+    }
+    x@nodes[[name]] <- rep_len(as.numeric(value), n)
+    return(x)
+  }
+  
+  if (!is.null(value)) .gs_check_nested_clash(x, name)
+  
   is.vatt <- (name %in% igraph::vertex_attr_names(x@graph)) || 
-    (name %in% names(.get_default_vatt()) )
+    (name %in% names(.get_default_vatt()) && !name %in% .gs_payload_names(x))
+  
   if (is.vatt) {
-    # default and existing graph attribute: keep graph and @nodes in sync
+    # default and existing graph attributes: keep graph and @nodes in sync
     gs_vertex_attr(x, name) <- value
   } else if (.is_geometry(value)) {
     .gs_require_sf()
-    x <- .add_node_geometry(x, name, value)
+    x <- .add_node_geometry(x, name, value, scale = TRUE)
   } else {
-    # payloads: new or table-only attribute, write to @nodes only
+    # Payloads are new or table-only attributes and are written only to @nodes
     x@nodes[[name]] <- value
   }
   x
-})
+  
+}
+
+#-------------------------------------------------------------------------------
+# A node column can't reuse a column name of a nested table: plots and
+# filters use those columns by name
+.gs_check_nested_clash <- function(x, name) {
+  owner <- .gs_table_of(x, name)
+  if (!is.null(owner)) {
+    rlang::abort(c(
+      x = sprintf("'%s' is already used by a nested payload.", name),
+      i = "Choose another name or update the table instead.",
+      i = sprintf("e.g. `gs$%s$%s <- value` or `gs[[\"%s\"]][[\"%s\"]] <- value`",
+        owner, name, owner, name)))
+  }
+  invisible(NULL)
+}
+
 
 ################################################################################
 ### Internal for GraphSpace objects
@@ -426,13 +918,15 @@ NULL
 #' @keywords internal
 #' @export
 .DollarNames.GraphSpace <- function(x, pattern = "") {
-  grep(pattern, names(x@nodes), value = TRUE)
+  grep(pattern, colnames(x), value = TRUE)
 }
 
 
 ################################################################################
-### Internal for GraphSpace objects
+### Other accessors
 ################################################################################
+
+#-------------------------------------------------------------------------------
 #' Apply igraph functions to the graph inside a GraphSpace
 #'
 #' @description
@@ -476,7 +970,7 @@ NULL
 #' @export
 gs_compute <- function(gs, .f, ...) {
   
-  if (!methods::is(gs, "GraphSpace")) {
+  if (!methods::is(gs, "GraphSpaceInterface")) {
     rlang::abort(c(
       "`gs` must be a <GraphSpace> object.",
       x = sprintf("Got an object of class <%s>.", class(gs)[1])

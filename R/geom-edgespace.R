@@ -289,7 +289,7 @@ geom_edgespace <- function(mapping = NULL, data = NULL,
     dev = dev, 
     scale = scale,
     .user_aes = user_aes,
-    .size_unit = "npc",
+    .size_unit = "npc", # grid unit name for node and edge sizes
     .nodes = NULL, 
     ...)
   
@@ -354,22 +354,15 @@ edgespace_handler <- function() {
     
     if ( inherits(data, c("igraph", "layout_ggraph")) ) {
       data <- gs_edges(GraphSpace(data, verbose = FALSE), render = TRUE)
-    } else if (inherits(data, "GraphSpace")){
+    } else if (inherits(data, c("GraphSpaceInterface", "GraphSpaceRender"))){
       data <- gs_edges(data, render = TRUE)
-    } else if (inherits(data, "gs_nodes")){
-      if(inherits(attr(data, ".gs_graph"), "GraphSpace")){
-        data <- gs_edges(attr(data, ".gs_graph"), render = TRUE)
-      } else {
-        rlang::warn(
-          message = c(
-          "x" = "`edgespace_handler()` found no edges in the input data.",
-          "i" = paste0("Input must be a 'GraphSpace', 'igraph', ",
-            "'tbl_graph', or 'layout_ggraph'.")
-          )
-        )
-        data <- NULL
+    } else if (inherits(data, "gspace_data")){
+      graph <- attr(data, ".gs_graph")
+      if(inherits(graph, c("GraphSpaceInterface", "GraphSpaceRender"))){
+        data <- gs_edges(graph, render = TRUE)
       }
-    } else if (!inherits(data, "gs_edges")){
+    }
+    if (!inherits(data, "gs_edges")){
       rlang::abort(
         message = c(
         "x" = "`edgespace_handler()` received an unsupported object type.",
@@ -378,9 +371,7 @@ edgespace_handler <- function() {
         )
       )
     }
-    
     data
-    
   }
   
   attr(fn, "gs_handler_type") <- "edge"

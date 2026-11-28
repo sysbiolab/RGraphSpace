@@ -1,0 +1,234 @@
+---
+title: "Physical Scales and Scale Bars"
+author: "Sysbiolab Team"
+date: "`r Sys.Date()`"
+bibliography: ../bibliography.bib
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+---
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  collapse = TRUE,
+  comment = "#>",
+  fig.align = "center",
+  fig.width = 7,
+  fig.height = 5,
+  out.width = "90%"
+  )
+```
+
+<br/>
+**Package**: RGraphSpace `r packageVersion('RGraphSpace')`
+
+```{r Check required version, eval=TRUE, message=FALSE}
+# Check required version
+if (packageVersion("RGraphSpace") < "1.5.8"){
+  message("Need to update 'RGraphSpace' for this vignette")
+  remotes::install_github("sysbiolab/RGraphSpace")
+}
+```
+
+# Overview
+
+Node coordinates often have a physical meaning: pixels of a microscopy image, micrometers of a tissue section, or kilometers of a projected map. Normalization, however, rescales coordinates into a `[0, 1]` graph space, so the coordinates alone no longer tell how large the depicted area is. *RGraphSpace* keeps this information as a **physical unit**: metadata stating the physical length of one coordinate unit. The unit does not change the coordinates, and it is preserved across normalization, cropping, rotation, and other transformations.
+
+# Setting a physical unit
+
+We use the `gs_image_toy` dataset, a *GraphSpace* object whose node coordinates are pixel indices of an embedded image (see the [*Mapping Graphs to Images*](mapping-images.html) tutorial). For this example, we assume that one image pixel corresponds to `0.5` micrometers.
+
+```{r Setting a metric - 1, eval=TRUE, message=FALSE}
+library("RGraphSpace")
+library("igraph")
+library("ggplot2")
+library("units")
+library("patchwork")
+
+# Load the toy GraphSpace object, with node
+# coordinates mapping to image pixels
+data("gs_image_toy")
+gs <- gs_image_toy
+
+# One coordinate unit (one pixel) is 0.5 micrometers
+gs_coords_unit(gs) <- c(um = 0.5)
+gs_coords_unit(gs)
+```
+
+The unit is given as a single named number, whose name is the unit symbol, such as `c(um = 1)`, or as a unit symbol alone, such as `"um"`, which is equivalent. Metric units are built in (`"nm"`, `"um"`, `"mm"`, `"cm"`, `"m"` and `"km"`); other length units, such as miles or feet, are handled by the optional *units* package, which also accepts `units` objects as input and output.
+
+```{r Setting a metric - 2, eval=requireNamespace("units", quietly = TRUE), message=FALSE}
+# The same unit, as a 'units' object
+gs_coords_unit(gs) <- units::set_units(0.5, "um")
+gs_coords_unit(gs, as_units = TRUE)
+
+# Unit conversion is then available from 'units'
+units::set_units(gs_coords_unit(gs, as_units = TRUE), "nm")
+```
+
+With a unit set, `gs_coords_extent()` can also return the physical size of the plotted area: before normalization, the range of the node positions.
+
+```{r Setting a metric - 3, eval=TRUE, message=FALSE}
+# Width and height in plot coordinate units
+gs_coords_extent(gs)
+
+# Width and height in micrometers
+gs_coords_extent(gs, unit = "um")
+```
+
+The nodes span `149.5 x 87.5` micrometers: `299 x 175` plot coordinate units at `0.5` micrometers per unit.
+
+# Physical units across transformations
+
+## Normalization
+
+Next, we normalize the graph to the image space. Node coordinates now fall in `[0, 1]`, so one coordinate unit spans the full plotted area rather than a single pixel.
+
+```{r Metric across transformations - 1, eval=TRUE, message=FALSE}
+gs <- normalizeGraphSpace(gs, mar = 0.1)
+
+# Normalized width and height in coordinate units
+gs_coords_extent(gs)
+
+# Normalized width and height in micrometers, 
+# now including the margins
+gs_coords_extent(gs, unit = "um")
+
+# Raw width and height are unchanged
+gs_coords_extent(gs, raw = TRUE)
+
+# Raw width and height in micrometers are also unchanged
+gs_coords_extent(gs, raw = TRUE, unit = "um")
+
+# The unit of the input coordinates is unchanged
+gs_coords_unit(gs)
+```
+
+## Converting coordinates to physical units
+
+With the `unit` argument, `gs_coords()` returns the coordinates in a physical unit, current or raw.
+
+```{r Metric across transformations - 2, eval=TRUE, message=FALSE}
+# Extract current coordinates, in normalized units
+xy_norm <- gs_coords(gs)
+
+# Extract current coordinates, in micrometers
+xy_um <- gs_coords(gs, unit = "um")
+
+# Extract raw coordinates, in micrometers
+xy_raw_um <- gs_coords(gs, raw = TRUE, unit = "um")
+
+# Distances between nodes in the normalized space
+round(dist(xy_norm), 2)
+
+# Distances between nodes agree, in micrometers
+round(dist(xy_um), 2)
+round(dist(xy_raw_um), 2)
+```
+
+Positions converted from the current coordinates are measured from the corner of the plotted area, while raw positions keep the origin of the input data. Distances, which do not depend on the origin, are identical.
+
+## Cropping
+
+Cropping zooms into a region of the graph space and rescales it to `[0, 1]`, so the physical size of the plotted area shrinks with the cropped region.
+
+```{r Metric across transformations - 3, eval=TRUE, message=FALSE}
+# Crop a region of the graph space around two of the nodes
+gs_crop <- cropGraphSpace(gs, xmin = 0.3, xmax = 0.8, 
+  ymin = 0.3, ymax = 0.8)
+
+# Normalized width and height in coordinate units,
+# rescaled to '[0, 1]'  
+gs_coords_extent(gs_crop)
+
+# Normalized width and height in micrometers,
+# shrinks to the cropped area
+gs_coords_extent(gs_crop, unit = "um")
+
+# Raw width and height in micrometers,
+# the span of the remaining nodes
+gs_coords_extent(gs_crop, raw = TRUE, unit = "um")
+```
+
+**Note on scale factors**: when the coordinates also need a scale factor, the unit still refers to the input coordinates; see [defining coordinate units](#defining-coordinate-units).
+
+# Displaying a scale bar
+
+`annotation_gspace_scalebar()` adds a horizontal scale bar to a plot, using the unit of the *GraphSpace* object. By default, it chooses a round length of about a fifth of the plot width, labelled in a readable unit.
+
+```{r Displaying a scale bar - 1, eval=TRUE, message=FALSE}
+ggplot(gs) +
+  annotation_gspace_image(gs) +
+  geom_edgespace() + geom_nodespace() +
+  annotation_gspace_scalebar() +
+  theme_gspace_coords(is_norm = TRUE)
+```
+
+The bar follows the plotted object. After cropping, the plot covers a smaller physical area, and the automatic scale bar adapts by choosing a shorter round length:
+
+```{r Displaying a scale bar - 2, eval=TRUE, message=FALSE, fig.width=8, fig.height=4, out.width="100%"}
+p1 <- ggplot(gs) +
+    annotation_gspace_image(gs) +
+    geom_edgespace() + geom_nodespace() +
+    annotation_gspace_scalebar() +
+    theme_gspace_coords(is_norm = TRUE) +
+    labs(title = "Normalized")
+
+p2 <- ggplot(gs_crop) +
+    annotation_gspace_image(gs_crop) +
+    geom_edgespace() + geom_nodespace() +
+    annotation_gspace_scalebar() +
+    theme_gspace_coords(is_norm = TRUE) +
+    labs(title = "Cropped")
+
+p1 + p2
+```
+
+Both bars span a similar part of their plots, but represent different lengths: the cropped plot spans `94` micrometers, against `188` before cropping.
+
+## Customizing the scale bar
+
+The bar length can be set explicitly, as a named number or a `units` object, and the label unit with the `unit` argument. Position, colour, and size follow the usual *ggplot2* conventions.
+
+```{r Displaying a scale bar - 3, eval=TRUE, message=FALSE}
+p <- ggplot(gs) +
+  annotation_gspace_image(gs) +
+  geom_edgespace() + geom_nodespace() +
+  annotation_gspace_scalebar(length = c(um = 50),
+    linewidth = 1.5, label.size = 4) +
+  annotation_gspace_scalebar(unit = "mm", 
+    colour = "black", label.size = 4,
+    box = element_rect(fill = "pink"),
+    position = "bottomright") +
+  theme_gspace_coords(is_norm = TRUE)
+p
+```
+
+```{r Save card image, eval=FALSE, echo=FALSE, purl=FALSE}
+# ggsave(filename = "./vignettes/articles/cards/physical_scales.png",
+#   height=4, width=4, units="in", device="png", dpi=300, plot = p)
+```
+
+# Defining coordinate units
+
+So far, the node coordinates of `gs_image_toy` were pixel indices of its embedded image: one coordinate unit was one image pixel, which we assumed to be `0.5` micrometers; since the coordinates already match the image, no scale factor was needed.
+
+Other data can use other coordinate units, such as micrometers or pixels of a different image, so two questions define the coordinate unit of any data: **how long is one coordinate unit, physically?** and, if there is an image, **how many image pixels fit in one coordinate unit?** The answers are set with two accessors:
+
+- `gs_coords_unit()`: the physical length of one coordinate unit;
+- `gs_scale_factor()`: the number of image pixels in one coordinate unit.
+
+The unit is optional, used to draw scale bars; the scale factor is needed to align the coordinates with the embedded image, when they are not already its pixel indices. The unit can be set at any time: it always refers to the input coordinates. For real-world examples, see the [*Visium HD*](spatial-segmentation2.html) and [*Xenium*](nested-geometries.html) tutorials.
+
+# Beyond microscopy
+
+The same approach applies to maps, once node coordinates are projected into a length-based coordinate system, such as meters. See the [*Interoperability*](interoperability.html) tutorial for an example, including when to use `ggspatial::annotation_scale()` instead.
+
+# Session information
+```{r label='Session information', eval=TRUE, echo=FALSE}
+sessionInfo()
+```
+

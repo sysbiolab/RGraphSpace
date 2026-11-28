@@ -16,7 +16,8 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Using 'sf' geometries with RGraphSpace">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<script src="../extra.js"></script><meta property="og:title" content="Using 'sf' geometries with RGraphSpace">
 <style>
   .contents h1, .page-header h1 {
     font-size: 2.2rem !important;
@@ -44,7 +45,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.7</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.8</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +70,7 @@
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
     <li><a class="dropdown-item" href="../articles/mapping-images.html">Mapping graphs to images</a></li>
+    <li><a class="dropdown-item" href="../articles/physical-scales.html">Metric scales and scale bars</a></li>
     <li><a class="dropdown-item" href="../articles/interoperability.html">Interoperability: ggraph &amp; sf</a></li>
     <li><a class="dropdown-item" href="../articles/interactive.html">Interactive visualization</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -78,6 +80,7 @@
     <li><a class="dropdown-item" href="../articles/spatial-segmentation1.html">Spatial segmentation with Seurat</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-segmentation2.html">Spatial segmentation with SpatialExperiment</a></li>
     <li><a class="dropdown-item" href="../articles/nested-geometries.html">Nested geometries and high-resolution images</a></li>
+    <li><a class="dropdown-item" href="../articles/spatial-roi-analysis.html">Downstream analysis of a spatial region of interest</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Index</a></li>
@@ -105,7 +108,7 @@
                         <h4 data-toc-skip class="author">Sysbiolab
 Team</h4>
             
-            <h4 data-toc-skip class="date">2026-10-19</h4>
+            <h4 data-toc-skip class="date">2026-11-28</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sysbiolab/RGraphSpace/blob/HEAD/vignettes/articles/geometries.Rmd" class="external-link"><code>vignettes/articles/geometries.Rmd</code></a></small>
       <div class="d-none name"><code>geometries.Rmd</code></div>
@@ -114,10 +117,10 @@ Team</h4>
     
     
 <p><br></p>
-<p><strong>Package</strong>: RGraphSpace 1.5.7</p>
+<p><strong>Package</strong>: RGraphSpace 1.5.8</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Check required version</span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"RGraphSpace"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="st">"1.5.7"</span><span class="op">)</span><span class="op">{</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"RGraphSpace"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="st">"1.5.8"</span><span class="op">)</span><span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"Need to update 'RGraphSpace' for this vignette"</span><span class="op">)</span></span>
 <span>  <span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"sysbiolab/RGraphSpace"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
@@ -183,12 +186,12 @@ to the graph, with no inherent size or position of their own.</p>
 <h2 id="fit-geometries-to-nodes">Fit geometries to nodes<a class="anchor" aria-label="anchor" href="#fit-geometries-to-nodes"></a>
 </h2>
 <p>We attach the geometries to the graph through the
-<code><a href="../reference/GraphSpace-accessors.html">gs_geometry()</a></code> accessor, and then use
+<code><a href="../reference/GraphSpace-geometry.html">gs_geometry()</a></code> accessor, and then use
 <code><a href="../reference/geometry-methods.html">fitGeometry()</a></code> to fit each shape to its corresponding
 node.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Attach the decorative shapes to the graph nodes</span></span>
-<span><span class="fu"><a href="../reference/GraphSpace-accessors.html">gs_geometry</a></span><span class="op">(</span><span class="va">gs_star</span>, <span class="st">"geometry"</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">shapes20</span></span>
+<span><span class="fu"><a href="../reference/GraphSpace-geometry.html">gs_geometry</a></span><span class="op">(</span><span class="va">gs_star</span>, <span class="st">"geometry"</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">shapes20</span></span>
 <span></span>
 <span><span class="co"># Fit each shape to its node's size and position</span></span>
 <span><span class="va">gs_star</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/geometry-methods.html">fitGeometry</a></span><span class="op">(</span><span class="va">gs_star</span><span class="op">)</span></span></code></pre></div>
@@ -238,7 +241,7 @@ so nodes and shapes no longer match in size or position.</p>
 <span><span class="co"># Set a new scale factor to node coordinates, </span></span>
 <span><span class="co"># so node-shape positions also no longer relate.</span></span>
 <span><span class="co"># Note: this denormalizes the coordinates.</span></span>
-<span><span class="fu"><a href="../reference/GraphSpace-accessors.html">gs_scale_factor</a></span><span class="op">(</span><span class="va">gs_star2</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">0.2</span></span>
+<span><span class="fu"><a href="../reference/GraphSpace-coords.html">gs_scale_factor</a></span><span class="op">(</span><span class="va">gs_star2</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">0.2</span></span>
 <span></span>
 <span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gs_star2</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>geometry <span class="op">=</span> <span class="va">geometry</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -288,7 +291,7 @@ common space.</p>
 <div class="section level2">
 <h2 id="session-information">Session information<a class="anchor" aria-label="anchor" href="#session-information"></a>
 </h2>
-<pre><code><span><span class="co">#&gt; R version 4.6.1 (2026-06-24)</span></span>
+<pre><code><span><span class="co">#&gt; R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>
 <span><span class="co">#&gt; Running under: Ubuntu 24.04.5 LTS</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -311,26 +314,26 @@ common space.</p>
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] patchwork_1.3.2   sf_1.1-2          igraph_2.3.4      RGraphSpace_1.5.7</span></span>
-<span><span class="co">#&gt; [5] ggplot2_4.0.3    </span></span>
+<span><span class="co">#&gt; [1] patchwork_1.3.2   sf_1.1-3          igraph_2.3.4      RGraphSpace_1.5.8</span></span>
+<span><span class="co">#&gt; [5] ggplot2_4.0.4    </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
-<span><span class="co">#&gt;  [1] tidyr_1.3.2        sass_0.4.10        generics_0.1.4     class_7.3-24      </span></span>
+<span><span class="co">#&gt;  [1] tidyr_1.3.2        sass_0.5.0         generics_0.1.4     class_7.3-24      </span></span>
 <span><span class="co">#&gt;  [5] KernSmooth_2.23-27 lattice_0.23-1     digest_0.6.39      magrittr_2.0.5    </span></span>
-<span><span class="co">#&gt;  [9] evaluate_1.0.5     grid_4.6.1         RColorBrewer_1.1-3 fastmap_1.2.0     </span></span>
-<span><span class="co">#&gt; [13] Matrix_1.7-6       jsonlite_2.0.0     ggrastr_1.0.2      e1071_1.7-17      </span></span>
-<span><span class="co">#&gt; [17] DBI_1.3.0          purrr_1.2.2        scales_1.4.0       textshaping_1.0.5 </span></span>
+<span><span class="co">#&gt;  [9] evaluate_1.0.5     grid_4.6.2         RColorBrewer_1.1-3 fastmap_1.2.0     </span></span>
+<span><span class="co">#&gt; [13] Matrix_1.7-6       jsonlite_2.0.0     ggrastr_1.0.3      e1071_1.7-17      </span></span>
+<span><span class="co">#&gt; [17] DBI_1.3.0          purrr_1.2.2        scales_1.4.0       textshaping_1.1.0 </span></span>
 <span><span class="co">#&gt; [21] jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0        units_1.0-1       </span></span>
 <span><span class="co">#&gt; [25] tidygraph_1.3.1    withr_3.0.3        cachem_1.1.0       yaml_2.3.12       </span></span>
-<span><span class="co">#&gt; [29] otel_0.2.0         ggbeeswarm_0.7.3   tools_4.6.1        dplyr_1.2.1       </span></span>
+<span><span class="co">#&gt; [29] otel_0.3.0         ggbeeswarm_0.7.3   tools_4.6.2        dplyr_1.2.1       </span></span>
 <span><span class="co">#&gt; [33] vctrs_0.7.3        R6_2.6.1           proxy_0.4-29       lifecycle_1.0.5   </span></span>
 <span><span class="co">#&gt; [37] classInt_0.4-11    fs_2.1.0           htmlwidgets_1.6.4  vipor_0.4.7       </span></span>
 <span><span class="co">#&gt; [41] ragg_1.5.2         beeswarm_0.4.0     pkgconfig_2.0.3    desc_1.4.3        </span></span>
-<span><span class="co">#&gt; [45] pkgdown_2.2.0      bslib_0.11.0       pillar_1.11.1      gtable_0.3.6      </span></span>
-<span><span class="co">#&gt; [49] glue_1.8.1         Rcpp_1.1.2         systemfonts_1.3.2  xfun_0.59         </span></span>
-<span><span class="co">#&gt; [53] tibble_3.3.1       tidyselect_1.2.1   rstudioapi_0.19.0  knitr_1.51        </span></span>
+<span><span class="co">#&gt; [45] pkgdown_2.2.1      bslib_0.12.0       pillar_1.11.1      gtable_0.3.6      </span></span>
+<span><span class="co">#&gt; [49] glue_1.8.1         Rcpp_1.1.2         systemfonts_1.3.4  xfun_0.62         </span></span>
+<span><span class="co">#&gt; [53] tibble_3.3.1       tidyselect_1.2.1   rstudioapi_0.19.0  knitr_1.52        </span></span>
 <span><span class="co">#&gt; [57] dichromat_2.0-1    farver_2.1.2       htmltools_0.5.9    rmarkdown_2.32    </span></span>
-<span><span class="co">#&gt; [61] compiler_4.6.1     S7_0.2.2</span></span></code></pre>
+<span><span class="co">#&gt; [61] compiler_4.6.2     S7_1.0.0</span></span></code></pre>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -343,7 +346,7 @@ common space.</p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

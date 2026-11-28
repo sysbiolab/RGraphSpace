@@ -6,26 +6,24 @@
 \alias{gs_vertex_attr<-}
 \alias{gs_edge_attr}
 \alias{gs_edge_attr<-}
-\alias{gs_vertex_attr,GraphSpace-method}
-\alias{gs_vertex_attr<-,GraphSpace-method}
-\alias{gs_edge_attr,GraphSpace-method}
-\alias{gs_edge_attr<-,GraphSpace-method}
+\alias{gs_vertex_attr,GraphSpaceInterface-method}
+\alias{gs_vertex_attr<-,GraphSpaceInterface-method}
+\alias{gs_edge_attr,GraphSpaceInterface-method}
+\alias{gs_edge_attr<-,GraphSpaceInterface-method}
 \title{Attribute utilities for GraphSpace objects}
 \usage{
-\S4method{gs_vertex_attr}{GraphSpace}(x, name, ..., value)
+\S4method{gs_vertex_attr}{GraphSpaceInterface}(x, name, value)
 
-\S4method{gs_vertex_attr}{GraphSpace}(x, name, ...) <- value
+\S4method{gs_vertex_attr}{GraphSpaceInterface}(x, name) <- value
 
-\S4method{gs_edge_attr}{GraphSpace}(x, name, ..., value)
+\S4method{gs_edge_attr}{GraphSpaceInterface}(x, name, value)
 
-\S4method{gs_edge_attr}{GraphSpace}(x, name, ...) <- value
+\S4method{gs_edge_attr}{GraphSpaceInterface}(x, name) <- value
 }
 \arguments{
 \item{x}{A \linkS4class{GraphSpace} class object}
 
 \item{name}{Name of the attribute.}
-
-\item{...}{Additional arguments passed to extraction methods.}
 
 \item{value}{Replacement value for the selected slot or attribute.}
 }
@@ -34,6 +32,11 @@ Access and modify individual components of a
 \linkS4class{GraphSpace} object. Selected \pkg{igraph} methods are
 applied to the internal graph representation and propagated to
 downstream components.
+}
+\details{
+Setting the \code{"name"} vertex attribute renames the nodes, by
+position, wherever node names are used (graph, edges, coordinates, feature
+data); names must be unique and non-missing.
 }
 \examples{
 library(RGraphSpace)
@@ -64,6 +67,9 @@ gs_vertex_attr(gs, "node_var1") <- rnorm(gs_vcount(gs))
 
 # Delete a vertex attribute
 gs_vertex_attr(gs, "node_var1") <- NULL
+
+# Rename nodes
+gs_vertex_attr(gs, "name") <- toupper(gs_vertex_attr(gs, "name"))
 
 # Access a specific edge attribute
 gs_edge_attr(gs, "edgeColor")

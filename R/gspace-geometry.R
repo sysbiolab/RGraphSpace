@@ -58,7 +58,7 @@
 #'  
 #' # normalizeGeometry(): shapes already in raw node coordinates,
 #' # realigned to the normalized node frame
-#' raw <- getGraphSpace(gs, "coords")
+#' raw <- gs@coords
 #' outlines <- sf::st_sfc(Map(sfshape_ngon, raw$x, raw$y, radius = 1))
 #' gs_geometry(gs, name = "outline") <- outlines
 #' gs <- normalizeGeometry(gs, name = "outline")
@@ -80,7 +80,7 @@
 #' @aliases normalizeGeometry
 #' @rdname geometry-methods
 #' @export
-setMethod("normalizeGeometry", "GraphSpace",
+setMethod("normalizeGeometry", "GraphSpaceInterface",
   function(gs,  name = "geometry", verbose = TRUE){
     
     gs <- updateGraphSpace(gs)
@@ -97,7 +97,7 @@ setMethod("normalizeGeometry", "GraphSpace",
           "i" = "Please run 'normalizeGraphSpace(gs)' first.") )
     }
     
-    valid_names <- .gs_geometry_cols(getGraphSpace(gs, "coords"))
+    valid_names <- .gs_geometry_cols(gs@coords)
     
     if(name %in% valid_names){
       gs <- .gs_geometry_normalize(gs, name = name, verbose = verbose)
@@ -114,7 +114,7 @@ setMethod("normalizeGeometry", "GraphSpace",
 #' @aliases fitGeometry
 #' @rdname geometry-methods
 #' @export
-setMethod("fitGeometry", "GraphSpace",
+setMethod("fitGeometry", "GraphSpaceInterface",
   function(gs, name = "geometry", use_node_size = TRUE, 
     persist= TRUE, verbose = TRUE){
     
@@ -127,7 +127,7 @@ setMethod("fitGeometry", "GraphSpace",
     .validate_gs_args("singleLogical", "persist", persist)
     .validate_gs_args("singleLogical", "verbose", verbose)
     
-    valid_names <- .gs_geometry_cols(getGraphSpace(gs, "nodes"))
+    valid_names <- .gs_geometry_cols(gs@nodes)
     
     if(name %in% valid_names){
       gs <- .gs_fit_geometry(gs, name, use_node_size, persist, verbose)
@@ -151,7 +151,6 @@ setMethod("fitGeometry", "GraphSpace",
   }
 }
 
-
 #-------------------------------------------------------------------------------
 #' @keywords internal
 .gs_geometry_normalize <- function(x, name = "geometry", 
@@ -165,8 +164,8 @@ setMethod("fitGeometry", "GraphSpace",
   
   centers <- sf::st_coordinates(sf::st_centroid(geometry))
   
-  fit_x <- lm(x$x ~ centers[, "X"])
-  fit_y <- lm(x$y ~ centers[, "Y"])
+  fit_x <- lm(x@nodes$x ~ centers[, "X"])
+  fit_y <- lm(x@nodes$y ~ centers[, "Y"])
   
   r_squared <- function(fit) {
     y <- fit$model[[1]]
@@ -204,7 +203,7 @@ setMethod("fitGeometry", "GraphSpace",
 .gs_fit_geometry <- function(x, name, use_node_size = TRUE,
   persist = TRUE, verbose = TRUE) {
 
-  if (use_node_size && anyNA(x$nodeSize)) {
+  if (use_node_size && anyNA(x@nodes$nodeSize)) {
     rlang::abort(
       "nodeSize contains NA; every node needs a size to fit geometry to.")
   }
@@ -223,7 +222,7 @@ setMethod("fitGeometry", "GraphSpace",
     )
     space <- if(.is_normalized(x)) 1 else max(diff(bounds$x), diff(bounds$y))
     npc_per_unit <- .gs_nsz_to_npc() # same constant geom_nodespace() itself uses
-    target_diam <- x$nodeSize * npc_per_unit * space
+    target_diam <- x@nodes$nodeSize * npc_per_unit * space
     current_diam <- .geometry_diameter(geom)
     
     zero_extent <- current_diam < 1e-9
@@ -282,7 +281,7 @@ setMethod("fitGeometry", "GraphSpace",
 #-------------------------------------------------------------------------------
 #' @keywords internal
 .add_node_geometry <- function(x, name, value, 
-  slots = c("coords&nodes","coords","nodes"), verbose = TRUE) {
+  slots = c("coords&nodes","coords","nodes"), scale = FALSE, verbose = TRUE) {
   
   slots <- rlang::arg_match(slots)
   
@@ -308,22 +307,15 @@ setMethod("fitGeometry", "GraphSpace",
       length(value), gs_vcount(x)))
   }
   
-  valid <- sf::st_is_valid(value)
-  n_bad <- sum(!valid | is.na(valid))
-  if (n_bad > 0) {
-    rlang::warn(
-      message = c(
-        sprintf("'%s' contains invalid geometries.", name),
-        "i" = sprintf("%d of %d geometries failed 'sf::st_is_valid()'.", 
-          n_bad, length(valid)),
-        "i" = "Downstream operations may error or behave unexpectedly.",
-        "*" = sprintf("Consider 'sf::st_make_valid(%s)' before assigning.", 
-          name)
-      )
-    )
-  }
+  # invalid geometries (e.g. self-intersecting outlines) are repaired
+  value <- .gs_make_geometry_valid(value, name)
   
   if(slots == "coords&nodes"){
+    # geometry given in the input frame (as node coordinates are): to the 
+    # raw frame, which the scale factor applies to
+    if (scale && gs_scale_factor(x) != 1) {
+      value <- .fast_affine_sfc(value, diag(gs_scale_factor(x), 2), c(0, 0))
+    }
     x@coords[[name]] <- value
     x@nodes[[name]] <- value 
   } else if(slots == "coords"){
@@ -333,6 +325,26 @@ setMethod("fitGeometry", "GraphSpace",
   }
   
   x
+}
+
+#-------------------------------------------------------------------------------
+# Invalid geometries (e.g. self-intersecting outlines) are repaired, with a 
+# message
+.gs_make_geometry_valid <- function(value, name) {
+  valid <- sf::st_is_valid(value)
+  n_bad <- sum(!valid | is.na(valid))
+  if (n_bad > 0) {
+    value <- sf::st_make_valid(value)
+    rlang::inform(sprintf("Geometry '%s': %d of %d repaired with %s.", 
+      name, n_bad, length(valid), "'sf::st_make_valid()'"))
+  }
+  # Mixed POLYGON/MULTIPOLYGON columns (sfc_GEOMETRY, e.g. after a repair) as
+  # MULTIPOLYGON: sf subsets single-type columns much faster
+  if (inherits(value, "sfc_GEOMETRY") && all(as.character(
+    sf::st_geometry_type(value)) %in% c("POLYGON", "MULTIPOLYGON"))) {
+    value <- sf::st_cast(value, "MULTIPOLYGON")
+  }
+  value
 }
 
 #-------------------------------------------------------------------------------

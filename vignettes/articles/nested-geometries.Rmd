@@ -34,7 +34,7 @@ This vignette assumes familiarity with [*SpatialExperiment*](https://www.biocond
 
 `r fontawesome::fa("exclamation-triangle", fill = "orange")` **Note:** If you are new to *SpatialExperiment*, we recommend reviewing the OSTA's [Xenium Workflow](https://bioconductor.org/books/release/OSTA/pages/img-workflow-xenium.html){target="_blank" rel="noopener"} before proceeding.
 
-**Computational requirement:**
+**Computational requirements:**
 
 * Hardware: Workstation with RAM ≥ 32 GB (≥ 64 GB for higher-resolution image levels)
 
@@ -46,7 +46,7 @@ This vignette assumes familiarity with [*SpatialExperiment*](https://www.biocond
 
 ```{r Check required versions, eval=TRUE, message=FALSE}
 # Check versions
-if (packageVersion("RGraphSpace") < "1.5.7"){
+if (packageVersion("RGraphSpace") < "1.5.8"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -88,7 +88,9 @@ We load the dataset with `readXenium()`, importing both the cell and nucleus seg
 localdir <- "path/to/data/directory"
 
 # Load data from 'localdir'
-sfe <- readXenium(localdir, segmentations = c("cell", "nucleus"), flip = "none")
+sfe <- readXenium(localdir, 
+  segmentations = c("cell", "nucleus"), 
+  flip = "none")
 
 # Assign unique symbols to rownames
 rownames(sfe) <-  make.unique(rowData(sfe)$Symbol)
@@ -105,7 +107,8 @@ The Xenium image is a four-channel fluorescence stack, where each channel captur
 
 # The downloaded image is an OME-TIFF pyramid consisting of four 
 # files, each containing multiple resolution levels
-bfi <- SpatialExperiment::getImg(sfe, image_id = "morphology_focus")
+bfi <- SpatialExperiment::getImg(sfe, 
+  image_id = "morphology_focus")
 
 # Check resolution levels: 
 # Smaller index = finer resolution (1L = full, 4L = coarse)
@@ -159,43 +162,47 @@ Convert the `SpatialFeatureExperiment` object into a `GraphSpace`.
 gs <- as.GraphSpace(sfe, assay = "counts")
 ```
 
-## Attach tissue image and geometries
+## Attach tissue image
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # Add tissue image
 gs_image(gs) <- r_spat
-
-# Add cell geometry 
-gs_geometry(gs, "cell_geometry") <- cellSeg(sfe)
-
-# Add nucleus geometry 
-gs_geometry(gs, "nucleus_geometry") <- nucSeg(sfe)
 ```
 
-Unlike datasets with pre-aligned image and coordinates, this Xenium data needs a pixel-per-micron scale factor to align the graph with the attached tissue image, converting between the node coordinates (in microns) and the image (in pixels). We derive this factor from the image's extent and dimensions: the square root of the pixel-to-micron area ratio gives pixels per micron.
+## Set the scale factor
+
+Unlike datasets with pre-aligned image and coordinates, the tissue image of this Xenium dataset comes in pixels at several resolutions (the pyramid levels shown above), so the node coordinates, in micrometers, must be rescaled to the extracted level.
+
+The extracted image keeps its physical extent, so *terra* reports the size of a pixel in micrometers; two alternative derivations are shown in [other scale factor options](#supp-scale-factor).
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
-# Image area in microns (from the spatial extent)
-e <- terra::ext(r_spat)
-area_microns <- (e$xmax - e$xmin) * (e$ymax - e$ymin)
+# Micrometers per image pixel, from the image resolution
+um_per_px <- terra::xres(r_spat)
 
-# Image area in pixels (nrow x ncol)
-d <- dim(r_spat)
-area_pixels <- (d[1] * d[2])
+# Image pixels per coordinate unit (coordinates are in micrometers)
+px_per_um <- 1 / um_per_px
+px_per_um
+#> [1] 0.5882353
 
-# Linear scale factor: pixels per micron
-lsf <- sqrt( area_pixels / area_microns )
-
-#-- this print shows lsf computed for 4L resolution
-#-- (see Xenium image load)
-lsf
-#> 0.5882353
-
-# Set the scale factor on the GraphSpace object
-gs_scale_factor(gs) <- lsf
+# Scale factor: image pixels per coordinate unit
+gs_scale_factor(gs) <- px_per_um
 ```
 
-## Normalize node and geometry coordinates
+## Set the physical unit
+
+Optionally, set the physical unit, used to draw scale bars. Xenium coordinates are already provided in micrometers ([Xenium output documentation](https://www.10xgenomics.com/support/software/xenium-onboard-analysis/1.9/analysis/outputs/xoa-output-understanding-outputs){target="_blank" rel="noopener"}).
+
+```{r , eval=FALSE, message=FALSE, results='hide'}
+# For this dataset, one coordinate unit is one micrometer
+gs_coords_unit(gs) <- c(um = 1) 
+
+# Equivalent shorthand:
+# gs_coords_unit(gs) <- "um"
+```
+
+See [defining coordinate units](physical-scales.html#defining-coordinate-units) for the general rule.
+
+# Normalize node and geometry coordinates
 
 Next, we examine the spatial boundaries of the nodes relative to the image. The node coordinates fall within the image dimensions.
 
@@ -208,8 +215,8 @@ gs
 #> | (v/n), unassigned_codeword_counts (v/n), deprecated_codeword_counts (v/n),
 #> | total_counts (v/n), cell_area (v/n), nucleus_area (v/n), sample_id (v/c),
 #> | arrowType (e/n)
-#> + node payload: 2 (cell_geometry, nucleus_geometry)
-#> + features: 541 (ABCC8, ACP5, ACTA2, ADH1C, ...)
+#> + geometry: 2 (cellSeg, nucSeg)
+#> + features: 541 (ABCC8, ACP5, ACTA2, ...) from counts
 #> + samples: 340837 (aaaadaba-1, aaaadgga-1, ...)
 #> + node spatial boundaries: raw graph
 #> | x: [12, 3915] (cols)
@@ -217,6 +224,8 @@ gs
 #> + image spatial boundaries: raw image
 #> | x: [1, 3924] (cols)
 #> | y: [1, 4278] (rows)
+#> + scale factor: 0.5882
+#> + coordinate unit: 1 um
 ```
 
 We normalize the node coordinates to the image space, with `norm.geometry = TRUE` so the cell and nucleus polygons are normalized alongside the nodes. We then rotate the object to match the orientation of the tissue image shown above.
@@ -226,7 +235,7 @@ We normalize the node coordinates to the image space, with `norm.geometry = TRUE
 # -- this may take a few secs due to the large number of geometries!
 gs <- normalizeGraphSpace(gs, mar = 0, norm.geometry = TRUE)
 
-# Rotate to match the tissue image orientation
+# Rotate to match the tissue image orientation shown above
 gs <- rotateGraphSpace(gs, clockwise = TRUE)
 ```
 
@@ -234,7 +243,7 @@ gs <- rotateGraphSpace(gs, clockwise = TRUE)
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # Inspect the data range
-# log2(range(gs[["fdata"]]) + 1)
+# log2(range(gs_fdata(gs)) + 1)
 
 # Set color palette and data range for use across plots
 cpal <- hcl.colors(100, palette = "Spectral", rev = T)
@@ -256,6 +265,7 @@ p <- ggplot(gs) +
     alpha = as.numeric(PIGR > 0)  ), size = 0.3, pch = 19) +
   scale_colour_continuous(palette = cpal, limits = data_range) +
   scale_alpha_identity() + my_theme +
+  annotation_gspace_scalebar(colour = "white") +
   annotate("rect", 
     xmin = 0.5, xmax = 0.8, 
     ymin = 0.3, ymax = 0.65, 
@@ -285,8 +295,10 @@ gs_image_maxpixels(gs)
 gs_crop1 <- cropGraphSpace(gs, 
   xmin = 0.5, xmax = 0.8, 
   ymin = 0.3, ymax = 0.65)
-gs_crop1 <- normalizeGraphSpace(gs_crop1, mar = 0, norm.geometry = TRUE)
-gs_crop1 <- rotateGraphSpace(gs_crop1, clockwise = TRUE)
+gs_crop1 <- normalizeGraphSpace(gs_crop1, 
+  mar = 0, norm.geometry = TRUE)
+gs_crop1 <- rotateGraphSpace(gs_crop1, 
+  clockwise = TRUE)
 ```
 
 Zooming further, a second box outlines a smaller region for a closer view.
@@ -299,6 +311,8 @@ p <- ggplot(gs_crop1) +
     alpha = as.numeric(PIGR > 0)), size = 0.7, pch = 19) +
   scale_colour_continuous(palette = cpal, limits = data_range) +
   scale_alpha_identity() + my_theme +
+  annotation_gspace_scalebar(box = TRUE, 
+    position = "topright") +
   annotate("rect", 
     xmin = 0.2, xmax = 0.5, 
     ymin = 0.6, ymax = 0.9, 
@@ -324,8 +338,10 @@ Crop to this smaller region.
 gs_crop2 <- cropGraphSpace(gs_crop1, 
   xmin = 0.2, xmax = 0.5, 
   ymin = 0.6, ymax = 0.9)
-gs_crop2 <- normalizeGraphSpace(gs_crop2, mar = 0, norm.geometry = TRUE)
-gs_crop2 <- rotateGraphSpace(gs_crop2, clockwise = TRUE)
+gs_crop2 <- normalizeGraphSpace(gs_crop2, 
+  mar = 0, norm.geometry = TRUE)
+gs_crop2 <- rotateGraphSpace(gs_crop2, 
+  clockwise = TRUE)
 ```
 
 At this resolution, the real cell segmentation boundaries can be drawn side-by-side with the corresponding tissue image, alongside the node centroids. In this plot, we can observe the high-definition tissue image on the left and its correct alignment with cell segmentation on the right. The RGB image features 'cytoplasm' in red, 'cell boundaries' in green, and 'nuclei' in blue.
@@ -333,14 +349,17 @@ At this resolution, the real cell segmentation boundaries can be drawn side-by-s
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 p1 <- ggplot(gs_crop2) + 
   annotation_gspace_image(gs_crop2, rgb_channels = c(3, 2, 1)) + 
-  my_theme
+    annotation_gspace_scalebar(box = TRUE, 
+    position = "topright") + my_theme
 
 p2 <- ggplot(gs_crop2) + 
-  geom_sf( aes(geometry = cell_geometry, fill = log2(PIGR + 1) ), 
+  geom_sf( aes(geometry = cellSeg, fill = log2(PIGR + 1) ), 
     colour = adjustcolor("white", 1)) +
   geom_nodespace(colour = "black", size = 0.1, pch = 19) +
   scale_fill_continuous(palette = cpal, limits = data_range) +
-  my_theme + annotate("rect", 
+  annotation_gspace_scalebar(box = TRUE, 
+    position = "topright") + my_theme + 
+  annotate("rect", 
     xmin = 0.2, xmax = 0.7, 
     ymin = 0.2, ymax = 0.7, 
     fill = NA, colour = "red4", 
@@ -350,8 +369,8 @@ p1 + p2
 ```
 
 ```{r spe2_seg3.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
-ggsave(filename = "./vignettes/articles/figs_dev/spe2_seg3.png",
-  height=5.4, width=10, units="in", device="png", dpi=200, plot=p1 + p2)
+# ggsave(filename = "./vignettes/articles/figs_dev/spe2_seg3.png",
+#   height=5.4, width=10, units="in", device="png", dpi=200, plot=p1 + p2)
 ```
 
 ```{r spe2_seg3, echo=FALSE, out.width = '100%', purl=FALSE}
@@ -372,15 +391,17 @@ Finally, we reach a zoom level that allows us to examine subcellular structures 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 p1 <- ggplot(gs_crop3) + 
   annotation_gspace_image(gs_crop3, rgb_channels = c(3, 2, 1)) + 
-  my_theme
+  annotation_gspace_scalebar(box = TRUE, 
+    position = "topright") + my_theme
 
 p2 <- ggplot(gs_crop3) + 
-  geom_sf( aes(geometry = cell_geometry, 
+  geom_sf( aes(geometry = cellSeg, 
     fill = log2(PIGR + 1) ), colour = "white") +
-  geom_sf( aes(geometry = nucleus_geometry), 
+  geom_sf( aes(geometry = nucSeg), 
     fill = adjustcolor("black", 0.5), colour = NA) +
-  scale_fill_continuous(palette = cpal, limits = data_range) +
-  my_theme
+  scale_fill_continuous(palette = cpal, limits = data_range) + 
+  annotation_gspace_scalebar(position = "topright", 
+    box = element_rect(fill = "white")) + my_theme
 
 p1 + p2
 ```
@@ -421,15 +442,16 @@ subgs_crop3 <- gs_add_edges(subgs_crop3, value = edges)
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # Add the subgraph as a new layer with its own graphical representation
 p <- ggplot(gs_crop3) + 
-  geom_sf(aes(geometry = cell_geometry,
+  geom_sf(aes(geometry = cellSeg,
     fill = log2(PIGR + 1) ), colour = "white") +
-  geom_sf(aes(geometry = nucleus_geometry), alpha = 0.1,
+  geom_sf(aes(geometry = nucSeg), alpha = 0.1,
     fill = adjustcolor("black", 0.5), colour = NA) +
   geom_edgespace(data = subgs_crop3, colour = "black", 
     curve = 0.3, lwd = 0.8, lty = "21", arrow_size = 1) +
   scale_fill_continuous(palette = adjustcolor(cpal, 0.5), 
     limits = data_range) +
-  my_theme
+  annotation_gspace_scalebar(box = TRUE, 
+    position = "topright") + my_theme
 
 p
 ```
@@ -443,7 +465,50 @@ p
 knitr::include_graphics("figs_dev/spe2_seg5.png")
 ```
 
-This deliberately naive example illustrates one possible approach to downstream graph manipulation. The edges have no biological meaning and are included solely to demonstrate how a graph can be modified at this later stage of the pipeline (see [*GraphSpace accessors*](graphspace-accessors.html) for an overview of the available graph transformations).
+This deliberately naive example illustrates one possible approach to downstream graph manipulation. The edges have no biological meaning and are included solely to demonstrate how a graph can be modified at this later stage of the pipeline (see [*GraphSpace accessors*](graphspace-accessors.html) for an overview of the available graph transformations). For edges with a biological meaning, inferred from cell-cell communication, see [*spatial-roi-analysis*](spatial-roi-analysis.html).
+
+# Other scale factor options {#supp-scale-factor}
+
+The scale factor used in [set the scale factor](#set-the-scale-factor) can also be derived in two other ways, which give the same value.
+
+**From the Xenium manifest**: the `experiment.xenium` file records the pixel size of the full-resolution image; each pyramid level halves the resolution, doubling the pixel size.
+
+```{r , eval=FALSE, message=FALSE, results='hide'}
+# Extract the experiment manifest
+xe_manifest <- jsonlite::fromJSON(file.path(localdir, "experiment.xenium"))
+
+# Check the image pixel size (full resolution, in micrometers)
+xe_manifest$pixel_size
+#> [1] 0.2125
+
+# Set the pyramid level used in toSpatRasterImage()
+level <- 4
+
+# Pixel size at that level, in micrometers
+um_per_px <- xe_manifest$pixel_size * 2^(level - 1)
+
+# Pixels per micrometer
+px_per_um <- 1 / um_per_px
+px_per_um
+#> [1] 0.5882353
+```
+
+**From the image area**: the image area can be measured in two ways, in square micrometers from the image's physical extent, and in pixels from its dimensions. Their ratio is the number of pixels per square micrometer, so its square root gives the number of pixels per micrometer.
+
+```{r , eval=FALSE, message=FALSE, results='hide'}
+# Image area in square micrometers, from the physical extent
+e <- terra::ext(r_spat)
+area_um2 <- (e$xmax - e$xmin) * (e$ymax - e$ymin)
+
+# Image area in pixels, from the dimensions (rows x columns)
+d <- dim(r_spat)
+area_px <- d[1] * d[2]
+
+# Pixels per micrometer: square root of pixels per square micrometer
+px_per_um <- sqrt(area_px / area_um2)
+px_per_um
+#> [1] 0.5882353
+```
 
 # Session information
 

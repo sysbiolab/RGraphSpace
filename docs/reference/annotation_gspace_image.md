@@ -27,7 +27,7 @@ annotation_gspace_image(
   - A
     [`GraphSpace`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-methods.md)
     object — the image is extracted via
-    [`gs_image`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md).
+    [`gs_image`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-image.md).
 
   - A
     [`SpatRaster`](https://rspatial.github.io/terra/reference/SpatRaster-class.html))
@@ -90,7 +90,7 @@ resolved.
 ## See also
 
 [`annotation_raster`](https://ggplot2.tidyverse.org/reference/annotation_raster.html),
-[`gs_image`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md),
+[`gs_image`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-image.md),
 [`geom_nodespace`](https://sysbiolab.github.io/RGraphSpace/reference/geom_nodespace.md),
 [`geom_edgespace`](https://sysbiolab.github.io/RGraphSpace/reference/geom_edgespace.md)
 

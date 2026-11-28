@@ -7,7 +7,53 @@ methods::setOldClass("tbl_graph")
 methods::setOldClass("gs_graph")
 
 #-------------------------------------------------------------------------------
+#' @title GraphSpaceInterface: virtual class for graph-space objects
+#'
+#' @description Virtual class defining the slots and methods of the GraphSpace
+#' interface, shared by \code{\link{GraphSpace}} and its extensions in other
+#' packages. It defines no base R methods (e.g. \code{$}, \code{[},
+#' \code{names}), leaving them to each subclass. The \code{fdata} slot 
+#' takes any numeric matrix-like object (features x nodes), e.g. a 
+#' \code{Matrix}, a \code{matrix} or a \code{DelayedMatrix}.
+#'
+#' @slot nodes,edges,graph,image,canvas,fdata,coords,pars,misc,uuid See
+#' \code{\link{GraphSpace-class}}.
+#' @aliases GraphSpaceInterface-class
+#' @return A virtual S4 class.
+#' @importClassesFrom Matrix Matrix dgeMatrix
+#' @exportClass GraphSpaceInterface
+setClass("GraphSpaceInterface",
+  contains = "VIRTUAL",
+  slots = c(
+    nodes = "data.frame",
+    edges = "data.frame",
+    graph = "igraph",
+    image = "ANY",
+    canvas = "ANY",
+    fdata = "ANY",
+    coords = "data.frame",
+    pars = "list",
+    misc = "list",
+    uuid = "character"
+  ),
+  prototype = list(
+    nodes = data.frame(),
+    edges = data.frame(),
+    graph = igraph::make_empty_graph(),
+    image = as.raster(matrix()),
+    canvas = as.raster(matrix()),
+    fdata = methods::new("dgeMatrix"),
+    coords = data.frame(),
+    pars = list(),
+    misc = list(),
+    uuid = character()
+  )
+)
+
+#-------------------------------------------------------------------------------
 #' @title GraphSpace: An S4 class for igraph objects
+#'
+#' @description Extends \code{\link{GraphSpaceInterface-class}}.
 #'
 #' @slot nodes A data frame containing node coordinates, attributes, and metadata.
 #' @slot edges  A data frame containing edge relationships and attributes.
@@ -37,36 +83,30 @@ methods::setOldClass("gs_graph")
 #' @section Constructor:
 #' see \code{\link{GraphSpace}} constructor.
 #' @import igraph
-#' @importClassesFrom Matrix Matrix dgeMatrix
 #' @exportClass GraphSpace
 setClass("GraphSpace",
-  slots = c(
-    nodes = "data.frame",
-    edges = "data.frame",
-    graph = "igraph",
-    image = "ANY",
-    canvas = "ANY",
-    fdata = "Matrix",
-    coords = "data.frame",
-    pars = "list",
-    misc = "list",
-    uuid = "character"
-  ),
-  prototype = list(
-    nodes = data.frame(),
-    edges = data.frame(),
-    graph = igraph::make_empty_graph(),
-    image = as.raster(matrix()), 
-    canvas = as.raster(matrix()), 
-    fdata = methods::new("dgeMatrix"),
-    coords = data.frame(),
-    pars = list(),
-    misc = list(),
-    uuid = character()
-  )
+  contains = "GraphSpaceInterface"
 )
 
-setValidity("GraphSpace", function(object) {
+#-------------------------------------------------------------------------------
+#' Build-time node and edge data for ggplot
+#'
+#' Internal class. \code{fortify.GraphSpaceInterface()} attaches it to the
+#' plot data, holding only the slots read when a plot is built (shared
+#' with the GraphSpace object, not copied).
+#'
+#' @name GraphSpaceRender-internal
+#' @keywords internal
+NULL
+
+#' @rdname GraphSpaceRender-internal
+setClass("GraphSpaceRender",
+  slots = c(nodes = "data.frame", edges = "data.frame",
+    fdata = "ANY", pars = "list", uuid = "character"))
+
+#-------------------------------------------------------------------------------
+# Slot checks only (no methods), as subclasses may define their own
+setValidity("GraphSpaceInterface", function(object) {
   
   errors <- character()
   
@@ -82,8 +122,10 @@ setValidity("GraphSpace", function(object) {
     errors <- c(errors, "'@edges' slot must be a data.frame.")
   }
   
-  if (!is(object@fdata, "Matrix")) {
-    errors <- c(errors, "'@fdata' slot must be a Matrix object.")
+  # Any numeric matrix-like object (e.g. Matrix, matrix, DelayedMatrix)
+  if (!.gs_is_feature_matrix(object@fdata)) {
+    errors <- c(errors, paste("'@fdata' slot must be a numeric matrix-like",
+      "object (e.g. Matrix, matrix, DelayedMatrix)."))
   }
   
   if (nrow(object@fdata) > 0 && is.null(rownames(object@fdata))) {
@@ -106,11 +148,14 @@ setValidity("GraphSpace", function(object) {
     errors <- c(errors, "'@coords' slot must have column names.")
   }
   
-  # fdata <-> nodes consistency
-  if (nrow(object@nodes) > 0 && nrow(object@fdata) > 0) {
-    if (!identical(rownames(object@nodes), rownames(object@fdata))) {
+  # fdata <-> nodes consistency (features x nodes)
+  if (.gs_fdata_transposed(object)) {
+    errors <- c(errors, paste("Outdated feature data, stored as nodes x",
+      "features; run 'updateGraphSpace(x)' to migrate the object."))
+  } else if (nrow(object@nodes) > 0 && ncol(object@fdata) > 0) {
+    if (!identical(rownames(object@nodes), colnames(object@fdata))) {
       errors <- c(errors, 
-        "Row names in '@fdata' slot must match row names in '@nodes' slot.")
+        "Column names in '@fdata' slot must match row names in '@nodes' slot.")
     }
   }
   
@@ -184,6 +229,29 @@ setValidity("GraphSpace", function(object) {
 })
 
 #-------------------------------------------------------------------------------
+# Validates the GraphSpace parts only. validObject() on an extension (e.g.
+# GraphSpaceExperiment) also checks all its other parts, which can be slow
+# on large objects and adds nothing after a GraphSpace edit
+.gs_validate <- function(x) {
+  res <- methods::getValidity(methods::getClassDef("GraphSpaceInterface"))(x)
+  if (!isTRUE(res)) {
+    rlang::abort(c(sprintf("Invalid '%s' object.", class(x)[1]), res))
+  }
+  invisible(x)
+}
+
+#-------------------------------------------------------------------------------
+# Matrix-like feature data: 2 dimensions, numeric or logical values
+# (type read from an empty slice, so on-disk data are not read)
+.gs_is_feature_matrix <- function(x) {
+  if (length(dim(x)) != 2L || is.data.frame(x) || inherits(x, "DataFrame")) {
+    return(FALSE)
+  }
+  v <- as.matrix(x[0L, 0L, drop = FALSE])
+  is.numeric(v) || is.logical(v)
+}
+
+#-------------------------------------------------------------------------------
 # A valid image source under the 'ANY'-typed @image/@canvas slots.
 .gs_valid_image_source <- function(x) {
   is.null(x) || inherits(x, "raster") || inherits(x, "SpatRaster")
@@ -194,6 +262,23 @@ setValidity("GraphSpace", function(object) {
   if (is.null(x)) return(FALSE)
   d <- dim(x)
   !is.null(d) && prod(d) > 1
+}
+
+#-------------------------------------------------------------------------------
+# Parts of an extension that the extending class manages itself
+.gs_abort_extension <- function(x, what) {
+  rlang::abort(c(sprintf("%s of a '%s' object are set by that class.", what, 
+    class(x)[1]), "i" = "See the documentation of that class."))
+}
+
+#-------------------------------------------------------------------------------
+# Feature data extended in memory must be a Matrix or matrix (not on disk)
+.gs_abort_fixed_fdata <- function(x) {
+  if (.has_fdata(x) && !is(x@fdata, "Matrix") && !is.matrix(x@fdata)) {
+    rlang::abort(c(sprintf("Feature data stored as '%s' can't be extended.", 
+      class(x@fdata)[1]), "i" = paste("Convert them first, e.g.", 
+        "`gs_fdata(x) <- as(gs_fdata(x), \"CsparseMatrix\")`.")))
+  }
 }
 
 #-------------------------------------------------------------------------------
@@ -253,6 +338,12 @@ setMethod("updateGraphSpace", "GraphSpace", function(x, verbose = TRUE) {
   .update_gs(x, verbose = verbose)
 })
 
+# Extensions of GraphSpaceInterface manage their own updates
+#' @rdname updateGraphSpace
+#' @export
+setMethod("updateGraphSpace", "GraphSpaceInterface",
+  function(x, verbose = TRUE) x)
+
 #' @keywords internal
 .update_gs <- function(gs, verbose = TRUE) {
 
@@ -260,7 +351,7 @@ setMethod("updateGraphSpace", "GraphSpace", function(x, verbose = TRUE) {
   missing_slots <- new_slots[!sapply(new_slots, function(s) .hasSlot(gs, s))]
   
   if (length(missing_slots) == 0){
-    return(gs)
+    return(.gs_fdata_upgrade(gs, verbose))
   }
   
   reset_image_fdata <- .has_image(gs) || .has_fdata(gs)
@@ -330,6 +421,7 @@ setMethod("updateGraphSpace", "GraphSpace", function(x, verbose = TRUE) {
   if(!reset_image_fdata){
     if (.hasSlot(gs, "image")) x@image <- gs@image
     if (.hasSlot(gs, "fdata")) x@fdata <- gs@fdata
+    x <- .gs_fdata_upgrade(x, verbose = FALSE)
   }
   
   # Reset and denormalize, from @graph to @coords
@@ -345,8 +437,9 @@ setMethod("updateGraphSpace", "GraphSpace", function(x, verbose = TRUE) {
 #' @keywords internal
 .check_outdated_gs <- function(gs, slots = NULL, type = c("warn", "abort")) {
   
-  if(is.null(slots))  slots <- slotNames(new("GraphSpace"))
-  
+  if(is.null(slots))  slots <- slotNames("GraphSpace")
+  slots <- intersect(slots, slotNames(class(gs)))
+
   type <- rlang::arg_match(type)
   
   check <- vapply(slots, function(s) .hasSlot(gs, s), logical(1))
@@ -369,6 +462,13 @@ setMethod("updateGraphSpace", "GraphSpace", function(x, verbose = TRUE) {
     if (type == "abort") rlang::abort(msg) else rlang::warn(msg)
   }
   
+  if ("fdata" %in% slots && all(check) && .gs_fdata_transposed(gs)) {
+    msg <- c("x" = "Outdated feature data, stored as nodes x features.",
+      "i" = "Run 'updateGraphSpace(x)' to migrate the object.")
+    if (type == "abort") rlang::abort(msg) else rlang::warn(msg)
+    return(invisible(FALSE))
+  }
+  
   invisible(all(check))
 }
 
@@ -378,17 +478,25 @@ setGeneric("summary", function(object, ...) standardGeneric("summary"))
 #-------------------------------------------------------------------------------
 #' @title Summarise a GraphSpace object
 #'
-#' @description Prints a structured summary of a \code{GraphSpace} object,
-#' including graph topology, optional feature data, and spatial boundaries
-#' for nodes and, when present, the background image.
+#' @description Prints a structured summary of a \code{GraphSpace} object:
+#' the graph topology and attributes, node payloads and geometries, feature 
+#' data, and the spatial boundaries of the nodes and, when present, of the 
+#' background image.
 #'
-#' Node boundaries are always drawn from \code{@graph} (original pixel
-#' coordinates, never modified). Image boundaries reflect \code{@canvas}
-#' after normalization with \code{image.space = TRUE}, and \code{@image}
-#' otherwise. When normalized, both boundary lines show the source range
-#' and \code{[0,1]} target to make the transformation explicit.
+#' Node boundaries show the raw coordinates, after the scale factor. Image 
+#' boundaries reflect \code{@canvas} after normalization with 
+#' \code{image.space = TRUE}, and \code{@image} otherwise. When normalized, 
+#' both boundary lines show the source range and \code{[0,1]} target to make 
+#' the transformation explicit. The scale factor and the coordinate unit are 
+#' shown when set.
+#' 
+#' With \code{brief = TRUE}, a few lines with what plots can use (node 
+#' attributes, geometries, payloads, coordinates and image), as shown by 
+#' classes that extend \code{\link{GraphSpaceInterface-class}}.
 #'
-#' @param object A \code{GraphSpace} object.
+#' @param object A \code{GraphSpace} object, or an object of a class that 
+#' extends \code{\link{GraphSpaceInterface-class}}.
+#' @param brief If \code{TRUE}, a short summary.
 #' @param ... Currently unused; present for S4 generic compatibility.
 #'
 #' @return Invisibly returns \code{object}, allowing the call to be used inside
@@ -405,10 +513,23 @@ setGeneric("summary", function(object, ...) standardGeneric("summary"))
 #' gs
 #'
 #' @importFrom igraph print.igraph
-#' @aliases summary,GraphSpace-method
+#' @aliases summary,GraphSpaceInterface-method
 #' @exportMethod summary
-setMethod("summary", "GraphSpace",
-  function(object, ...) {
+setMethod("summary", "GraphSpaceInterface",
+  function(object, brief = FALSE, ...) {
+    
+    if (brief) {
+      
+      .gs_brief_summary(object)
+      
+      .node_coord_summary(object)
+      
+      .image_coord_summary(object)
+      
+      .unit_summary(object)
+      
+      return(invisible(object))
+    }
     
     igraph::print.igraph(object@graph, full = FALSE)
     
@@ -419,6 +540,8 @@ setMethod("summary", "GraphSpace",
     .node_coord_summary(object)
     
     .image_coord_summary(object)
+    
+    .unit_summary(object)
     
     .check_outdated_gs(object)
     
@@ -442,10 +565,17 @@ setMethod("show", "GraphSpace",
 .payload_summary <- function(object){
   # attributes that live only in @nodes (not on the graph, e.g. list payloads)
   node_only <- setdiff(colnames(object@nodes),
-    c(igraph::vertex_attr_names(object@graph), "vertex"))
-  if (length(node_only) > 0) {
-    cat("+ node payload: ", length(node_only),
-      " (", .gs_preview(node_only), ")\n", sep = "")
+    c(igraph::vertex_attr_names(object@graph), .gs_protected_node_cols()))
+  # geometry columns are reported on their own line
+  geoms <- intersect(node_only, .gs_geometry_cols(object@nodes))
+  payloads <- setdiff(node_only, geoms)
+  if (length(payloads) > 0) {
+    cat("+ payload: ", length(payloads),
+      " (", .gs_preview(payloads), ")\n", sep = "")
+  }
+  if (length(geoms) > 0) {
+    cat("+ geometry: ", length(geoms),
+      " (", .gs_preview(geoms), ")\n", sep = "")
   }
 }
 
@@ -453,14 +583,43 @@ setMethod("show", "GraphSpace",
 #' @keywords internal
 .fdata_summary <- function(object){
   if (.hasSlot(object, "fdata")) {
-    nfeat <- ncol(object@fdata)
+    nfeat <- nrow(object@fdata)
     if (nfeat > 0) {
-      feat <- .gs_preview(colnames(object@fdata))
-      cat("+ features: ", nfeat, " (", feat, ")\n", sep = "")
-      nsamp <- nrow(object@fdata)
-      samp <- .gs_preview(rownames(object@fdata), 2)
+      feat <- .gs_preview(rownames(object@fdata), 3)
+      fs <- gs_fdata_type(object)
+      src <- if (!is.null(fs)) paste0(" from ", fs) else ""
+      cat("+ features: ", nfeat, " (", feat, ")", src, "\n", sep = "")
+      nsamp <- ncol(object@fdata)
+      samp <- .gs_preview(colnames(object@fdata), 2)
       cat("+ samples: ", nsamp, " (", samp, ")\n", sep = "")
     }
+  }
+}
+
+#-------------------------------------------------------------------------------
+# '@fdata' as stored before features x nodes (nodes x features): node names
+# in rows, not in columns
+.gs_fdata_transposed <- function(gs) {
+  .has_fdata(gs) && identical(rownames(gs@fdata), rownames(gs@nodes)) &&
+    !identical(colnames(gs@fdata), rownames(gs@nodes))
+}
+
+.gs_fdata_upgrade <- function(gs, verbose = TRUE) {
+  if (!.gs_fdata_transposed(gs)) return(gs)
+  gs@fdata <- Matrix::t(gs@fdata)
+  if (verbose) rlang::inform("Feature data updated to features x nodes.")
+  gs
+}
+
+#-------------------------------------------------------------------------------
+#' @keywords internal
+.unit_summary <- function(object) {
+  k <- object@pars$scale.factor %||% 1
+  if (k != 1) cat("+ scale factor: ", format(signif(k, 4)), "\n", sep = "")
+  m <- object@pars$coord.unit
+  if (!is.null(m)) {
+    cat("+ coordinate unit: ", format(signif(m$value, 4)), " ", m$unit, 
+      "\n", sep = "")
   }
 }
 
@@ -538,6 +697,28 @@ setMethod("show", "GraphSpace",
     l <- list(x = c(NaN,NaN), y = c(NaN,NaN))
   }
   l
+}
+
+#-------------------------------------------------------------------------------
+#' @keywords internal
+.gs_brief_summary <- function(object) {
+  .line <- function(label, values) {
+    if (length(values) == 0) return(invisible())
+    shown <- if (length(values) > 4) c(values[1:3], "...") else values
+    cat(sprintf("%s(%d): %s\n", label, length(values), 
+      paste(shown, collapse = " ")))
+  }
+  cat(sprintf("+ graph: %d nodes, %d edges\n", igraph::vcount(object@graph),
+    igraph::ecount(object@graph)))
+  .line("+ node attributes", 
+    setdiff(igraph::vertex_attr_names(object@graph), "name"))
+  node_only <- setdiff(colnames(object@nodes),
+    c(igraph::vertex_attr_names(object@graph), .gs_protected_node_cols()))
+  geoms <- intersect(node_only, .gs_geometry_cols(object@nodes))
+  .line("+ geometries", geoms)
+  .line("+ payloads", setdiff(node_only, geoms))
+  fs <- gs_fdata_type(object)
+  if (!is.null(fs)) cat(sprintf("+ feature source: %s\n", fs))
 }
 
 #-------------------------------------------------------------------------------

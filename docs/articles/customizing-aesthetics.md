@@ -1,12 +1,12 @@
 # Customizing Aesthetics
 
 \
-**Package**: RGraphSpace 1.5.7
+**Package**: RGraphSpace 1.5.8
 
 ``` r
 
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.7"){
+if (packageVersion("RGraphSpace") < "1.5.8"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -97,7 +97,7 @@ gs <- GraphSpace(gtoy2)
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH 9f3b311 UN-- 90 329 -- 
+#> IGRAPH 0ca98ea UN-- 90 329 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | arrowType (e/c), edge_var (e/n)
@@ -194,7 +194,7 @@ ggplot(data = gs) +
 
 ## Session information
 
-    #> R version 4.6.1 (2026-06-24)
+    #> R version 4.6.2 (2026-10-29)
     #> Platform: x86_64-pc-linux-gnu
     #> Running under: Ubuntu 24.04.5 LTS
     #> 
@@ -217,23 +217,26 @@ ggplot(data = gs) +
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] ggnewscale_0.5.2  igraph_2.3.4      RGraphSpace_1.5.7 ggplot2_4.0.3    
+    #> [1] ggnewscale_0.5.2  igraph_2.3.4      RGraphSpace_1.5.8 ggplot2_4.0.4    
     #> 
     #> loaded via a namespace (and not attached):
-    #>  [1] sass_0.4.10        generics_0.1.4     tidyr_1.3.2        lattice_0.23-1    
-    #>  [5] digest_0.6.39      magrittr_2.0.5     evaluate_1.0.5     grid_4.6.1        
-    #>  [9] RColorBrewer_1.1-3 fastmap_1.2.0      jsonlite_2.0.0     Matrix_1.7-6      
-    #> [13] ggrastr_1.0.2      purrr_1.2.2        viridisLite_0.4.3  scales_1.4.0      
-    #> [17] textshaping_1.0.5  jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0       
-    #> [21] tidygraph_1.3.1    withr_3.0.3        cachem_1.1.0       yaml_2.3.12       
-    #> [25] otel_0.2.0         ggbeeswarm_0.7.3   tools_4.6.1        dplyr_1.2.1       
-    #> [29] vctrs_0.7.3        R6_2.6.1           lifecycle_1.0.5    fs_2.1.0          
-    #> [33] htmlwidgets_1.6.4  vipor_0.4.7        ragg_1.5.2         pkgconfig_2.0.3   
-    #> [37] beeswarm_0.4.0     desc_1.4.3         pkgdown_2.2.0      pillar_1.11.1     
-    #> [41] bslib_0.11.0       gtable_0.3.6       glue_1.8.1         systemfonts_1.3.2 
-    #> [45] xfun_0.59          tibble_3.3.1       tidyselect_1.2.1   rstudioapi_0.19.0 
-    #> [49] knitr_1.51         dichromat_2.0-1    farver_2.1.2       htmltools_0.5.9   
-    #> [53] rmarkdown_2.32     labeling_0.4.3     compiler_4.6.1     S7_0.2.2
+    #>  [1] sass_0.5.0         generics_0.1.4     tidyr_1.3.2        class_7.3-24      
+    #>  [5] KernSmooth_2.23-27 lattice_0.23-1     digest_0.6.39      magrittr_2.0.5    
+    #>  [9] evaluate_1.0.5     grid_4.6.2         RColorBrewer_1.1-3 fastmap_1.2.0     
+    #> [13] jsonlite_2.0.0     Matrix_1.7-6       e1071_1.7-17       ggrastr_1.0.3     
+    #> [17] DBI_1.3.0          purrr_1.2.2        viridisLite_0.4.3  scales_1.4.0      
+    #> [21] textshaping_1.1.0  jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0       
+    #> [25] units_1.0-1        tidygraph_1.3.1    withr_3.0.3        cachem_1.1.0      
+    #> [29] yaml_2.3.12        otel_0.3.0         ggbeeswarm_0.7.3   tools_4.6.2       
+    #> [33] dplyr_1.2.1        vctrs_0.7.3        R6_2.6.1           proxy_0.4-29      
+    #> [37] classInt_0.4-11    lifecycle_1.0.5    fs_2.1.0           htmlwidgets_1.6.4 
+    #> [41] vipor_0.4.7        ragg_1.5.2         pkgconfig_2.0.3    beeswarm_0.4.0    
+    #> [45] desc_1.4.3         pkgdown_2.2.1      pillar_1.11.1      bslib_0.12.0      
+    #> [49] gtable_0.3.6       Rcpp_1.1.2         glue_1.8.1         sf_1.1-3          
+    #> [53] systemfonts_1.3.4  xfun_0.62          tibble_3.3.1       tidyselect_1.2.1  
+    #> [57] rstudioapi_0.19.0  knitr_1.52         dichromat_2.0-1    farver_2.1.2      
+    #> [61] htmltools_0.5.9    labeling_0.4.3     rmarkdown_2.32     compiler_4.6.2    
+    #> [65] S7_1.0.0
 
 ## References
 

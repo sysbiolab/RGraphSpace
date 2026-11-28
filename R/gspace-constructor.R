@@ -25,6 +25,7 @@
   coords <- nodes[, c("x", "y")]
   geom_cols <- .gs_geometry_cols(nodes)
   for (col in geom_cols) {
+    nodes[[col]] <- .gs_make_geometry_valid(nodes[[col]], col)
     coords[[col]] <- nodes[[col]]
   }
   

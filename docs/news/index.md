@@ -1,5 +1,18 @@
 # Changelog
 
+## RGraphSpace 1.5.8
+
+- New virtual GraphSpaceInterface class, extended by GraphSpace
+- Coercion from SingleCellExperiment and SummarizedExperiment
+- Reverse to SpatialExperiment, SingleCellExperiment, and Seurat
+- Support for physical units in graph coordinates
+- Support for nested data frames as node payloads
+- Support for extraction operators
+- Support for .data\[\[name\]\] in aesthetics
+- Transposed [@fdata](https://github.com/fdata) slot to align with
+  conventions
+- Improved graph-related accessors
+
 ## RGraphSpace 1.5.7
 
 CRAN release: 2026-10-09

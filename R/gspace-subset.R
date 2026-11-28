@@ -20,13 +20,15 @@
 #'     (\code{gs_subset_nodes()} only; edges are identified by
 #'     integer position or predicate, not by name).
 #'   \item An \strong{integer} vector of positional indices into the
-#'     node or edge table.
+#'     node or edge table. With names or positions, nodes follow 
+#'     the given order.
 #'   \item A \strong{logical} vector whose length must match the number
 #'     of nodes or edges, respectively.
 #'   \item An \strong{unquoted predicate} evaluated against the node or
 #'     edge data frame using data masking, such as \code{nodeSize > 5}
 #'     or \code{weight > 0.5}. Column names from the relevant table are
-#'     available directly as variables inside the expression.
+#'     available directly as variables inside the expression, including
+#'     nested tables and an extension's node data, as in \code{aes()}.
 #' }
 #'
 #' @details
@@ -66,8 +68,8 @@
 #'
 #' # Create a directed star graph with numeric attributes
 #' g <- make_star(10, mode = "out")
-#' V(g)$nodeSize <- runif(vcount(g), 1, 10)
-#' E(g)$weight   <- runif(ecount(g), 0, 1)
+#' V(g)$nodeSize <- seq(10, 1, length.out = vcount(g))
+#' E(g)$weight   <- seq(0.9, 0.1, length.out = ecount(g))
 #' gs <- GraphSpace(g)
 #' gs <- normalizeGraphSpace(gs)
 #'
@@ -118,7 +120,7 @@ NULL
 #' @export
 gs_subset_nodes <- function(x, i) {
   
-  if (!inherits(x, "GraphSpace")) {
+  if (!inherits(x, "GraphSpaceInterface")) {
     rlang::abort("'x' must be a GraphSpace object.")
   }
   
@@ -132,9 +134,14 @@ gs_subset_nodes <- function(x, i) {
   }
   
   i_quo <- rlang::enquo(i)
-  fvars <- all.vars(rlang::quo_get_expr(i_quo))
+  fvars <- .gs_expr_vars(i_quo)
   nodes <- gs_nodes(x, vars = fvars)
-  idx <- .resolve_gs_index(i_quo, data = nodes, what = "node")
+  
+  # Filters see the same node data as aes(), including an extension's
+  # (e.g. colData() in GraphSpaceExperiment)
+  if (length(fvars)) nodes <- .gs_add_render_data(x, nodes)
+  
+  idx <- .resolve_gs_index(i_quo, data = .flatten_nested(nodes), what = "node")
   
   # Nothing to do when every node survives in the same order
   if (length(idx) == nrow(nodes) && all(idx == seq_len(nrow(nodes)))) {
@@ -159,7 +166,7 @@ gs_subset_nodes <- function(x, i) {
   # left untouched; surviving nodes retain their current coordinates.
   x <- .trim_graph_space(x, nodes_kept)
   
-  validObject(x)
+  .gs_validate(x)
   
   x
   
@@ -170,7 +177,7 @@ gs_subset_nodes <- function(x, i) {
 #' @export
 gs_subset_edges <- function(x, i) {
 
-  if (!inherits(x, "GraphSpace")) {
+  if (!inherits(x, "GraphSpaceInterface")) {
     rlang::abort("'x' must be a GraphSpace object.")
   }
 
@@ -232,7 +239,7 @@ gs_subset_edges <- function(x, i) {
   x@edges <- .build_edges(gg)
   x@graph <- gg
     
-  validObject(x)
+  .gs_validate(x)
   
   x
 
@@ -389,6 +396,11 @@ gs_subset_edges <- function(x, i) {
   
   # Re-map vertex index
   nodes$vertex <- seq_len(nrow(nodes))
+  # nested tables now follow the kept nodes: drop their old row positions
+  for (col in names(nodes)[vapply(nodes, function(v) length(dim(v)) == 2L, 
+    logical(1))]) {
+    rownames(nodes[[col]]) <- NULL
+  }
   gs@nodes <- nodes
   
   # Update graph vertices; incident edges are removed with them
@@ -412,13 +424,14 @@ gs_subset_edges <- function(x, i) {
     gs@coords <- gs@coords[keep, , drop = FALSE]
   }
   
-  # Update fdata
-  if (nrow(gs@fdata) > 0) {
-    keep <- nodes$name[nodes$name %in% rownames(gs@fdata)]
-    gs@fdata <- gs@fdata[keep, , drop = FALSE]
+  # Update fdata (features x nodes)
+  if (ncol(gs@fdata) > 0) {
+    keep <- nodes$name[nodes$name %in% colnames(gs@fdata)]
+    gs@fdata <- gs@fdata[, keep, drop = FALSE]
   }
   
-  gs
+  # Let extending classes align their own data to the kept nodes
+  gs_after_trim(gs)
   
 }
 

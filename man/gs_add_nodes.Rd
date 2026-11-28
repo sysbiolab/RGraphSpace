@@ -3,13 +3,13 @@
 \name{gs_add_nodes}
 \alias{gs_add_nodes}
 \alias{gs_add_nodes<-}
-\alias{gs_add_nodes,GraphSpace-method}
-\alias{gs_add_nodes<-,GraphSpace-method}
+\alias{gs_add_nodes,GraphSpaceInterface-method}
+\alias{gs_add_nodes<-,GraphSpaceInterface-method}
 \title{Add nodes to a GraphSpace object}
 \usage{
-\S4method{gs_add_nodes}{GraphSpace}(x, value, ...)
+\S4method{gs_add_nodes}{GraphSpaceInterface}(x, value, ...)
 
-\S4method{gs_add_nodes}{GraphSpace}(x) <- value
+\S4method{gs_add_nodes}{GraphSpaceInterface}(x) <- value
 }
 \arguments{
 \item{x}{A \code{\link{GraphSpace}} object.}
@@ -59,7 +59,7 @@ the new rows, and vice versa.
 \code{nodeLabel} defaults to the node \code{name} when not supplied,
 consistent with the behaviour of the \code{\link{GraphSpace}} constructor.
 
-If \code{@fdata} is non-empty, new nodes are appended as \code{NA} rows
+If \code{@fdata} is non-empty, new nodes are appended as \code{NA} columns
 so the feature matrix remains aligned with \code{@nodes}.
 }
 \examples{

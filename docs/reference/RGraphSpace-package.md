@@ -23,10 +23,9 @@ the RGraphSpace package from the package list.
 
 ## References
 
-Sysbiolab Team (2026). *RGraphSpace: Rendering graphs as coherent
-spatial objects in ggplot2*. R package version 1.5.7 (Doi:
-10.32614/CRAN.package.RGraphSpace),
-<https://CRAN.R-project.org/package=RGraphSpace>.
+Carazza-Kessler et al. RGraphSpace: Rendering graphs as coherent spatial
+objects in ggplot2. Journal of Open Source Software 11(126):11209, 2026.
+doi: 10.21105/joss.11209
 
 ## See also
 
@@ -40,21 +39,24 @@ Useful links:
 
 ## Author
 
-**Maintainer**: Mauro Castro <mauro.a.castro@gmail.com>
+**Maintainer**: Mauro Antônio Alves Castro <mauro.a.castro@gmail.com>
 ([ORCID](https://orcid.org/0000-0003-4942-8131))
 
 Authors:
 
-- Mauro Castro <mauro.a.castro@gmail.com>
+- Mauro Antônio Alves Castro <mauro.a.castro@gmail.com>
   ([ORCID](https://orcid.org/0000-0003-4942-8131))
 
-- Flávio Kessler ([ORCID](https://orcid.org/0000-0002-5309-8043))
+- Flávio Gabriel Carazza-Kessler
+  ([ORCID](https://orcid.org/0000-0002-5309-8043))
 
-- Jonathan Back ([ORCID](https://orcid.org/0009-0008-7338-1197))
+- Jonathan André Back ([ORCID](https://orcid.org/0009-0008-7338-1197))
 
-- Lana Querne ([ORCID](https://orcid.org/0000-0001-9967-028X))
+- Lana Bazan Peters Querne
+  ([ORCID](https://orcid.org/0000-0001-9967-028X))
 
-- Victor Apolonio ([ORCID](https://orcid.org/0000-0002-6394-5840))
+- Victor Henrique Apolonio dos Santos
+  ([ORCID](https://orcid.org/0000-0002-6394-5840))
 
 Other contributors:
 

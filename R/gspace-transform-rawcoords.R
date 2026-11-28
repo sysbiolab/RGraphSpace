@@ -29,13 +29,15 @@
     x_new <- y
     y_new <- ncol_img - x + 1
     x <- x_new; y <- y_new
+    # geometry: the same map, (x, y) -> (y, ncol + 1 - x)
+    gs@coords <- .affine_geometry(gs@coords, 
+      matrix(c(0, 1, -1, 0), 2, 2), c(0, ncol_img + 1))
     # dims swap for the next quarter turn
     tmp <- nrow_img; nrow_img <- ncol_img; ncol_img <- tmp
   }
   
   gs <- .set_raw_xy(gs, x, y)
   gs@image <- .rotate90_image(gs@image, quarter_turns)
-  gs@coords <- .rotate90_coords_geometry(gs@coords, quarter_turns)
   gs
 }
 
@@ -82,7 +84,9 @@
     gs <- .set_raw_xy(gs, nc - gs@coords$x + 1, gs@coords$y)
   }
   gs@image <- .flip_image(gs@image, vertical)
-  gs@coords <- .flip_coords_geometry(gs@coords, vertical)
+  # geometry: the same mirror, about the image mid-line
+  gs@coords <- .flip_coords_geometry(gs@coords, vertical,
+    piv = list(x = (nc + 1) / 2, y = (nr + 1) / 2))
   gs
 }
 
@@ -132,7 +136,9 @@
   gs <- .set_raw_xy(gs, new_x, new_y)
   
   gs@image <- .transpose_image(gs@image)
-  gs@coords <- .transpose_coords_geometry(gs@coords)
+  # geometry: the same map, (x, y) -> (nrow + 1 - y, ncol + 1 - x)
+  gs@coords <- .affine_geometry(gs@coords, 
+    matrix(c(0, -1, -1, 0), 2, 2), c(nr + 1, nc + 1))
   gs
 }
 
@@ -232,6 +238,21 @@
     coords[[col]] <- .fast_affine_sfc(coords[[col]], Mk, center)
   }
   coords
+}
+
+#-------------------------------------------------------------------------------
+# Apply to every geometry column of 'df' (@coords or @nodes) the affine map 
+# p -> p %*% M + b (row vectors), the map their node coordinates follow. 
+# Uses the fast affine helper, which applies (p - center) %*% M + center: 
+# the linear part about the origin, then the translation by b as two half 
+# turns, about the origin and about b/2 (p -> -p -> p + b)
+.affine_geometry <- function(df, M, b) {
+  for (col in .gs_geometry_cols(df)) {
+    g <- .fast_affine_sfc(df[[col]], M, c(0, 0))
+    g <- .fast_affine_sfc(g, -diag(2), c(0, 0))
+    df[[col]] <- .fast_affine_sfc(g, -diag(2), b / 2)
+  }
+  df
 }
 
 #-------------------------------------------------------------------------------

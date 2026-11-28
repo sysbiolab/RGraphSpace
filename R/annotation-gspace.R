@@ -102,7 +102,7 @@ annotation_gspace_image <- function(x, interpolate = FALSE,
     .validate_gs_colors("singleColor", "na.color", na.color)
   }
   
-  if (inherits(x, "GraphSpace")) {
+  if (inherits(x, "GraphSpaceInterface")) {
     if (!.has_image(x)) {
       rlang::warn("The 'GraphSpace' object contains no image.")
       return(invisible(NULL))

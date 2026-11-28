@@ -17,10 +17,7 @@ running \code{help.start()} and selecting the RGraphSpace package
 from the package list.
 }
 \references{
-Sysbiolab Team (2026). \emph{RGraphSpace: Rendering graphs as coherent
-spatial objects in ggplot2}. R package version 1.5.7 (Doi:
-10.32614/CRAN.package.RGraphSpace),
-\url{https://CRAN.R-project.org/package=RGraphSpace}.
+Carazza-Kessler et al. RGraphSpace: Rendering graphs as coherent spatial objects in ggplot2. Journal of Open Source Software 11(126):11209, 2026. doi: 10.21105/joss.11209
 }
 \seealso{
 Useful links:
@@ -32,15 +29,15 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Mauro Castro \email{mauro.a.castro@gmail.com} (\href{https://orcid.org/0000-0003-4942-8131}{ORCID})
+\strong{Maintainer}: Mauro Antônio Alves Castro \email{mauro.a.castro@gmail.com} (\href{https://orcid.org/0000-0003-4942-8131}{ORCID})
 
 Authors:
 \itemize{
-  \item Mauro Castro \email{mauro.a.castro@gmail.com} (\href{https://orcid.org/0000-0003-4942-8131}{ORCID})
-  \item Flávio Kessler (\href{https://orcid.org/0000-0002-5309-8043}{ORCID})
-  \item Jonathan Back (\href{https://orcid.org/0009-0008-7338-1197}{ORCID})
-  \item Lana Querne (\href{https://orcid.org/0000-0001-9967-028X}{ORCID})
-  \item Victor Apolonio (\href{https://orcid.org/0000-0002-6394-5840}{ORCID})
+  \item Mauro Antônio Alves Castro \email{mauro.a.castro@gmail.com} (\href{https://orcid.org/0000-0003-4942-8131}{ORCID})
+  \item Flávio Gabriel Carazza-Kessler (\href{https://orcid.org/0000-0002-5309-8043}{ORCID})
+  \item Jonathan André Back (\href{https://orcid.org/0009-0008-7338-1197}{ORCID})
+  \item Lana Bazan Peters Querne (\href{https://orcid.org/0000-0001-9967-028X}{ORCID})
+  \item Victor Henrique Apolonio dos Santos (\href{https://orcid.org/0000-0002-6394-5840}{ORCID})
 }
 
 Other contributors:

@@ -1,6 +1,6 @@
 # Using RGraphSpace with Spatial Feature Data
 
-**Package**: RGraphSpace 1.5.7\
+**Package**: RGraphSpace 1.5.8\
 
 ## Overview
 
@@ -21,7 +21,7 @@ If you are new to *Seurat*, we recommend reviewing its [spatial analysis
 tutorials](https://satijalab.org/seurat/articles/spatial_vignette)
 before proceeding.
 
-**Computational requirement:**
+**Computational requirements:**
 
 - Hardware: RAM \>= 16 GB
 
@@ -38,7 +38,7 @@ are installed.
 ``` r
 
 # Check versions
-if (packageVersion("RGraphSpace") < "1.5.7"){
+if (packageVersion("RGraphSpace") < "1.5.8"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -145,7 +145,7 @@ gs
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n), cell (v/c),
 #> | orig.ident (v/x), nCount_Spatial (v/n), nFeature_Spatial (v/n), slice (v/n), region
 #> | (v/c), arrowType (e/n)
-#> + features: 31053 (Xkr4, Gm1992, Gm37381, Rp1, ...)
+#> + features: 31053 (Xkr4, Gm1992, Gm37381, ...) from logcounts
 #> + samples: 2696 (AAACAAGTATCTCCCA-1, AAACACCAATAACTGC-1, ...)
 #> + node spatial boundaries: normalized to image space
 #> | x: [76, 493] -> [0, 1] (cols)
@@ -288,7 +288,7 @@ gs <- normalizeGraphSpace(gs)
 
 ## Session information
 
-    #> R version 4.6.1 (2026-06-24)
+    #> R version 4.6.2 (2026-10-29)
     #> Platform: x86_64-pc-linux-gnu
     #> Running under: Ubuntu 24.04.5 LTS
     #> 
@@ -313,54 +313,46 @@ gs <- normalizeGraphSpace(gs)
     #> other attached packages:
     #> [1] stxBrain.SeuratData_0.1.2 ssHippo.SeuratData_3.1.4 
     #> [3] pbmc3k.SeuratData_3.1.4   SeuratData_0.2.2.9002    
-    #> [5] Seurat_5.5.1.9001         SeuratObject_5.4.0       
-    #> [7] sp_2.2-1                  RGraphSpace_1.5.7        
-    #> [9] ggplot2_4.0.3            
+    #> [5] Seurat_6.0.1              SeuratObject_5.4.0       
+    #> [7] sp_2.2-4                  RGraphSpace_1.5.8        
+    #> [9] ggplot2_4.0.4            
     #> 
     #> loaded via a namespace (and not attached):
-    #>   [1] RColorBrewer_1.1-3     rstudioapi_0.19.0      jsonlite_2.0.0        
-    #>   [4] magrittr_2.0.5         spatstat.utils_3.2-3   ggbeeswarm_0.7.3      
-    #>   [7] farver_2.1.2           rmarkdown_2.32         fs_2.1.0              
-    #>  [10] ragg_1.5.2             vctrs_0.7.3            ROCR_1.0-12           
-    #>  [13] spatstat.explore_3.8-1 htmltools_0.5.9        sass_0.4.10           
-    #>  [16] sctransform_0.4.3      parallelly_1.47.0      KernSmooth_2.23-27    
-    #>  [19] bslib_0.11.0           htmlwidgets_1.6.4      desc_1.4.3            
-    #>  [22] ica_1.0-3              fontawesome_0.5.3      plyr_1.8.9            
-    #>  [25] plotly_4.12.0          zoo_1.8-15             cachem_1.1.0          
-    #>  [28] igraph_2.3.4           mime_0.13              lifecycle_1.0.5       
-    #>  [31] pkgconfig_2.0.3        Matrix_1.7-6           R6_2.6.1              
-    #>  [34] fastmap_1.2.0          fitdistrplus_1.2-6     future_1.70.0         
-    #>  [37] shiny_1.14.0           digest_0.6.39          patchwork_1.3.2       
-    #>  [40] tensor_1.5.1           RSpectra_0.16-2        irlba_2.3.7           
-    #>  [43] textshaping_1.0.5      progressr_0.19.0       spatstat.sparse_3.2-0 
-    #>  [46] httr_1.4.8             polyclip_1.10-7        abind_1.4-8           
-    #>  [49] compiler_4.6.1         withr_3.0.3            S7_0.2.2              
-    #>  [52] fastDummies_1.7.6      MASS_7.3-66            rappdirs_0.3.4        
-    #>  [55] tools_4.6.1            vipor_0.4.7            lmtest_0.9-40         
-    #>  [58] otel_0.2.0             beeswarm_0.4.0         httpuv_1.6.17         
-    #>  [61] future.apply_1.20.2    goftest_1.2-3          glue_1.8.1            
-    #>  [64] nlme_3.1-171           promises_1.5.0         grid_4.6.1            
-    #>  [67] Rtsne_0.17             cluster_2.1.8.2        reshape2_1.4.5        
-    #>  [70] generics_0.1.4         gtable_0.3.6           spatstat.data_3.1-9   
-    #>  [73] tidyr_1.3.2            data.table_1.18.4      tidygraph_1.3.1       
-    #>  [76] spatstat.geom_3.8-1    RcppAnnoy_0.0.23       ggrepel_0.9.8         
-    #>  [79] RANN_2.6.2             pillar_1.11.1          stringr_1.6.0         
-    #>  [82] spam_2.11-4            RcppHNSW_0.7.0         later_1.4.8           
-    #>  [85] splines_4.6.1          dplyr_1.2.1            lattice_0.23-1        
-    #>  [88] survival_3.8-12        deldir_2.0-4           tidyselect_1.2.1      
-    #>  [91] miniUI_0.1.2           pbapply_1.7-4          knitr_1.51            
-    #>  [94] gridExtra_2.3.1        scattermore_1.2        xfun_0.59             
-    #>  [97] matrixStats_1.5.0      stringi_1.8.9          lazyeval_0.2.3        
-    #> [100] yaml_2.3.12            evaluate_1.0.5         codetools_0.2-20      
-    #> [103] tibble_3.3.1           cli_3.6.6              uwot_0.2.4            
-    #> [106] xtable_1.8-8           reticulate_1.46.0      systemfonts_1.3.2     
-    #> [109] jquerylib_0.1.4        dichromat_2.0-1        Rcpp_1.1.2            
-    #> [112] globals_0.19.1         spatstat.random_3.5-0  png_0.1-9             
-    #> [115] ggrastr_1.0.2          spatstat.univar_3.2-0  parallel_4.6.1        
-    #> [118] pkgdown_2.2.0          dotCall64_1.2          listenv_1.0.0         
-    #> [121] viridisLite_0.4.3      scales_1.4.0           ggridges_0.5.7        
-    #> [124] crayon_1.5.3           purrr_1.2.2            rlang_1.3.0           
-    #> [127] cowplot_1.2.0
+    #>   [1] DBI_1.3.0           pbapply_1.7-5       gridExtra_2.3.1    
+    #>   [4] rlang_1.3.0         magrittr_2.0.5      RcppAnnoy_0.0.23   
+    #>   [7] otel_0.3.0          matrixStats_1.5.0   ggridges_0.5.7     
+    #>  [10] e1071_1.7-17        compiler_4.6.2      png_0.1-9          
+    #>  [13] systemfonts_1.3.4   vctrs_0.7.3         reshape2_1.4.5     
+    #>  [16] stringr_1.6.0       crayon_1.5.3        pkgconfig_2.0.3    
+    #>  [19] fastmap_1.2.0       fontawesome_0.5.3   rmarkdown_2.32     
+    #>  [22] ggbeeswarm_0.7.3    ragg_1.5.2          purrr_1.2.2        
+    #>  [25] xfun_0.62           cachem_1.1.0        jsonlite_2.0.0     
+    #>  [28] irlba_2.4.1         parallel_4.6.2      cluster_2.1.8.3    
+    #>  [31] R6_2.6.1            ica_1.0-3           bslib_0.12.0       
+    #>  [34] stringi_1.8.9       RColorBrewer_1.1-3  parallelly_1.50.0  
+    #>  [37] jquerylib_0.1.4     scattermore_1.2     Rcpp_1.1.2         
+    #>  [40] knitr_1.52          future.apply_1.21.0 sctransform_0.4.3  
+    #>  [43] Matrix_1.7-6        igraph_2.3.4        tidyselect_1.2.1   
+    #>  [46] rstudioapi_0.19.0   dichromat_2.0-1     yaml_2.3.12        
+    #>  [49] codetools_0.2-20    listenv_1.1.0       lattice_0.23-1     
+    #>  [52] tibble_3.3.1        plyr_1.8.9          withr_3.0.3        
+    #>  [55] S7_1.0.0            evaluate_1.0.5      ggrastr_1.0.3      
+    #>  [58] Rtsne_0.17          future_1.82.0       fastDummies_1.7.6  
+    #>  [61] desc_1.4.3          sf_1.1-3            units_1.0-1        
+    #>  [64] proxy_0.4-29        pillar_1.11.1       KernSmooth_2.23-27 
+    #>  [67] generics_0.1.4      RcppHNSW_0.7.0      scales_1.4.0       
+    #>  [70] globals_0.20.0      class_7.3-24        glue_1.8.1         
+    #>  [73] tools_4.6.2         RSpectra_0.16-2     RANN_2.6.3         
+    #>  [76] fs_2.1.0            dotCall64_1.2       tidygraph_1.3.1    
+    #>  [79] cowplot_1.2.0       grid_4.6.2          tidyr_1.3.2        
+    #>  [82] patchwork_1.3.2     beeswarm_0.4.0      vipor_0.4.7        
+    #>  [85] cli_3.6.6           rappdirs_0.3.4      textshaping_1.1.0  
+    #>  [88] spam_2.11-4         dplyr_1.2.1         uwot_0.2.5         
+    #>  [91] gtable_0.3.6        pls_2.9-0           sass_0.5.0         
+    #>  [94] digest_0.6.39       progressr_1.1.0     classInt_0.4-11    
+    #>  [97] ggrepel_0.9.8       htmlwidgets_1.6.4   farver_2.1.2       
+    #> [100] htmltools_0.5.9     pkgdown_2.2.1       lifecycle_1.0.5    
+    #> [103] httr_1.4.9          MASS_7.3-66
 
 ## References
 

@@ -3,14 +3,10 @@
 \name{GraphSpace-subscript}
 \alias{GraphSpace-subscript}
 \alias{[,GraphSpace-method}
-\alias{[[,GraphSpace-method}
 \alias{[,GraphSpace,ANY,ANY,ANY-method}
-\alias{[[,GraphSpace,ANY,ANY-method}
-\title{Subscript operators for GraphSpace objects}
+\title{Subscript operator for GraphSpace objects}
 \usage{
 \S4method{[}{GraphSpace,ANY,ANY,ANY}(x, i, j, ..., drop = TRUE)
-
-\S4method{[[}{GraphSpace,ANY,ANY}(x, i, j, ...)
 }
 \arguments{
 \item{x}{A \code{\link{GraphSpace}} object.}
@@ -28,7 +24,7 @@ If omitted, all nodes are retained.}
 \item An \strong{integer} vector of positional indices into \code{@edges}.
 \item A \strong{logical} vector whose length matches the number of edges.
 }
-Because \code{[} evaluates its arguments in the calling environment before
+Because \code{'['} evaluates its arguments in the calling environment before
 dispatch, unquoted column names such as \code{name1 == "n1"} cannot be
 used directly. Pre-evaluate the expression against the edge table first
 (e.g. \code{gs_edges(gs)$name1 == "n1"}), or use
@@ -41,17 +37,12 @@ cascade).}
 \item{drop}{Ignored; accepted for S4 method compatibility only.}
 }
 \value{
-\code{[} returns a \code{\link{GraphSpace}} object.
-
-\code{[[} returns the content of the named slot.
+The \code{'['} operator returns a \code{\link{GraphSpace}} object.
 }
 \description{
-\code{[} subsets a \code{\link{GraphSpace}} object along two independent
-dimensions: the first index (\code{i}) selects nodes; the second (\code{j})
-selects edges.
-
-\code{[[} retrieves a single named slot from a
-\code{\link{GraphSpace}} object.
+The \code{'['} operator subsets a \code{\link{GraphSpace}} object along two
+independent dimensions: the first index (\code{i}) selects nodes; the
+second (\code{j}) selects edges.
 }
 \details{
 \strong{Mental model:} unlike a data frame, where \code{[i, j]} means rows
@@ -74,23 +65,16 @@ first. Edge index \code{j} is resolved against the \strong{original}
 edge table; an edge survives only if it appears in \code{j} \emph{and}
 both its endpoints survived node filtering (silent intersection).
 }
-
-\strong{Note for \code{[[}:} the slot accessor is read-only. Use the
-dedicated replacement methods (\code{\link{gs_image<-}},
-\code{\link{gs_fdata<-}}, \code{\link{gs_vertex_attr<-}}, etc.) to
-modify slot contents.
 }
 \examples{
 library(RGraphSpace)
 library(igraph)
 
 g <- make_star(10, mode = "out")
-V(g)$nodeSize <- runif(vcount(g), 1, 10)
-E(g)$weight   <- runif(ecount(g), 0, 1)
+V(g)$nodeSize <- seq(10, 1, length.out = vcount(g))
+E(g)$weight   <- seq(0.9, 0.1, length.out = ecount(g))
 gs <- GraphSpace(g)
 gs <- normalizeGraphSpace(gs)
-
-#--- [ examples ---
 
 # Node-induced subgraph: keep named nodes, prune dangling edges
 gs[c("n1", "n2", "n3"), ]
@@ -106,7 +90,7 @@ gs[, 1:3]
 gs[, gs_edges(gs)$weight > 0.5]
 
 # Edge selection by endpoint: 'name1' and 'name2' must be pre-evaluated
-# when using [, because [ evaluates j in the calling environment.
+# when using '[', because '[' evaluates 'j' in the calling environment.
 # Use gs_subset_edges() for unquoted predicate expressions instead.
 gs[, gs_edges(gs)$name1 == "n1"]
 gs[, gs_edges(gs)$name1 == "n1" & gs_edges(gs)$name2 == "n2"]
@@ -115,13 +99,6 @@ gs[, quote(name1 == "n1" & name2 == "n2")]
 # Combined: node filter first, then edge intersection
 gs[c("n1", "n2", "n3"), gs_edges(gs)$weight > 0.5]
 gs[c("n1", "n2", "n3"), gs_edges(gs)$name1 == "n1"]
-
-#--- [[ examples ---
-
-gs[["nodes"]]   # same as getGraphSpace(gs, "nodes")
-gs[["edges"]]   # same as getGraphSpace(gs, "edges")
-gs[["graph"]]   # same as getGraphSpace(gs, "graph")
-gs[["fdata"]]   # same as getGraphSpace(gs, "fdata")
 
 }
 \seealso{

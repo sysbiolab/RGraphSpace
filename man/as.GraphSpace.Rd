@@ -8,7 +8,10 @@
 \alias{as.GraphSpace.data.frame}
 \alias{as.GraphSpace.DFrame}
 \alias{as.GraphSpace.matrix}
+\alias{as.GraphSpace.SummarizedExperiment}
+\alias{as.GraphSpace.SingleCellExperiment}
 \alias{as.GraphSpace.SpatialExperiment}
+\alias{as.GraphSpace.SpatialFeatureExperiment}
 \alias{as.GraphSpace.Seurat}
 \title{Convert objects to GraphSpace}
 \usage{
@@ -26,25 +29,81 @@ as.GraphSpace(x, ...)
 
 \method{as.GraphSpace}{matrix}(x, ...)
 
-\method{as.GraphSpace}{SpatialExperiment}(x, assay = "counts", ...)
+\method{as.GraphSpace}{SummarizedExperiment}(x, assay = "counts", ...)
 
-\method{as.GraphSpace}{Seurat}(x, layer = NULL, space = c("embedding", "spatial"), ...)
+\method{as.GraphSpace}{SingleCellExperiment}(x, assay = "counts", reduction = NULL, graph = NULL, ...)
+
+\method{as.GraphSpace}{SpatialExperiment}(
+  x,
+  assay = "counts",
+  space = c("spatial", "embedding"),
+  reduction = NULL,
+  graph = NULL,
+  ...
+)
+
+\method{as.GraphSpace}{SpatialFeatureExperiment}(
+  x,
+  assay = "counts",
+  space = c("spatial", "embedding"),
+  reduction = NULL,
+  graph = NULL,
+  ...
+)
+
+\method{as.GraphSpace}{Seurat}(
+  x,
+  layer = NULL,
+  space = NULL,
+  reduction = NULL,
+  fov = NULL,
+  graph = NULL,
+  ...
+)
 }
 \arguments{
 \item{x}{An object to be converted.}
 
-\item{...}{Additional arguments passed to coercion methods.}
+\item{...}{Additional arguments passed to methods.}
 
-\item{assay}{Name of the assay in the
-\code{\link[SpatialExperiment]{SpatialExperiment}} object from which
-data should be retrieved (see \code{\link[SummarizedExperiment]{assay}}).}
+\item{assay}{Name of the assay in a \code{SummarizedExperiment},
+\code{SingleCellExperiment} or \code{SpatialExperiment} object to use as
+feature data (see \code{\link[SummarizedExperiment]{assay}}).}
+
+\item{reduction}{Name of the reduction to use as node coordinates, for
+\code{SingleCellExperiment} objects, \code{SpatialExperiment} objects
+with \code{space = "embedding"}, and \code{Seurat} objects with
+\code{space = "embedding"}. If \code{NULL} (default), see details.}
+
+\item{graph}{Optional name of a cell-cell graph to import as edges: one
+of \code{\link[SeuratObject]{Graphs}} for \code{Seurat} objects (e.g.
+\code{"RNA_snn"}, from \code{FindNeighbors()}), or one of
+\code{\link[SingleCellExperiment]{colPairNames}} for
+\code{SingleCellExperiment} and \code{SpatialExperiment} objects. Edges
+are undirected, one per pair of cells, with the graph values as edge
+attribute \code{weight}; self-loops are left out. Such graphs can be
+dense; use \code{\link{gs_subset_edges}} to keep the strongest edges
+(e.g. \code{gs_subset_edges(gs, weight > 0.3)}). If \code{NULL}
+(default), no edges are imported.}
+
+\item{space}{What the node coordinates are: \code{"embedding"} or
+\code{"spatial"} (tissue coordinates).
+The default is \code{"spatial"} for \code{SpatialExperiment} objects;
+for \code{Seurat} objects (\code{NULL}), \code{"embedding"} if the
+object has a reduction, else \code{"spatial"}.}
 
 \item{layer}{Name of the layer in the \code{\link[SeuratObject]{Seurat}} object
 from which node data should be retrieved
-(see \code{\link[SeuratObject]{LayerData}}).}
+(see \code{\link[SeuratObject]{LayerData}}). If \code{NULL}, the
+\code{data} layer is used when available, else \code{counts}.}
 
-\item{space}{Character specifying the coordinate space used for node
-geometry. Either \code{"embedding"} or \code{"spatial"}. See details.}
+\item{fov}{For \code{Seurat} objects with \code{space = "spatial"}:
+name of the field of view holding the tissue coordinates. Seurat keeps
+them in spatial image objects (\code{\link[SeuratObject]{SpatialImage}},
+such as \code{\link[SeuratObject]{FOV}} or a Visium slice), whose names
+are listed by \code{\link[SeuratObject]{Images}}. If \code{NULL}
+(default), the first one of the default assay, else the first one. Only
+coordinates are imported, not images.}
 }
 \value{
 A \code{GraphSpace} object.
@@ -59,19 +118,53 @@ data into a \code{GraphSpace} object.
 Graph objects are imported either through native methods or via
 \link[tidygraph]{as_tbl_graph} when available.
 
-For \strong{Seurat} objects, coordinate extraction depends on the
-selected \code{space}:
+For \code{SummarizedExperiment}, \code{SingleCellExperiment},
+\code{SpatialExperiment}, \code{SpatialFeatureExperiment} and
+\code{Seurat} objects, cells become nodes,
+cell metadata (\code{colData()} or \code{meta.data}) become node
+attributes, and an assay or layer becomes the feature data
+(\code{\link{gs_fdata}}). Node coordinates are taken from:
 \itemize{
-\item \code{space = "embedding"} uses the first two dimensions returned by
-\code{\link[SeuratObject]{Embeddings}}.
-
-\item \code{space = "spatial"} uses tissue coordinates returned by
-\code{\link[SeuratObject]{GetTissueCoordinates}}.
+\item \code{SummarizedExperiment}: the \code{x} and \code{y} columns of
+\code{colData()}.
+\item \code{SingleCellExperiment}: the first two dimensions of a
+reduction in \code{reducedDims()}.
+\item \code{SpatialExperiment}: \code{spatialCoords()}
+(\code{space = "spatial"}), or a reduction in \code{reducedDims()}
+(\code{space = "embedding"}).
+\item \code{SpatialFeatureExperiment}: as for \code{SpatialExperiment}.
+With \code{space = "spatial"}, \code{colGeometries()} (e.g.
+\code{cellSeg}, \code{nucSeg}) also become geometry columns under
+their names (see \code{\link{gs_geometry}}), except \code{centroids},
+and a \code{"micron"} unit sets \code{gs_coords_unit(gs) <- c(um = 1)}.
+\item \code{Seurat}: the first two dimensions of a reduction
+(\code{space = "embedding"}, see \code{\link[SeuratObject]{Embeddings}}),
+or tissue coordinates of a field of view (\code{space = "spatial"}, see
+\code{\link[SeuratObject]{GetTissueCoordinates}}).
 }
+When \code{reduction} is \code{NULL}, a reduction named UMAP, TSNE or
+PCA is used, in that order (ignoring case), else the first one.
 
-Assay data are stored in the \code{data} slot of the resulting
-\code{GraphSpace} object. Node metadata from \code{x@meta.data} are
-appended to the node table.
+Cell metadata are kept as node payloads. Columns named like fields that
+GraphSpace reserves (node identifiers \code{name} and \code{vertex},
+coordinates \code{x} and \code{y}, and styling attributes such as
+\code{nodeSize}) are renamed with a suffix (e.g. \code{name.1}), with a
+warning.
+
+Objects of classes that extend \code{\link{GraphSpaceInterface-class}}
+are converted by copying the interface slots, with their node data
+(\code{\link{gs_node_data}}) as node attributes.
+
+What was read is recorded so that \code{\link{gs_to_spe}},
+\code{\link{gs_to_sfe}}, \code{\link{gs_to_sce}} and
+\code{\link{gs_to_seurat}} return it to
+the same place: the assay or layer read into the feature data (Seurat's
+\code{data} layer as \code{"logcounts"}), whether the coordinates are
+spatial or an embedding, the name of the reduction or field of view
+they came from, the name of a Seurat assay, and the name of an imported
+graph. Adding or replacing features with \code{\link{gs_add_features}}
+clears the feature data record. The records are kept in
+\code{getGraphSpace(gs, "pars")$coercion}.
 }
 \examples{
 data('gtoy1', package = 'RGraphSpace')
@@ -87,5 +180,7 @@ gs <- as.GraphSpace(df)
 
 }
 \seealso{
-\code{\linkS4class{GraphSpace}}
+\code{\linkS4class{GraphSpace}}, \code{\link{gs_to_spe}},
+\code{\link{gs_to_sfe}}, \code{\link{gs_to_sce}},
+\code{\link{gs_to_seurat}}
 }
