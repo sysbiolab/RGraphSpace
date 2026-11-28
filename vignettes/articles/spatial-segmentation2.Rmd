@@ -383,7 +383,7 @@ ct_pal <- setNames(ct_pal, types)
 ```{r , eval=FALSE}
 # Plot each node at its position in the tissue
 p <- ggplot(gse) + 
-  geom_nodespace(mapping = aes(color = celltype), size = 0.2, pch = 19) +
+  geom_nodespace(mapping = aes(color = celltype), size = 0.1, pch = 19) +
   scale_color_manual(values = ct_pal, name = "Cell type") +
   annotation_gspace_scalebar(box = TRUE) +
   my_theme + theme_gspace_legend(discrete_colour = TRUE)
@@ -393,7 +393,7 @@ p
 
 ```{r spe1_seg0.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
 ggsave(filename = "./vignettes/articles/figs_dev/spe1_seg0.png",
-  height=5, width=7, units="in", device="png", dpi=150, plot=p)
+  height=7, width=7, units="in", device="png", dpi=200, plot=p)
 ```
 
 ```{r spe1_seg0, echo=FALSE, out.width = '100%', purl=FALSE}
