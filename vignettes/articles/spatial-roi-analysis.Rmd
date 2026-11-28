@@ -54,7 +54,9 @@ This vignette assumes familiarity with the [previous vignette](spatial-segmentat
 
 * Hardware: Desktop or laptop with RAM >= 16 GB
 
-* Software: R (>=4.5); RStudio recommended; Python 3.10 for the cell-cell communication analysis (installed from R, see below)
+* Software:
+    * R (>= 4.5); RStudio recommended
+    * Python 3.10, for the cell-cell communication analysis (installed from R, see below)
 
 # Required packages
 
@@ -190,6 +192,9 @@ if (py_available(initialize = FALSE)) {
 
 ## Set up the Python environment
 
+`r fontawesome::fa("hand-point-right", margin_right="0.5em", fill = "#cc00ffff")` **Choose one of the two options below.**
+
+`r fontawesome::fa("wand-magic-sparkles", margin_right="0.5em", fill = "#cc00ffff")`
 **Option 1: Automatically managed environment**
 
 - Requires *reticulate* >= 1.41;
@@ -205,6 +210,7 @@ py_require(c("commot", "numpy<2"), python_version = "3.10")
 
 </details>
 
+`r fontawesome::fa("wand-magic-sparkles", margin_right="0.5em", fill = "#cc00ffff")`
 **Option 2: A named virtual environment**
 
 - This should work with any *reticulate* version;
