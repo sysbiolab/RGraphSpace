@@ -64,7 +64,7 @@ This vignette assumes familiarity with the [previous vignette](spatial-segmentat
 
 ```{r Check required versions, eval=TRUE, message=FALSE}
 # Check versions
-if (packageVersion("RGraphSpace") < "1.5.8"){
+if (packageVersion("RGraphSpace") < "1.5.8.1"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -362,14 +362,14 @@ colnames(gse_roi2$sender)
 #> [13] "s-total-total"               "s-TGFb"  
 ```
 
-*COMMOT* also keeps the signal sent from each cell to each other cell, as a cell-by-cell matrix. We take the strongest signals and set them as directed edges of the graph, from sender to receiver, with the cell types of both cells as edge attributes. The graph of cells now holds the inferred communication.
+*COMMOT* also keeps the signal sent from each cell to each other cell, as a cell-by-cell matrix. We take the strongest signals and set them as directed edges of the graph, from sender to receiver, with the cell types of both cells as edge attributes. Signals from a cell to itself (autocrine) are kept as loops, with `simplify = FALSE`. The graph of cells now holds the inferred communication.
 
 ```{r , eval=FALSE}
 # Signals sent from cell to cell for the pathway: senders (rows) to receivers (columns)
 P <- ad$obsp[[paste0("commot-CellChatDB-", pathway)]]
 e <- Matrix::summary(P)
 
-# Strongest 5% of signals
+# Strongest 5% of signals, including self-signals
 e <- e[e$x > quantile(e$x, 0.95), ]
 
 # Set edges from sender to receiver
