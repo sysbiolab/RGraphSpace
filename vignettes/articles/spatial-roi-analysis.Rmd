@@ -204,12 +204,16 @@ if (py_available(initialize = FALSE)) {
 **Option 1: Automatically managed environment**
 
 - Requires *reticulate* >= 1.41;
-- Restart R before running, so Python isn't already loaded.
+- Restart R before running, so Python isn't already loaded;
+- Uses its own environment, even if the working directory has another one (e.g. a `.venv` folder).
 
 <details class="aside">
 <summary>`r fontawesome::fa("code")` Show the code</summary>
 
 ```{r , eval=FALSE}
+# Use reticulate's managed environment
+Sys.setenv(RETICULATE_PYTHON = "managed")
+
 # Declare Python and packages: COMMOT and NumPy 1.x (COMMOT breaks on NumPy 2)
 py_require(c("commot", "numpy<2"), python_version = "3.10")
 ```
