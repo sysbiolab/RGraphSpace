@@ -5,60 +5,44 @@ date: "`r Sys.Date()`"
 
 To install *RGraphSpace*, R version [4.5](https://www.r-project.org/) or greater is required.
 
-## Release version
+## Package only
+
+To use *RGraphSpace* alone, the release version from CRAN is enough:
 
 ```r
-# Release version from CRAN
 install.packages("RGraphSpace")
 ```
 
-## Development version
+## To run the tutorials
+
+The tutorials use the development version of *RGraphSpace*, the packages it suggests, and a few packages specific to each tutorial. Install them in this order.
+
+**1. Development version, with the packages it suggests**
 
 ```r
-# Dependencies to build the vignettes
-install.packages("knitr")
-install.packages("rmarkdown")
-install.packages("remotes")
+# Installers
+install.packages(c("BiocManager", "remotes"))
 
-# Package source
-remotes::install_github("sysbiolab/RGraphSpace", build_vignettes=TRUE)
+# Package source, with the packages it suggests
+BiocManager::install("sysbiolab/RGraphSpace", dependencies = TRUE)
+
+# Bioconductor extension (GraphSpaceExperiment class)
+BiocManager::install("sysbiolab/RGraphSpaceExperiment")
 ```
 
-### Packages used in the tutorials
+**2. Packages used in specific tutorials**
 
 ```r
-# Used in the introductory vignettes
-install.packages("ggnewscale")
-install.packages("patchwork")
-
 # Used in the general-purpose vignettes
-install.packages("ggraph")
-install.packages("dplyr")
-install.packages("sf")
-install.packages("geometry")
-install.packages("units")
-install.packages("maps")
-install.packages("nycflights13")
-install.packages("airportr")
-install.packages("BiocManager")
+install.packages(c("dplyr", "maps", "geometry"))
 BiocManager::install("RedeR")
 
 # Used in the advanced vignettes
-install.packages("sf")
-install.packages("terra")
-install.packages("Seurat")
-install.packages("reticulate")
-install.packages("pheatmap")
-BiocManager::install("glmGamPoi")
-BiocManager::install("SpatialExperiment")
-BiocManager::install("SpatialFeatureExperiment")
-BiocManager::install("VisiumIO")
-BiocManager::install("OSTA.data")
-BiocManager::install("scrapper")
-BiocManager::install("SingleR")
-BiocManager::install("scater")
-BiocManager::install("anndataR")
-BiocManager::install("CCPlotR")
+install.packages(c("Seurat", "reticulate", "pheatmap"))
+BiocManager::install(c("glmGamPoi", "VisiumIO", "OSTA.data", "scrapper",
+  "SingleR", "DropletUtils", "scater", "anndataR", "CCPlotR"))
 remotes::install_github("satijalab/seurat-data")
-remotes::install_github("sysbiolab/RGraphSpaceExperiment")
 ```
+
+**System requirements for the tutorials:** on Linux, *sf* and *terra* require GDAL, GEOS and PROJ. Java (JDK ≥ 11) is required for the [*interactive*](interactive.html) tutorial. Further specific requirements are covered in the advanced tutorials.
+

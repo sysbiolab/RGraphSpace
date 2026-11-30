@@ -1,5 +1,9 @@
 # Curved Edges, Parallel Edges, and Self-Loops
 
+\
+
+**Package**: RGraphSpace 1.5.8.1
+
 ``` r
 
 # Check required version
@@ -69,7 +73,7 @@ gs_toy <- normalizeGraphSpace(gs_toy)
 
 gs_toy
 #> A GraphSpace-class object for:
-#> IGRAPH 07bce6c DN-- 10 27 -- 
+#> IGRAPH 0ef3cde DN-- 10 27 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeColor (v/c), edgeColor (e/c), arrowType (e/c), label (e/n)
 #> + node spatial boundaries: normalized to graph space
@@ -165,49 +169,45 @@ ggplot(gs_toy) +
 
 ## Session information
 
-``` r
-
-sessionInfo()
-#> R version 4.6.2 (2026-10-29)
-#> Platform: x86_64-pc-linux-gnu
-#> Running under: Ubuntu 24.04.5 LTS
-#> 
-#> Matrix products: default
-#> BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
-#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
-#> 
-#> locale:
-#>  [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
-#>  [3] LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8    
-#>  [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8   
-#>  [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 
-#>  [9] LC_ADDRESS=C               LC_TELEPHONE=C            
-#> [11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
-#> 
-#> time zone: America/Sao_Paulo
-#> tzcode source: system (glibc)
-#> 
-#> attached base packages:
-#> [1] stats     graphics  grDevices utils     datasets  methods   base     
-#> 
-#> other attached packages:
-#> [1] igraph_2.3.4        RGraphSpace_1.5.8.1 ggplot2_4.0.4      
-#> 
-#> loaded via a namespace (and not attached):
-#>  [1] sass_0.5.0         generics_0.1.4     tidyr_1.3.2        class_7.3-24      
-#>  [5] KernSmooth_2.23-27 lattice_0.23-1     digest_0.6.39      magrittr_2.0.5    
-#>  [9] evaluate_1.0.5     grid_4.6.2         RColorBrewer_1.1-3 fastmap_1.2.0     
-#> [13] jsonlite_2.0.0     Matrix_1.7-6       e1071_1.7-17       ggrastr_1.0.3     
-#> [17] DBI_1.3.0          purrr_1.2.2        scales_1.4.0       textshaping_1.1.0 
-#> [21] jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0        units_1.0-1       
-#> [25] tidygraph_1.3.1    withr_3.0.3        cachem_1.1.0       yaml_2.3.12       
-#> [29] otel_0.3.0         ggbeeswarm_0.7.3   tools_4.6.2        dplyr_1.2.1       
-#> [33] vctrs_0.7.3        R6_2.6.1           proxy_0.4-29       classInt_0.4-11   
-#> [37] lifecycle_1.0.5    fs_2.1.0           htmlwidgets_1.6.4  vipor_0.4.7       
-#> [41] ragg_1.5.2         pkgconfig_2.0.3    beeswarm_0.4.0     desc_1.4.3        
-#> [45] pkgdown_2.2.1      pillar_1.11.1      bslib_0.12.0       gtable_0.3.6      
-#> [49] Rcpp_1.1.2         glue_1.8.1         sf_1.1-3           systemfonts_1.3.4 
-#> [53] xfun_0.62          tibble_3.3.1       tidyselect_1.2.1   rstudioapi_0.19.0 
-#> [57] knitr_1.52         dichromat_2.0-1    farver_2.1.2       htmltools_0.5.9   
-#> [61] rmarkdown_2.32     compiler_4.6.2     S7_1.0.0
-```
+    #> R version 4.6.2 (2026-10-29)
+    #> Platform: x86_64-pc-linux-gnu
+    #> Running under: Ubuntu 24.04.5 LTS
+    #> 
+    #> Matrix products: default
+    #> BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+    #> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+    #> 
+    #> locale:
+    #>  [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
+    #>  [3] LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8    
+    #>  [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8   
+    #>  [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 
+    #>  [9] LC_ADDRESS=C               LC_TELEPHONE=C            
+    #> [11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
+    #> 
+    #> time zone: America/Sao_Paulo
+    #> tzcode source: system (glibc)
+    #> 
+    #> attached base packages:
+    #> [1] stats     graphics  grDevices utils     datasets  methods   base     
+    #> 
+    #> other attached packages:
+    #> [1] igraph_2.3.4        RGraphSpace_1.5.8.1 ggplot2_4.0.4      
+    #> 
+    #> loaded via a namespace (and not attached):
+    #>  [1] sass_0.5.0         generics_0.1.4     tidyr_1.3.2        class_7.3-24      
+    #>  [5] KernSmooth_2.23-27 lattice_0.23-1     digest_0.6.39      magrittr_2.0.5    
+    #>  [9] evaluate_1.0.5     grid_4.6.2         RColorBrewer_1.1-3 fastmap_1.2.0     
+    #> [13] jsonlite_2.0.0     Matrix_1.7-6       e1071_1.7-17       ggrastr_1.0.3     
+    #> [17] DBI_1.3.0          purrr_1.2.2        scales_1.4.0       textshaping_1.1.0 
+    #> [21] jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0        units_1.0-1       
+    #> [25] tidygraph_1.3.1    withr_3.0.3        cachem_1.1.0       yaml_2.3.12       
+    #> [29] otel_0.3.0         ggbeeswarm_0.7.3   tools_4.6.2        dplyr_1.2.1       
+    #> [33] vctrs_0.7.3        R6_2.6.1           proxy_0.4-29       classInt_0.4-11   
+    #> [37] lifecycle_1.0.5    fs_2.1.0           htmlwidgets_1.6.4  vipor_0.4.7       
+    #> [41] ragg_1.5.2         pkgconfig_2.0.3    beeswarm_0.4.0     desc_1.4.3        
+    #> [45] pkgdown_2.2.1      pillar_1.11.1      bslib_0.12.0       gtable_0.3.6      
+    #> [49] Rcpp_1.1.2         glue_1.8.1         sf_1.1-3           systemfonts_1.3.4 
+    #> [53] xfun_0.62          tibble_3.3.1       tidyselect_1.2.1   rstudioapi_0.19.0 
+    #> [57] knitr_1.52         dichromat_2.0-1    farver_2.1.2       htmltools_0.5.9   
+    #> [61] rmarkdown_2.32     compiler_4.6.2     S7_1.0.0

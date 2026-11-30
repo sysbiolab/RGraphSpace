@@ -22,9 +22,9 @@ before proceeding.
 
 **Computational requirements:**
 
-- Hardware: Workstation with RAM \>= 32 GB for large datasets
+- Hardware: Workstation with RAM ≥ 32 GB for large datasets
 
-- Software: R (\>=4.5); RStudio recommended
+- Software: R (≥4.5); RStudio recommended
 
 ## Required packages
 

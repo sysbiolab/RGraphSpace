@@ -40,7 +40,7 @@ A seemingly simple yet technically challenging aspect of network visualization i
 
 # Setting basic input data
 
-Below, we construct a star-like network with varying node sizes to show how the geometries stay synchronized across a wide range values.
+Below, we construct a star-like network with varying node sizes to show how the geometries stay synchronized across a wide range of values.
 
 ```{r Load packages, eval=TRUE, message=FALSE}
 #--- Load packages
@@ -90,7 +90,7 @@ ggplot(gs_star) +
 #   geom_edgespace() +
 #   geom_nodespace() + 
 #   theme_gspace_coords()
-# ggsave(filename = "./vignettes/cards/scales_and_offsets.png", height=4, width=4,
+# ggsave(filename = "./vignettes/articles/cards/scales_and_offsets.png", height=4, width=4,
 #   units="in", device="png", dpi=200, plot = p)
 ```
 

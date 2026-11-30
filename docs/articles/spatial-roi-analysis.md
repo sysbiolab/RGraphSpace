@@ -1,6 +1,6 @@
 # Downstream analysis of a spatial region of interest
 
-**Packages**: RGraphSpace 1.5.8.1; RGraphSpaceExperiment 0.1.0\
+**Packages**: RGraphSpace 1.5.8.1; RGraphSpaceExperiment 0.1.1\
 
 ## Overview
 
@@ -32,11 +32,11 @@ cropping. Familiarity with
 
 **Computational requirements:**
 
-- Hardware: Desktop or laptop with RAM \>= 16 GB
+- Hardware: Desktop or laptop with RAM ≥ 16 GB
 
 - Software:
 
-  - R (\>= 4.5); RStudio recommended
+  - R (≥4.5); RStudio recommended
   - Python 3.10, for the cell-cell communication analysis (installed
     from R, see below)
 
@@ -51,11 +51,15 @@ are installed.
 ``` r
 
 # Check versions
-if (packageVersion("RGraphSpace") < "1.5.8"){
+if (packageVersion("RGraphSpace") < "1.5.8.1"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
 if (!requireNamespace("RGraphSpaceExperiment", quietly = TRUE)){
+  remotes::install_github("sysbiolab/RGraphSpaceExperiment")
+}
+if (packageVersion("RGraphSpaceExperiment") < "0.1.1"){
+  message("Need to update 'RGraphSpaceExperiment' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpaceExperiment")
 }
 ```
@@ -67,9 +71,11 @@ if (!requireNamespace("RGraphSpaceExperiment", quietly = TRUE)){
 # Load packages
 library("RGraphSpaceExperiment")
 library("SpatialExperiment")
+library("Matrix")
 library("patchwork")
 library("scater")
 library("pheatmap")
+library("CCPlotR")
 ```
 
 ### Loading the data
@@ -100,7 +106,7 @@ gse_roi2
 #> assays(2): counts logcounts
 #> rownames(18132): SAMD11 NOC2L ... MT-ND6 MT-CYB
 #> rowData names(3): ID Symbol Type
-#> colnames(8771): cellid_000004100-1 cellid_000004316-1 ... cellid_000106479-1 cellid_000106522-1
+#> colnames(8771): cellid_000004100-1 cellid_000004316-1 ... cellid_000106479-1
 #> colData names(5): map sample_id celltype celltype_detailed clusters
 #> reducedDimNames(2): PCA UMAP
 #> mainExpName: NULL
@@ -171,15 +177,15 @@ Next, we infer cell-cell communication with *COMMOT* (Cang et al. 2023),
 using ligand-receptor (LR) pairs from the *CellChatDB* database (Jin et
 al. 2021). *COMMOT* uses collective optimal transport: each cell’s
 ligand signal is distributed to nearby cells expressing the receptor,
-within a set distance. *COMMOT* runs in Python, which we call from R
-with *reticulate*; the `GraphSpaceExperiment` provides the
-log-expression values and the cell coordinates in micrometers.
+within a set distance; within this range, the signal decreases with
+distance. *COMMOT* runs in Python, which we call from R with
+*reticulate*; the `GraphSpaceExperiment` provides the log-expression
+values and the cell coordinates in micrometers.
 
 We will first set up Python and load the LR database, then select a
 pathway and check that its genes are expressed in the ROI. After running
-*COMMOT*, we will add the results to the object, as cell data and as
-edges of the graph, then visualize them across cells, by cell type and
-over the tissue.
+*COMMOT*, we will add its output to the object, then explore the
+communication results.
 
 ``` r
 
@@ -202,12 +208,17 @@ one of the two options below.**
 1: Automatically managed environment**
 
 - Requires *reticulate* \>= 1.41;
-- Restart R before running, so Python isn’t already loaded.
+- Restart R before running, so Python isn’t already loaded;
+- Uses its own environment, even if the working directory has another
+  one (e.g. a `.venv` folder).
 
 ![](data:image/svg+xml;base64,PHN2ZyBhcmlhLWhpZGRlbj0idHJ1ZSIgcm9sZT0iaW1nIiB2aWV3Ym94PSIwIDAgNjQwIDUxMiIgc3R5bGU9ImhlaWdodDoxZW07d2lkdGg6MS4yNWVtO3ZlcnRpY2FsLWFsaWduOi0wLjEyNWVtO21hcmdpbi1sZWZ0OmF1dG87bWFyZ2luLXJpZ2h0OmF1dG87Zm9udC1zaXplOmluaGVyaXQ7ZmlsbDpjdXJyZW50Q29sb3I7b3ZlcmZsb3c6dmlzaWJsZTtwb3NpdGlvbjpyZWxhdGl2ZTsiPjxwYXRoIGQ9Ik0zOTIuOCAxLjJjLTE3LTQuOS0zNC43IDUtMzkuNiAyMmwtMTI4IDQ0OGMtNC45IDE3IDUgMzQuNyAyMiAzOS42czM0LjctNSAzOS42LTIybDEyOC00NDhjNC45LTE3LTUtMzQuNy0yMi0zOS42em04MC42IDEyMC4xYy0xMi41IDEyLjUtMTIuNSAzMi44IDAgNDUuM0w1NjIuNyAyNTZsLTg5LjQgODkuNGMtMTIuNSAxMi41LTEyLjUgMzIuOCAwIDQ1LjNzMzIuOCAxMi41IDQ1LjMgMGwxMTItMTEyYzEyLjUtMTIuNSAxMi41LTMyLjggMC00NS4zbC0xMTItMTEyYy0xMi41LTEyLjUtMzIuOC0xMi41LTQ1LjMgMHptLTMwNi43IDBjLTEyLjUtMTIuNS0zMi44LTEyLjUtNDUuMyAwbC0xMTIgMTEyYy0xMi41IDEyLjUtMTIuNSAzMi44IDAgNDUuM2wxMTIgMTEyYzEyLjUgMTIuNSAzMi44IDEyLjUgNDUuMyAwczEyLjUtMzIuOCAwLTQ1LjNMNzcuMyAyNTZsODkuNC04OS40YzEyLjUtMTIuNSAxMi41LTMyLjggMC00NS4zeiIgLz48L3N2Zz4=)
 Show the code
 
 ``` r
+
+# Use reticulate's managed environment
+Sys.setenv(RETICULATE_PYTHON = "managed")
 
 # Declare Python and packages: COMMOT and NumPy 1.x (COMMOT breaks on NumPy 2)
 py_require(c("commot", "numpy<2"), python_version = "3.10")
@@ -280,8 +291,44 @@ head(db)
 
 ### Select a pathway
 
-We focus on one signaling pathway, TGF-β, and ask which cell types send
-and receive it in this ROI.
+*CellChatDB* groups its LR pairs into pathways of three types: secreted
+signaling, cell-cell contact and extracellular matrix (ECM)-receptor.
+Before choosing one, we check which pathways can signal in this ROI: a
+pathway needs cells that express its ligands, to send, and cells that
+express its receptors, to receive. The
+[`lrExpression()`](https://rdrr.io/pkg/RGraphSpaceExperiment/man/lrExpression.html)
+function counts these cells for each LR pair, over all cells and per
+cell type;
+[`lrExpressionPlot()`](https://rdrr.io/pkg/RGraphSpaceExperiment/man/lrExpressionPlot.html)
+summarizes the result by pathway, each shown by its best LR pair. Here
+we look at the secreted pathways.
+
+``` r
+
+# Share of cells expressing the ligand and the receptor of each LR pair,
+# overall and per cell type (a cell expresses a gene with at least 1 count)
+lr_stats <- lrExpression(gse_roi2, lr = db, group = "celltype", min_count = 1)
+
+# Secreted signaling pathways only
+lr_stats_secreted <- lr_stats[lr_stats$type == "Secreted Signaling", ]
+
+# Pathways: share of all cells expressing the ligand and the receptor
+p1 <- lrExpressionPlot(lr_stats_secreted, level = "pathway") +
+  theme(legend.position = "top")
+
+# Pathways: share of each cell type expressing the ligands and receptors
+p2 <- lrExpressionPlot(lr_stats_secreted, level = "pathway", view = "group")
+
+p1 + p2 + plot_layout(widths = c(1, 2))
+```
+
+![](figs_dev/gs_roi2a.png)
+
+We focus on one pathway, TGF-β, and ask which cell types send and
+receive it in this ROI. Its receptors are widely expressed, while its
+ligands are expressed in few cells, below the 5% line: a typical pattern
+for secreted signals, with few sources and many possible receivers. Any
+other pathway can be set in `pathway`; the rest of the code follows it.
 
 ``` r
 
@@ -292,11 +339,12 @@ nrow(db_question)
 #> [1] 12
 ```
 
-Before running the analysis, we check that the pathway’s ligands and
-receptors are expressed in the ROI. Since the `GraphSpaceExperiment` is
-a `SingleCellExperiment`, *scater* functions such as
+Before running the analysis, we look at the genes of the selected
+pathway. Since the `GraphSpaceExperiment` is a `SingleCellExperiment`,
+*scater* functions such as
 [`plotDots()`](https://rdrr.io/pkg/scater/man/plotDots.html) work on it
-directly.
+directly; besides the share of cells expressing each gene, it shows the
+average expression, and each subunit of a receptor complex on its own.
 
 ``` r
 
@@ -309,16 +357,18 @@ receptors <- parse_genes(db_question$receptor, rownames(gse_roi2))
 
 # Check ligand expression
 p1 <- plotDots(gse_roi2, features = ligands, group = "celltype") +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(y = "Ligands")
 
 # Check receptor expression
 p2 <- plotDots(gse_roi2, features = receptors, group = "celltype") +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(y = "Receptors")
 
 p1 + p2
 ```
 
-![](figs_dev/gs_roi2.png)
+![](figs_dev/gs_roi2b.png)
 
 ### Infer communication
 
@@ -339,7 +389,7 @@ ad <- ad$as_ReticulateAnnData()
 # (here micrometers)
 dis_thr <- 250
 
-# Run CCC
+# Run COMMOT
 ct$tl$spatial_communication(ad,
   database_name = "CellChatDB",
   dis_thr = dis_thr,  
@@ -352,42 +402,79 @@ ct$tl$spatial_communication(ad,
 
 ### Add results to GraphSpaceExperiment
 
-*COMMOT* returns, for each cell, a sender and a receiver score for every
-LR pair and for the pathway as a whole. We add these tables to
+*COMMOT* stores its results in the AnnData object. We move them into
+`gse_roi2`, each to its standard place: the settings of the run, with
+the LR pairs used, to `metadata()`; the sender and receiver scores of
+each cell, for every LR pair and for the pathway as a whole, to
 [`colData()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html),
-where their columns can be used by name in plots, as with any cell data.
+where their columns can be used by name in plots; and the cell-to-cell
+signals to
+[`colPairs()`](https://rdrr.io/pkg/SingleCellExperiment/man/colPairs.html),
+the slot of a `SingleCellExperiment` for values between pairs of cells.
+From here on, all results are read from `gse_roi2`.
 
 ``` r
 
-# Add CCC inference results to colData
+# Run information recorded by COMMOT
+info <- ad$uns[["commot-CellChatDB-info"]]
+
+# COMMOT run: signaling range (µm), LR pairs, database and pathway
+metadata(gse_roi2)$commot <- list(
+  dis_thr = info$distance_threshold,
+  lr_pairs = info$df_ligrec,
+  database = "CellChatDB",
+  pathway = pathway)
+
+# Sender and receiver scores of each cell, per LR pair and for the pathway
 gse_roi2$sender <- ad$obsm$`commot-CellChatDB-sum-sender`
 gse_roi2$receiver <- ad$obsm$`commot-CellChatDB-sum-receiver`
-
-colnames(gse_roi2$sender)
-#>  [1] "s-TGFB3-ACVR1_TGFBR1_TGFBR2" "s-TGFB3-ACVR1C_TGFBR2"       "s-TGFB3-ACVR1B_TGFBR2"      
-#>  [4] "s-TGFB3-TGFBR1_TGFBR2"       "s-TGFB2-ACVR1_TGFBR1_TGFBR2" "s-TGFB2-ACVR1C_TGFBR2"      
-#>  [7] "s-TGFB2-ACVR1B_TGFBR2"       "s-TGFB2-TGFBR1_TGFBR2"       "s-TGFB1-ACVR1_TGFBR1_TGFBR2"
-#> [10] "s-TGFB1-ACVR1C_TGFBR2"       "s-TGFB1-ACVR1B_TGFBR2"       "s-TGFB1-TGFBR1_TGFBR2"      
-#> [13] "s-total-total"               "s-TGFb"  
+head(colnames(gse_roi2$sender))
+#> [1] "s-TGFB2-ACVR1B_TGFBR2"       "s-TGFB2-ACVR1_TGFBR1_TGFBR2"
+#> [3] "s-TGFB2-TGFBR1_TGFBR2"       "s-TGFB2-ACVR1C_TGFBR2"      
+#> [5] "s-TGFB3-ACVR1B_TGFBR2"       "s-TGFB3-ACVR1_TGFBR1_TGFBR2"
 ```
 
-*COMMOT* also keeps the signal sent from each cell to each other cell,
-as a cell-by-cell matrix. We take the strongest signals and set them as
-directed edges of the graph, from sender to receiver, with the cell
-types of both cells as edge attributes. The graph of cells now holds the
-inferred communication.
+Next, we store the cell-to-cell signals, one matrix for the pathway and
+one for each LR pair used.
+
+``` r
+
+# LR pairs used by COMMOT: those with all genes in the data
+lr <- metadata(gse_roi2)$commot$lr_pairs
+
+# Cell-to-cell signals, senders (rows) to receivers (columns):
+# one matrix for the pathway, and one per LR pair
+for (x in c(pathway, paste(lr$ligand, lr$receptor, sep = "-"))) {
+  colPair(gse_roi2, x) <- ad$obsp[[paste0("commot-CellChatDB-", x)]]
+}
+head(colPairNames(gse_roi2))
+#> [1] "TGFb"                      "TGFB1-TGFBR1_TGFBR2"      
+#> [3] "TGFB2-TGFBR1_TGFBR2"       "TGFB3-TGFBR1_TGFBR2"      
+#> [5] "TGFB1-ACVR1B_TGFBR2"       "TGFB1-ACVR1C_TGFBR2"
+```
+
+From the pathway’s cell-to-cell signals, now in
+[`colPairs()`](https://rdrr.io/pkg/SingleCellExperiment/man/colPairs.html),
+we take the strongest and set them as directed edges of the graph, from
+sender to receiver, with the cell types of both cells as edge
+attributes. Signals from a cell to itself (autocrine) are kept as loops,
+with `simplify = FALSE`. The graph of cells now holds the inferred
+communication.
 
 ``` r
 
 # Signals sent from cell to cell for the pathway: senders (rows) to receivers (columns)
-P <- ad$obsp[[paste0("commot-CellChatDB-", pathway)]]
+P <- colPair(gse_roi2, pathway, asSparse = TRUE)
+
+# One row per signal: sender (i), receiver (j) and signal (x)
 e <- Matrix::summary(P)
 
-# Strongest 5% of signals
+# Strongest 5% of signals, including self-signals
 e <- e[e$x > quantile(e$x, 0.95), ]
 
 # Set edges from sender to receiver
-gs_set_edges(gse_roi2, directed = TRUE, simplify = FALSE) <- data.frame(
+gs_set_edges(gse_roi2, directed = TRUE, 
+  simplify = FALSE) <- data.frame(
   from = colnames(gse_roi2)[e$i],
   to = colnames(gse_roi2)[e$j],
   weight = e$x,
@@ -396,17 +483,17 @@ gs_set_edges(gse_roi2, directed = TRUE, simplify = FALSE) <- data.frame(
 
 # The graph now holds the signals as directed, weighted edges
 gs_graph(gse_roi2)
-#> IGRAPH dc1b405 DNW- 8771 2168 -- 
-#> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n), arrowType (e/c), weight (e/n),
-#> | sender_type (e/x), receiver_type (e/x)
-#> + edges from dc1b405 (vertex names):
-#>  [1] cellid_000006823-1->cellid_000007979-1 cellid_000006823-1->cellid_000047132-1
-#>  [3] cellid_000006823-1->cellid_000048513-1 cellid_000006823-1->cellid_000049922-1
-#>  [5] cellid_000006823-1->cellid_000049976-1 cellid_000006823-1->cellid_000054938-1
-#>  [7] cellid_000006823-1->cellid_000054960-1 cellid_000007137-1->cellid_000048212-1
-#>  [9] cellid_000007137-1->cellid_000052835-1 cellid_000007137-1->cellid_000054012-1
-#> [11] cellid_000007137-1->cellid_000055027-1 cellid_000007781-1->cellid_000007781-1
-#> [13] cellid_000007781-1->cellid_000050042-1 cellid_000007781-1->cellid_000050426-1
+#> IGRAPH 9ed5e21 DNW- 8771 2168 -- 
+#> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize
+#> | (v/n), arrowType (e/c), weight (e/n), sender_type (e/x),
+#> | receiver_type (e/x)
+#> + edges from dbc9510 (vertex names):
+#>  [1] cellid_000006823-1->cellid_000007979-1
+#>  [2] cellid_000006823-1->cellid_000047132-1
+#>  [3] cellid_000006823-1->cellid_000048513-1
+#>  [4] cellid_000006823-1->cellid_000049922-1
+#>  [5] cellid_000006823-1->cellid_000049976-1
+#>  [6] cellid_000006823-1->cellid_000054938-1
 #> + ... omitted several edges
 ```
 
@@ -466,64 +553,71 @@ p
 ### Signaling by LR pair and cell type
 
 We average the sender and receiver scores per cell type, for each LR
-pair and for the pathway as a whole.
+pair. This shows which pairs each cell type uses to send and to receive
+the signal, for example which ligand dominates in each cell type, and
+through which receptor it is received.
 
 ``` r
 
 # Cell type
 cl <- droplevels(gse_roi2$celltype)
 
-# Mean sender and receiver score per cell type (rows) and LR pair/pathway (columns)
+# Mean sender and receiver score per cell type (rows) and LR pair (columns)
 s_score_mean <- rowsum(gse_roi2$sender, cl) / as.vector(table(cl))
 r_score_mean <- rowsum(gse_roi2$receiver, cl) / as.vector(table(cl))
 
-# Drop the "total" column: with one pathway, it equals the pathway sum
-s_score_mean <- s_score_mean[, colnames(s_score_mean) != "s-total-total"]
-r_score_mean <- r_score_mean[, colnames(r_score_mean) != "r-total-total"]
+# LR pairs only: drop the total and the pathway sum
+s_score_mean <- s_score_mean[, !colnames(s_score_mean) %in% 
+  c("s-total-total", paste0("s-", pathway)), drop = FALSE]
+r_score_mean <- r_score_mean[, !colnames(r_score_mean) %in% 
+  c("r-total-total", paste0("r-", pathway)), drop = FALSE]
 
-# Heatmap of LR pairs (rows) across cell types (columns)
-pheatmap(t(s_score_mean), main = "sender")
+# Sender heatmap: LR pairs (rows) across cell types (columns)
+pheatmap(t(s_score_mean), main = "Sender")
 
-# Heatmap of LR pairs (rows) across cell types (columns)
-pheatmap(t(r_score_mean), main = "receiver")
+# Receiver heatmap: LR pairs (rows) across cell types (columns)
+pheatmap(t(r_score_mean), main = "Receiver")
 ```
 
 ![](figs_dev/gs_roi5.png)
 
 ### Interactions between cell types
 
-Each LR pair links a sending cell type to a receiving one. Unlike the
-counts above, which come from individual signals, this view scores each
-link from the cell-type means: the mean of the sender’s and the
-receiver’s scores. We show the top 5% in a circos plot.
+Each LR pair links a sending cell type to a receiving one. For each LR
+pair,
+[`colPairs()`](https://rdrr.io/pkg/SingleCellExperiment/man/colPairs.html)
+holds a cell-by-cell signal matrix, like `P` for the whole pathway. We
+sum each matrix over the cells of each type, giving the total signal
+from every cell type to every other one through that pair. The result is
+a table with one row per sender type, receiver type and LR pair.
 
 ``` r
 
-library("CCPlotR")
+# LR pairs used by COMMOT
+lr <- metadata(gse_roi2)$commot$lr_pairs
 
-# Remove the "s-" / "r-" prefixes so both share column names
-colnames(s_score_mean) <- sub("^s-", "", colnames(s_score_mean))
-colnames(r_score_mean) <- sub("^r-", "", colnames(r_score_mean))
+# Cell-type membership: one row per cell type, one column per cell,
+# with 1 where the cell belongs to the type
+membership <- Matrix::fac2sparse(droplevels(gse_roi2$celltype))
 
-# LR pairs only (drop pathway)
-lr <- grep("-", colnames(s_score_mean), value = TRUE)
-
-# One row per LR pair, source and target cell types
-df <- expand.grid(lr = lr,
-  source = rownames(s_score_mean),
-  target = rownames(r_score_mean),
-  stringsAsFactors = FALSE)
-
-# Split LR pair names into ligand and receptor
-df$ligand <- sub("-.*", "", df$lr)
-df$receptor <- sub("^[^-]*-", "", df$lr)
-
-# Interaction score: average of the source's sender and 
-# the target's receiver means
-df$score <- s_score_mean[cbind(df$source, df$lr)] + 
-  r_score_mean[cbind(df$target, df$lr)]
-df$score <- df$score / 2
+# Total signal from each cell type to each other, one LR pair at a time
+df <- NULL
+for (k in seq_len(nrow(lr))) {
+  #--- Cell-to-cell signals of the LR pair
+  lr_name <- paste(lr$ligand[k], lr$receptor[k], sep = "-")
+  P_lr <- colPair(gse_roi2, lr_name, asSparse = TRUE)
+  #--- Summed over the cells of each type: senders (rows) x receivers (columns)
+  S <- as.matrix(membership %*% P_lr %*% Matrix::t(membership))
+  #--- One row per pair of cell types
+  df <- rbind(df, data.frame(source = rownames(S)[row(S)], 
+    target = colnames(S)[col(S)], score = as.vector(S), 
+    ligand = lr$ligand[k], receptor = lr$receptor[k]))
+}
 ```
+
+We show the strongest 5% of these links in a circos plot, where the
+width of each link is the number of LR pairs connecting the two cell
+types.
 
 ``` r
 
@@ -531,7 +625,7 @@ df$score <- df$score / 2
 df_top <- df[df$score > quantile(df$score, 0.95), ]
 
 # Circos plot of cell-cell interactions
-cc_circos(df_top)
+cc_circos(df_top, cell_cols = ct_pal)
 ```
 
 ![](figs_dev/gs_roi6.png)
@@ -542,8 +636,6 @@ Next, we map the pathway’s sender and receiver scores onto the cell
 outlines. Cells with no signal are left transparent.
 
 ``` r
-
-library("rlang")
 
 # Set color palette for the scores
 cpal <- hcl.colors(100, palette = "Spectral", rev = TRUE)
@@ -579,7 +671,7 @@ p1 + p2
 
 ![](figs_dev/gs_roi7.png)
 
-### Direction of signaling
+### Direction of outgoing signals
 
 The cell-to-cell signals also tell where each cell sends its signal. For
 each sending cell, we take the center of its signal: the average
@@ -588,72 +680,75 @@ arrow pointing from the cell toward this center shows where its signal
 goes. *COMMOT* provides a related summary with
 `communication_direction()` (Cang et al. 2023), which by default
 averages the directions to each cell’s five strongest receivers,
-regardless of their distance; it points toward the nearest partners and
-varies more from cell to cell. As with the sender and receiver scores,
-we store the vectors in
+regardless of their distance, and so points toward the nearest partners;
+here we use all receivers. As with the sender and receiver scores, we
+store the results in
 [`colData()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html).
 
 ``` r
 
 # Signals sent from cell to cell for the pathway: senders (rows) to receivers (columns)
-P <- ad$obsp[[paste0("commot-CellChatDB-", pathway)]]
+P <- colPair(gse_roi2, pathway, asSparse = TRUE)
 
-# Signal vector of each cell (dx, dy): an offset from the cell toward its
+# Outgoing vector of each cell (dx, dy): an offset from the cell toward its
 # receivers, each weighted by the signal it gets, so that the cells
 # receiving most of the signal pull the direction more
 xy <- gs_coords(gse_roi2)
-v <- as.matrix(P %*% xy) - Matrix::rowSums(P) * xy
+v <- as.matrix(P %*% xy) - rowSums(P) * xy
 colnames(v) <- c("dx", "dy")
 
-# Store the signal vectors as cell data
-gse_roi2$signal_vector <- v
+# Store the outgoing vectors as cell data
+gse_roi2$outgoing_vector <- as.data.frame(v)
 ```
 
-Each arrow points in the direction of the cell’s signal vector. Its
+Each arrow points in the direction of the cell’s outgoing vector. Its
 length shows the coherence of the signal: how consistently the receivers
 lie in that direction, from balanced around the cell (short) to all on
 one side (long). We use the squared coherence, which stresses senders
-whose receivers lie mostly on one side.
+whose receivers lie mostly on one side. Cells that send nothing have no
+direction (`NaN`) and get no arrow.
 
 ``` r
 
-# Coherence: 1 = all receivers on one side, 0 = balanced around the cell
+# Maximum possible magnitude of each outgoing vector
+# (as if all receivers were on one side)
 #--- One row per signal: sender (i), receiver (j) and signal (x)
 s <- Matrix::summary(P)
 #--- Distance from each sender to its receiver
 d <- sqrt(rowSums((xy[s$j, ] - xy[s$i, ])^2))
-#--- Total signal x distance of each cell: the maximum magnitude of its signal vector
-reach <- Matrix::rowSums(Matrix::sparseMatrix(s$i, s$j, x = s$x * d, dims = dim(P)))
+#--- Reach of each cell: total signal sent x distance
+reach <- rowSums(sparseMatrix(s$i, s$j, x = s$x * d, dims = dim(P)))
 
-# Arrows on the sending cells: direction of the signal vector, with
-# magnitude stretched over the observed coherence range
-#--- Senders only: cells that send nothing, or only to themselves, have reach = 0
-ok <- reach > 0
-#--- Coherence of each sender (0 to 1): magnitude of v relative to its maximum
-coh <- sqrt(rowSums(v[ok, ]^2)) / reach[ok]
-#--- Direction vector of each sender: v divided by its magnitude
-u <- v[ok, ] / sqrt(rowSums(v[ok, ]^2))
-#--- Arrow magnitude, from squared coherence (stresses strongly one-sided senders)
+# Actual magnitude and coherence
+#--- Magnitude of each outgoing vector
+mag <- sqrt(rowSums(v^2))
+#--- Coherence (0 to 1): actual / maximum magnitude;
+#--- NaN for cells that send nothing
+coh <- mag / reach
+
+# Arrow of each sending cell, pointing the same way as v
+#--- Arrow length, from squared coherence (stresses one-sided senders)
 len <- scales::rescale(coh^2, to = c(0.01, 0.04))
-#--- Arrows from each cell (x, y): direction u, magnitude len
-dir <- data.frame(x = xy[ok, 1], y = xy[ok, 2],
-  xend = xy[ok, 1] + len * u[, 1],
-  yend = xy[ok, 2] + len * u[, 2])
+#--- How far the arrow tip lies from the cell, in x (ax) and in y (ay),
+#--- stored with the outgoing vectors
+gse_roi2$outgoing_vector$ax <- len * v[, 1] / mag
+gse_roi2$outgoing_vector$ay <- len * v[, 2] / mag
 ```
 
-We then draw the arrows over the cell outlines.
+We then draw the arrows over the cell outlines, each starting at its
+sending cell.
 
 ``` r
 
-# Direction of signaling from each sending cell
+# Net direction of outgoing signals from each sending cell
 p <- ggplot(gse_roi2) +
   geom_sf(aes(geometry = cellseg, fill = celltype), 
     colour = "white", lwd = 0.2) +
-  geom_segment(data = dir, aes(x, y, xend = xend, yend = yend), 
+  geom_segment(aes(x, y, xend = x + ax, yend = y + ay), 
     colour = "black", arrow = arrow(length = unit(0.2, "cm")), 
-    linewidth = 0.5, inherit.aes = FALSE) +
+    linewidth = 0.5, na.rm = TRUE) +
   scale_fill_manual(values = ct_pal, name = "Cell type") +
-  labs(title = paste("Direction of", pathway, "signaling")) +
+  labs(title = paste("Net direction of outgoing", pathway, "signals")) +
   annotation_gspace_scalebar(box = TRUE) +
   my_theme
 
@@ -665,6 +760,112 @@ p
 Each arrow accounts for all receivers within the signaling range (here
 250 µm), so together the arrows show where the signal goes across the
 region; long arrows mark senders whose signal goes mostly one way.
+
+### Direction of incoming signals
+
+The same view applies to the receiving cells. With senders and receivers
+swapped, the incoming vector of each cell points toward the center of
+its senders, where its signal comes from. Arrow lengths follow the same
+rule as above; each arrow ends at its receiving cell, arriving from the
+direction of its senders.
+
+``` r
+
+# Incoming vector of each cell (rdx, rdy): as the outgoing vector, with
+# senders and receivers swapped; it points toward the cell's senders
+w <- as.matrix(Matrix::t(P) %*% xy) - colSums(P) * xy
+colnames(w) <- c("rdx", "rdy")
+gse_roi2$incoming_vector <- as.data.frame(w)
+```
+
+``` r
+
+# Coherence and arrows, as for the outgoing vectors
+#--- Reach of each cell: total signal received x distance
+reach_r <- colSums(sparseMatrix(s$i, s$j, x = s$x * d, dims = dim(P)))
+#--- Coherence (0 to 1); NaN for cells that receive nothing
+mag_r <- sqrt(rowSums(w^2))
+coh_r <- mag_r / reach_r
+#--- Arrow length, from squared coherence
+len_r <- scales::rescale(coh_r^2, to = c(0.01, 0.04))
+#--- How far the arrow tail lies from the cell (rax, ray)
+gse_roi2$incoming_vector$rax <- len_r * w[, 1] / mag_r
+gse_roi2$incoming_vector$ray <- len_r * w[, 2] / mag_r
+```
+
+We then draw the arrows over the cell outlines, each ending at its
+receiving cell.
+
+``` r
+
+# Net direction of incoming signals at each receiving cell
+p <- ggplot(gse_roi2) +
+  geom_sf(aes(geometry = cellseg, fill = celltype), 
+    colour = "white", lwd = 0.2) +
+  geom_segment(aes(x + rax, y + ray, xend = x, yend = y), 
+    colour = "black", arrow = arrow(length = unit(0.2, "cm")), 
+    linewidth = 0.5, na.rm = TRUE) +
+  scale_fill_manual(values = ct_pal, name = "Cell type") +
+  labs(title = paste("Net direction of incoming", pathway, "signals")) +
+  annotation_gspace_scalebar(box = TRUE) +
+  my_theme
+
+p
+```
+
+![](figs_dev/gs_roi9.png)
+
+Together with the previous map, the arrows show both where the signal
+goes and where it comes from; long arrows mark receivers whose signal
+comes mostly from one side.
+
+### How far the signal reaches
+
+Within the signaling range, *COMMOT* weighs each transfer by distance:
+the signal decays exponentially, over a length of about a tenth of the
+range (here, about 25 µm). We check this on the cell-to-cell signals,
+with distances in micrometers.
+
+``` r
+
+# Signals sent from cell to cell for the pathway: senders (rows) to receivers (columns)
+P <- colPair(gse_roi2, pathway, asSparse = TRUE)
+
+# One row per signal: sender (i), receiver (j) and signal (x)
+sig <- Matrix::summary(P)
+
+# Distance from each sender to its receiver, in micrometers
+xy_um <- gs_coords(gse_roi2, unit = "um")
+sig$distance <- sqrt(rowSums((xy_um[sig$j, ] - xy_um[sig$i, ])^2))
+
+# Decay length: distance over which the signal falls by a factor e (~2.7)
+fit <- lm(log(x) ~ distance, data = sig)
+-1 / coef(fit)[["distance"]]
+#> [1] 27.77096
+```
+
+``` r
+
+# Signal by distance, on a log scale; dashed: the signaling range
+p <- ggplot(as.data.frame(sig), aes(distance, x)) +
+  geom_point(alpha = 0.05, size = 0.3) +
+  geom_smooth(method = "lm", formula = y ~ x, colour = "red") +
+  geom_vline(xintercept = metadata(gse_roi2)$commot$dis_thr, 
+    linetype = "dashed") +
+  scale_y_log10() +
+  labs(x = "Distance from sender to receiver (µm)", y = "Signal",
+    title = paste(pathway, "signal by distance")) +
+  theme_bw() + theme(aspect.ratio = 1)
+
+p
+```
+
+![](figs_dev/gs_roi10.png)
+
+The signal falls about threefold every 28 µm, close to the expected 25
+µm, so most of it reaches cells within about 50 µm, well inside the 250
+µm range. The arrows in the previous sections therefore mostly reflect
+nearby receivers and senders.
 
 ## Session information
 
@@ -692,46 +893,57 @@ region; long arrows mark senders whose signal goes mostly one way.
     #> [8] base     
     #> 
     #> other attached packages:
-    #>  [1] pheatmap_1.0.13             scater_1.40.2              
-    #>  [3] scuttle_1.22.0              patchwork_1.3.2            
-    #>  [5] SpatialExperiment_1.24.0    SingleCellExperiment_1.36.0
-    #>  [7] SummarizedExperiment_1.44.0 Biobase_2.74.0             
-    #>  [9] GenomicRanges_1.66.0        Seqinfo_1.4.0              
-    #> [11] IRanges_2.48.0              S4Vectors_0.52.0           
-    #> [13] BiocGenerics_0.60.0         generics_0.1.4             
-    #> [15] MatrixGenerics_1.26.0       matrixStats_1.5.0          
-    #> [17] RGraphSpaceExperiment_0.1.0 RGraphSpace_1.5.8.1        
-    #> [19] ggplot2_4.0.4              
+    #>  [1] CCPlotR_1.10.0              pheatmap_1.0.13            
+    #>  [3] scater_1.40.2               scuttle_1.22.0             
+    #>  [5] patchwork_1.3.2             Matrix_1.7-6               
+    #>  [7] SpatialExperiment_1.24.0    SingleCellExperiment_1.36.0
+    #>  [9] SummarizedExperiment_1.44.0 Biobase_2.74.0             
+    #> [11] GenomicRanges_1.66.0        Seqinfo_1.4.0              
+    #> [13] IRanges_2.48.0              S4Vectors_0.52.0           
+    #> [15] BiocGenerics_0.60.0         generics_0.1.4             
+    #> [17] MatrixGenerics_1.26.0       matrixStats_1.5.0          
+    #> [19] RGraphSpaceExperiment_0.1.1 RGraphSpace_1.5.8.1        
+    #> [21] ggplot2_4.0.4              
     #> 
     #> loaded via a namespace (and not attached):
-    #>  [1] tidyselect_1.2.1    viridisLite_0.4.3   dplyr_1.2.1        
-    #>  [4] vipor_0.4.7         farver_2.1.2        viridis_0.6.5      
-    #>  [7] S7_1.0.0            fastmap_1.2.0       rsvd_2.0.0         
-    #> [10] digest_0.6.39       lifecycle_1.0.5     sf_1.1-3           
-    #> [13] magrittr_2.0.5      compiler_4.6.2      rlang_1.3.0        
-    #> [16] sass_0.5.0          tools_4.6.2         igraph_2.3.4       
-    #> [19] yaml_2.3.12         knitr_1.52          S4Arrays_1.14.0    
-    #> [22] htmlwidgets_1.6.4   classInt_0.4-11     DelayedArray_0.40.0
-    #> [25] RColorBrewer_1.1-3  abind_1.4-8         BiocParallel_1.46.0
-    #> [28] KernSmooth_2.23-27  withr_3.0.3         purrr_1.2.2        
-    #> [31] desc_1.4.3          grid_4.6.2          beachmat_2.28.0    
-    #> [34] e1071_1.7-17        scales_1.4.0        dichromat_2.0-1    
-    #> [37] cli_3.6.6           rmarkdown_2.32      ragg_1.5.2         
-    #> [40] otel_0.3.0          rstudioapi_0.19.0   rjson_0.2.23       
-    #> [43] DBI_1.3.0           ggbeeswarm_0.7.3    cachem_1.1.0       
-    #> [46] proxy_0.4-29        parallel_4.6.2      ggrastr_1.0.3      
-    #> [49] XVector_0.54.0      vctrs_0.7.3         Matrix_1.7-6       
-    #> [52] jsonlite_2.0.0      BiocSingular_1.28.1 BiocNeighbors_2.6.0
-    #> [55] ggrepel_0.9.8       irlba_2.4.1         beeswarm_0.4.0     
-    #> [58] systemfonts_1.3.4   magick_2.9.1        fontawesome_0.5.3  
-    #> [61] tidyr_1.3.2         jquerylib_0.1.4     units_1.0-1        
-    #> [64] glue_1.8.1          pkgdown_2.2.1       codetools_0.2-20   
-    #> [67] gtable_0.3.6        ScaledMatrix_1.20.0 tibble_3.3.1       
-    #> [70] pillar_1.11.1       htmltools_0.5.9     R6_2.6.1           
-    #> [73] textshaping_1.1.0   tidygraph_1.3.1     evaluate_1.0.5     
-    #> [76] lattice_0.23-1      bslib_0.12.0        class_7.3-24       
-    #> [79] Rcpp_1.1.2          gridExtra_2.3.1     SparseArray_1.13.5 
-    #> [82] xfun_0.62           fs_2.1.0            pkgconfig_2.0.3
+    #>   [1] RColorBrewer_1.1-3    rstudioapi_0.19.0     jsonlite_2.0.0       
+    #>   [4] shape_1.4.6.1         magrittr_2.0.5        ggbeeswarm_0.7.3     
+    #>   [7] magick_2.9.1          farver_2.1.2          rmarkdown_2.32       
+    #>  [10] GlobalOptions_0.1.4   fs_2.1.0              ragg_1.5.2           
+    #>  [13] vctrs_0.7.3           memoise_2.0.1         htmltools_0.5.9      
+    #>  [16] S4Arrays_1.14.0       forcats_1.0.1         BiocNeighbors_2.6.0  
+    #>  [19] SparseArray_1.13.5    sass_0.5.0            KernSmooth_2.23-27   
+    #>  [22] bslib_0.12.0          htmlwidgets_1.6.4     desc_1.4.3           
+    #>  [25] fontawesome_0.5.3     plyr_1.8.9            cachem_1.1.0         
+    #>  [28] igraph_2.3.4          lifecycle_1.0.5       iterators_1.0.14     
+    #>  [31] pkgconfig_2.0.3       rsvd_2.0.0            R6_2.6.1             
+    #>  [34] fastmap_1.2.0         clue_0.3-68           digest_0.6.39        
+    #>  [37] colorspace_2.1-4      irlba_2.4.1           textshaping_1.1.0    
+    #>  [40] beachmat_2.28.0       polyclip_1.10-7       abind_1.4-8          
+    #>  [43] compiler_4.6.2        proxy_0.4-29          withr_3.0.3          
+    #>  [46] doParallel_1.0.17     S7_1.0.0              BiocParallel_1.46.0  
+    #>  [49] viridis_0.6.5         DBI_1.3.0             ggforce_0.6.0        
+    #>  [52] MASS_7.3-66           DelayedArray_0.40.0   rjson_0.2.23         
+    #>  [55] classInt_0.4-11       tools_4.6.2           units_1.0-1          
+    #>  [58] vipor_0.4.7           otel_0.3.0            beeswarm_0.4.0       
+    #>  [61] scatterpie_0.2.6      glue_1.8.1            gridtext_0.1.6       
+    #>  [64] grid_4.6.2            sf_1.1-3              cluster_2.1.8.3      
+    #>  [67] gtable_0.3.6          class_7.3-24          tidyr_1.3.2          
+    #>  [70] BiocSingular_1.28.1   tidygraph_1.3.1       ScaledMatrix_1.20.0  
+    #>  [73] xml2_1.6.0            XVector_0.54.0        stringr_1.6.0        
+    #>  [76] ggrepel_0.9.8         foreach_1.5.2         pillar_1.11.1        
+    #>  [79] yulab.utils_0.2.7     circlize_0.4.18       dplyr_1.2.1          
+    #>  [82] ggtext_0.2.0          tweenr_2.0.3          lattice_0.23-1       
+    #>  [85] tidyselect_1.2.1      ComplexHeatmap_2.28.0 knitr_1.52           
+    #>  [88] gridExtra_2.3.1       xfun_0.62             graphlayouts_1.2.5   
+    #>  [91] stringi_1.8.9         ggfun_0.2.2           yaml_2.3.12          
+    #>  [94] evaluate_1.0.5        codetools_0.2-20      ggraph_2.2.2         
+    #>  [97] tibble_3.3.1          cli_3.6.6             systemfonts_1.3.4    
+    #> [100] jquerylib_0.1.4       dichromat_2.0-1       Rcpp_1.1.2           
+    #> [103] png_0.1-9             ggrastr_1.0.3         parallel_4.6.2       
+    #> [106] pkgdown_2.2.1         ggh4x_0.3.1           viridisLite_0.4.3    
+    #> [109] scales_1.4.0          e1071_1.7-17          purrr_1.2.2          
+    #> [112] crayon_1.5.3          GetoptLong_1.1.1      rlang_1.3.0
 
 ## References
 

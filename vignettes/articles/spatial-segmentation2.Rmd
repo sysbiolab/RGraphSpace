@@ -40,6 +40,7 @@ details.aside[open] summary {
 ```
 
 **Packages**: RGraphSpace `r packageVersion('RGraphSpace')`; RGraphSpaceExperiment `r packageVersion('RGraphSpaceExperiment')`
+
 <br/>
 
 # Overview
@@ -53,9 +54,9 @@ This vignette assumes familiarity with [*SpatialExperiment*](https://www.biocond
 
 **Computational requirements:**
 
-* Hardware: Workstation with RAM >= 32 GB for large datasets
+* Hardware: Workstation with RAM ≥ 32 GB for large datasets
 
-* Software: R (>=4.5); RStudio recommended
+* Software: R (≥4.5); RStudio recommended
 
 # Required packages
 

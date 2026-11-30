@@ -1,6 +1,8 @@
 # Using RGraphSpace with Spatial Feature Data
 
-**Package**: RGraphSpace 1.5.8.1\
+**Package**: RGraphSpace 1.5.8.1
+
+\
 
 ## Overview
 
@@ -23,9 +25,9 @@ before proceeding.
 
 **Computational requirements:**
 
-- Hardware: RAM \>= 16 GB
+- Hardware: RAM ≥ 16 GB
 
-- Software: R (\>=4.5) and RStudio
+- Software: R (≥4.5); RStudio recommended
 
 ## Required packages
 
@@ -83,7 +85,7 @@ SeuratData::InstallData("stxBrain")
 # SeuratData::InstalledData()
 
 # Load the 'stxBrain' dataset
-# Note: LoadData() may print conversion warnings when loading pbmc3k.
+# Note: LoadData() may print conversion warnings when loading stxBrain.
 # These are expected and come from SeuratData's internal v4-to-v5
 # object migration — they can be safely ignored.
 seurat_obj <- LoadData("stxBrain", type = "anterior1")
@@ -93,9 +95,9 @@ seurat_obj <- LoadData("stxBrain", type = "anterior1")
 
 The `stxBrain` dataset is normalized as suggested in *Seurat*’s
 [spatial_vignette](https://satijalab.org/seurat/articles/spatial_vignette),
-either using the
+using either
 [`SCTransform()`](https://satijalab.org/seurat/reference/SCTransform.html)
-and
+or
 [`NormalizeData()`](https://satijalab.org/seurat/reference/NormalizeData.html)
 functions.
 

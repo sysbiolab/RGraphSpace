@@ -223,10 +223,9 @@ p
 ![](interoperability_files/figure-html/Projected%20coordinates-1.png)
 
 The scale bar shows the nominal scale of the projection; since
-projections distort distances, it is approximate over large areas. The
-flight maps below are instead projected only at drawing time, with the
-nodes in longitude and latitude, so they cannot carry a physical unit;
-for such maps,
+projections distort distances, it is approximate over large areas. For
+maps whose nodes stay in longitude and latitude, projected only at
+drawing time, the nodes cannot carry a physical unit; for such maps,
 [`ggspatial::annotation_scale()`](https://paleolimbot.github.io/ggspatial/reference/annotation_scale.html)
 computes the scale from the projection.
 

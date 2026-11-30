@@ -9,8 +9,7 @@
 - Support for nested data frames as node payloads
 - Support for extraction operators
 - Support for .data\[\[name\]\] in aesthetics
-- Transposed [@fdata](https://github.com/fdata) slot to align with
-  conventions
+- Transposed ‘fdata’ slot to align with conventions
 - Improved graph-related accessors
 
 ## RGraphSpace 1.5.7

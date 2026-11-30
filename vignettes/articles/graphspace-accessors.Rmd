@@ -18,11 +18,12 @@ knitr::opts_chunk$set(
   fig.align = "center",
   fig.width = 7,
   fig.height = 5,
-  out.width="90%"
+  out.width = "90%"
   )
 ```
 
 <br/>
+
 **Package**: RGraphSpace `r packageVersion('RGraphSpace')`
 
 ```{r Check required version, eval=TRUE, message=FALSE}
@@ -78,7 +79,7 @@ gs <- GraphSpace(g, simplify = FALSE)
 
 # Manipulating attributes
 
-The `gs_vertex_attr()` and `gs_edge_attr()` functions provide a single interface to access, add, modify, and delete node and edges attributes, respectively. This interface wraps the corresponding *igraph* methods, applying them to the internal graph representation and propagating the result to all `GraphSpace` components. 
+The `gs_vertex_attr()` and `gs_edge_attr()` functions provide a single interface to access, add, modify, and delete node and edge attributes, respectively. This interface wraps the corresponding *igraph* methods, applying them to the internal graph representation and propagating the result to all `GraphSpace` components. 
 
 ## Node attributes
 
@@ -481,7 +482,7 @@ if (requireNamespace("sf", quietly = TRUE)) {
 gs
 ```
 
-Other geometry accessors are cover in the [geometries and nodes](geometries.html) tutorial.
+Other geometry accessors are covered in the [geometries and nodes](geometries.html) tutorial.
 
 # Applying *igraph* functions
 

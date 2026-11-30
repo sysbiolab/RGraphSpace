@@ -2,23 +2,29 @@
 title: "Curved Edges, Parallel Edges, and Self-Loops"
 author: "Sysbiolab Team"
 date: "`r Sys.Date()`"
-output: rmarkdown::html_vignette
-vignette: >
-  %\VignetteIndexEntry{Curved Edges, Parallel Edges, and Self-Loops}
-  %\VignetteEngine{knitr::rmarkdown}
-  %\VignetteEncoding{UTF-8}
+bibliography: ../bibliography.bib
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
 ---
 
-```{r, include = FALSE}
+```{r setup, include=FALSE, purl=FALSE}
 knitr::opts_chunk$set(
   echo = TRUE,
   collapse = TRUE,
   comment = "#>",
   fig.align = "center",
   fig.width = 7,
-  fig.height = 5
-)
+  fig.height = 5,
+  out.width = "90%"
+  )
 ```
+
+<br/>
+
+**Package**: RGraphSpace `r packageVersion('RGraphSpace')`
 
 ```{r Check required version}
 # Check required version
@@ -28,11 +34,11 @@ if (packageVersion("RGraphSpace") < "1.5.8"){
 }
 ```
 
-## Overview
+# Overview
 
 The `geom_edgespace()` function can render edges as curves through its `curve` argument. Curved edges are especially useful when a pair of nodes is connected by more than one edge, or when an edge starts and ends at the same node (a self-loop).
 
-## Setting up the example data
+# Setting up the example data
 
 We build a small toy graph containing ordinary edges, parallel edges, and self-loops. A self-loop is an edge whose two endpoints are the same vertex, whereas parallel edges are edges that connect the same pair of vertices. The graph is wrapped into `GraphSpace` objects with `simplify = FALSE`, since parallel edges and self-loops are otherwise removed by default when a graph is validated.
 
@@ -72,7 +78,7 @@ gs_toy <- normalizeGraphSpace(gs_toy)
 gs_toy
 ```
 
-## Curved edges
+# Curved edges
 
 By default, simple edges are drawn as straight lines.
 
@@ -101,7 +107,7 @@ ggplot(gs_toy) +
   theme_gspace_coords(is_norm = TRUE)
 ```
 
-## Parallel edges and self-loops
+# Parallel edges and self-loops
 
 `curve` applies uniformly to simple edges in a layer, which is not enough on its own to keep parallel edges apart, or to make a self-loop visible (a loop has no length for `curve` to be a fraction of). *RGraphSpace* handles both automatically: edges that share the same pair of nodes fan out, and self-loops are drawn with their own geometry -- all without any extra arguments.
 
@@ -115,7 +121,7 @@ ggplot(gs_toy) +
   theme_gspace_coords(is_norm = TRUE)
 ```
 
-## Orienting self-loops
+# Orienting self-loops
 
 Self-loops also accept a `loop_direction` argument, which controls where a loop sits relative to its node, independently of `parallel_spread`'s control over its size. The default, `"adaptive"`, points each loop away from the graph's centroid, so loops naturally expand toward less crowded regions of the layout. A single numeric value fixes every loop at the same angle (in degrees), regardless of node position.
 
@@ -138,8 +144,8 @@ ggplot(gs_toy) +
 #   units="in", device="png", dpi=200, plot = p)
 ```
 
-## Session information
+# Session information
 
-```{r Session information}
+```{r label='Session information', eval=TRUE, echo=FALSE}
 sessionInfo()
 ```

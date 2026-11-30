@@ -1,6 +1,8 @@
 # Spatial-segmented data with SpatialExperiment and RGraphSpace
 
-**Packages**: RGraphSpace 1.5.8.1; RGraphSpaceExperiment 0.1.0\
+**Packages**: RGraphSpace 1.5.8.1; RGraphSpaceExperiment 0.1.1
+
+\
 
 ## Overview
 
@@ -29,9 +31,9 @@ before proceeding.
 
 **Computational requirements:**
 
-- Hardware: Workstation with RAM \>= 32 GB for large datasets
+- Hardware: Workstation with RAM ≥ 32 GB for large datasets
 
-- Software: R (\>=4.5); RStudio recommended
+- Software: R (≥4.5); RStudio recommended
 
 ## Required packages
 
@@ -406,7 +408,7 @@ ct_pal <- setNames(ct_pal, types)
 
 # Plot each node at its position in the tissue
 p <- ggplot(gse) + 
-  geom_nodespace(mapping = aes(color = celltype), size = 0.2, pch = 19) +
+  geom_nodespace(mapping = aes(color = celltype), size = 0.1, pch = 19) +
   scale_color_manual(values = ct_pal, name = "Cell type") +
   annotation_gspace_scalebar(box = TRUE) +
   my_theme + theme_gspace_legend(discrete_colour = TRUE)
@@ -640,7 +642,7 @@ gs_coords_unit(gs) <- c(um = metadata(spe)$scalefactors$microns_per_pixel)
     #> [13] Seqinfo_1.4.0               IRanges_2.48.0             
     #> [15] S4Vectors_0.52.0            BiocGenerics_0.60.0        
     #> [17] generics_0.1.4              MatrixGenerics_1.26.0      
-    #> [19] matrixStats_1.5.0           RGraphSpaceExperiment_0.1.0
+    #> [19] matrixStats_1.5.0           RGraphSpaceExperiment_0.1.1
     #> [21] RGraphSpace_1.5.8.1         ggplot2_4.0.4              
     #> 
     #> loaded via a namespace (and not attached):

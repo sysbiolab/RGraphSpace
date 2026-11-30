@@ -23,6 +23,7 @@ knitr::opts_chunk$set(
 ```
 
 <br/>
+
 **Package**: RGraphSpace `r packageVersion('RGraphSpace')`
 
 ```{r Check required version, eval=TRUE, message=FALSE}
@@ -37,7 +38,7 @@ if (packageVersion("RGraphSpace") < "1.5.8"){
 
 This section illustrates how *RGraphSpace* integrates with *ggplot2* using its building blocks [@Wickham2016]. Graph attributes stored in the `GraphSpace` object can be handled in two ways:
 
-* **Identity mapping:** Attributes such as `nodeColor`, `nodeSize`, and `nodeShape` are treated as literal values and displayed exactly as specified, without scaling or transformation.
+* **Identity mapping:** Attributes such as `nodeFillColor`, `nodeSize`, and `nodeShape` are treated as literal values and displayed exactly as specified, without scaling or transformation.
 
 * **Dynamic aesthetic mapping:** Attributes are mapped to *ggplot2* aesthetics such as `colour`, `size`, and `shape`, and rendered through standard scales, which automatically generate synchronized legends.
 
@@ -90,7 +91,7 @@ gs
 
 # Plotting identity values
 
-In this example, `nodeColor` already contains the final colour values stored in the `GraphSpace` object. The colours will be displayed as-is by the `geom_graphspace()` function. This approach is useful when nodes have been pre-processed with specific attributes and you want the visual output without further mapping.
+In this example, `nodeFillColor` already contains the final colour values stored in the `GraphSpace` object. The colours will be displayed as-is by the `geom_graphspace()` function. This approach is useful when nodes have been pre-processed with specific attributes and you want the visual output without further mapping.
 
 ```{r, eval=TRUE, message=FALSE, include = FALSE}
 edge_var <- node_var <- nodeFillColor <- node_group <- NULL
@@ -121,7 +122,7 @@ ggplot(gs) +
 #   geom_nodespace(aes(fill = node_group), colour = "grey") +
 #   scale_fill_viridis_d(option = "viridis") +
 #   theme_gspace_coords()
-# ggsave(filename = "./vignettes/cards/using_geoms.png", height=4, width=4,
+# ggsave(filename = "./vignettes/articles/cards/using_geoms.png", height=4, width=4,
 #   units="in", device="png", dpi=200, plot = p)
 ```
 

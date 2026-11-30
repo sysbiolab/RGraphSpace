@@ -52,10 +52,10 @@ This vignette assumes familiarity with the [previous vignette](spatial-segmentat
 
 **Computational requirements:**
 
-* Hardware: Desktop or laptop with RAM >= 16 GB
+* Hardware: Desktop or laptop with RAM ≥ 16 GB
 
 * Software:
-    * R (>= 4.5); RStudio recommended
+    * R (≥4.5); RStudio recommended
     * Python 3.10, for the cell-cell communication analysis (installed from R, see below)
 
 # Required packages
@@ -203,7 +203,7 @@ if (py_available(initialize = FALSE)) {
 `r fontawesome::fa("wand-magic-sparkles", margin_right="0.5em", fill = "#cc00ffff")`
 **Option 1: Automatically managed environment**
 
-- Requires *reticulate* >= 1.41;
+- Requires *reticulate* ≥ 1.41;
 - Restart R before running, so Python isn't already loaded;
 - Uses its own environment, even if the working directory has another one (e.g. a `.venv` folder).
 

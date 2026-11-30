@@ -34,7 +34,10 @@ before proceeding.
 - Hardware: Workstation with RAM ≥ 32 GB (≥ 64 GB for higher-resolution
   image levels)
 
-- Software: R (≥4.5); RStudio recommended
+- Software:
+
+  - R (≥4.5); RStudio recommended
+  - Java, used by *SpatialFeatureExperiment* to read the OME-TIFF image
 
 ## Required packages
 

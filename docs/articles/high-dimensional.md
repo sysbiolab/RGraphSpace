@@ -1,6 +1,8 @@
 # Using RGraphSpace with High-Dimensional Data
 
-**Package**: RGraphSpace 1.5.8.1\
+**Package**: RGraphSpace 1.5.8.1
+
+\
 
 ## Overview
 
@@ -24,7 +26,7 @@ If you are new to *Seurat*, we recommend reviewing its [visualization
 tutorials](https://satijalab.org/seurat/articles/visualization_vignette)
 before proceeding.
 
-**Computational requirement:**
+**Computational requirements:**
 
 - Hardware: RAM \>= 16 GB
 
@@ -153,8 +155,9 @@ p1 <- ggplot(gs) +
     size = 1.5, color = "grey90", stroke = 0.3) +
   scale_fill_manual(values = cpal) +
   labs(x = "UMAP_1", y = "UMAP_2") +
+  theme_minimal() + 
   theme_gspace_legend(discrete_fill = TRUE) +
-  theme_minimal() + theme(aspect.ratio = 1)
+  theme(aspect.ratio = 1)
 p1
 
 # Right: feature expression map

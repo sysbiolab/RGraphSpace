@@ -1,6 +1,7 @@
 # Interactive visualization
 
 \
+
 **Package**: RGraphSpace 1.5.8.1
 
 ``` r

@@ -23,6 +23,7 @@ knitr::opts_chunk$set(
 ```
 
 <br/>
+
 **Package**: RGraphSpace `r packageVersion('RGraphSpace')`
 
 ```{r Check required version, eval=TRUE, message=FALSE}

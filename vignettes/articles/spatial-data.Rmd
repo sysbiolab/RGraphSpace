@@ -22,6 +22,7 @@ knitr::opts_chunk$set(
 ```
 
 **Package**: RGraphSpace `r packageVersion('RGraphSpace')`
+
 <br/>
 
 # Overview
@@ -36,9 +37,9 @@ This vignette assumes familiarity with [*Seurat*](https://satijalab.org/seurat/)
 
 **Computational requirements:**
 
-* Hardware: RAM >= 16 GB
+* Hardware: RAM ≥ 16 GB
 
-* Software: R (>=4.5) and RStudio
+* Software: R (≥4.5); RStudio recommended
 
 # Required packages
 
@@ -80,7 +81,7 @@ SeuratData::InstallData("stxBrain")
 # SeuratData::InstalledData()
 
 # Load the 'stxBrain' dataset
-# Note: LoadData() may print conversion warnings when loading pbmc3k.
+# Note: LoadData() may print conversion warnings when loading stxBrain.
 # These are expected and come from SeuratData's internal v4-to-v5
 # object migration — they can be safely ignored.
 seurat_obj <- LoadData("stxBrain", type = "anterior1")
@@ -88,7 +89,7 @@ seurat_obj <- LoadData("stxBrain", type = "anterior1")
 
 ## Preprocessing
 
-The `stxBrain` dataset is normalized as suggested in *Seurat*'s [spatial_vignette](https://satijalab.org/seurat/articles/spatial_vignette){target="_blank" rel="noopener"}, either using the `SCTransform()` and `NormalizeData()` functions.
+The `stxBrain` dataset is normalized as suggested in *Seurat*'s [spatial_vignette](https://satijalab.org/seurat/articles/spatial_vignette){target="_blank" rel="noopener"}, using either `SCTransform()` or `NormalizeData()` functions.
 
 ```{r preprocessing workflow - 1, eval=FALSE, message=FALSE, results='hide'}
 # NOTE: Seurat recommends using SCTransform() for processing this 

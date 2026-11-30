@@ -1,6 +1,7 @@
 # Customizing Aesthetics
 
 \
+
 **Package**: RGraphSpace 1.5.8.1
 
 ``` r
@@ -18,8 +19,8 @@ This section illustrates how *RGraphSpace* integrates with *ggplot2*
 using its building blocks (Wickham 2016). Graph attributes stored in the
 `GraphSpace` object can be handled in two ways:
 
-- **Identity mapping:** Attributes such as `nodeColor`, `nodeSize`, and
-  `nodeShape` are treated as literal values and displayed exactly as
+- **Identity mapping:** Attributes such as `nodeFillColor`, `nodeSize`,
+  and `nodeShape` are treated as literal values and displayed exactly as
   specified, without scaling or transformation.
 
 - **Dynamic aesthetic mapping:** Attributes are mapped to *ggplot2*
@@ -97,7 +98,7 @@ gs <- GraphSpace(gtoy2)
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH c376b02 UN-- 90 329 -- 
+#> IGRAPH daf6140 UN-- 90 329 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | arrowType (e/c), edge_var (e/n)
@@ -108,9 +109,9 @@ gs
 
 ## Plotting identity values
 
-In this example, `nodeColor` already contains the final colour values
-stored in the `GraphSpace` object. The colours will be displayed as-is
-by the
+In this example, `nodeFillColor` already contains the final colour
+values stored in the `GraphSpace` object. The colours will be displayed
+as-is by the
 [`geom_graphspace()`](https://sysbiolab.github.io/RGraphSpace/reference/geom_graphspace.md)
 function. This approach is useful when nodes have been pre-processed
 with specific attributes and you want the visual output without further

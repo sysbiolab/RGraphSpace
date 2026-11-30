@@ -18,11 +18,12 @@ knitr::opts_chunk$set(
   fig.align = "center",
   fig.width = 7,
   fig.height = 5,
-  out.width="90%"
+  out.width = "90%"
   )
 ```
 
 <br/>
+
 **Package**: RGraphSpace `r packageVersion('RGraphSpace')`
 
 ```{r Check required version, eval=TRUE, message=FALSE}
@@ -183,7 +184,7 @@ plotGraphSpace(gtoy2_2, node.labels = FALSE)
 
 ```{r, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
 # p <- plotGraphSpace(gtoy2_2, node.labels = FALSE)
-# ggsave(filename = "./vignettes/cards/interactive.png", height=4, width=4,
+# ggsave(filename = "./vignettes/articles/cards/interactive.png", height=4, width=4,
 #   units="in", device="png", dpi=200, plot = p)
 ```
 

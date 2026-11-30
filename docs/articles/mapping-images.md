@@ -1,6 +1,7 @@
 # Mapping Graphs to Images
 
 \
+
 **Package**: RGraphSpace 1.5.8.1
 
 ``` r
@@ -145,7 +146,7 @@ provides orientation controls through the `swap.xy`, `flip.x`, and
 try combinations of these parameters to correct the alignment.
 Alternatively, try `flip.v` and `flip.h` arguments to apply flipping
 directly to the background image (see the *orientation controls*
-subsection)
+subsection).
 
 ## Image registration
 
@@ -214,7 +215,7 @@ gs <- normalizeGraphSpace(gs)
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH 5de0dbd DN-- 39 0 -- 
+#> IGRAPH c4789b5 DN-- 39 0 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), arrowType (e/c)
 #> + node spatial boundaries: normalized to image space

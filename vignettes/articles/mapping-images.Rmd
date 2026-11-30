@@ -23,6 +23,7 @@ knitr::opts_chunk$set(
 ```
 
 <br/>
+
 **Package**: RGraphSpace `r packageVersion('RGraphSpace')`
 
 ```{r Check required version, eval=TRUE, message=FALSE}
@@ -102,7 +103,7 @@ ggplot(gs_image_toy) +
   theme_gspace_coords(is_norm = TRUE)
 ```
 
-**Note on image alignment**: Spatial misalignment may occur if the input image and node coordinates differ in axis orientation (e.g., top-left versus bottom-left origins). To accommodate these differences, `normalizeGraphSpace()` provides orientation controls through the `swap.xy`, `flip.x`, and `flip.y` arguments. If the nodes appear misaligned with the input image, try combinations of these parameters to correct the alignment. Alternatively, try `flip.v` and `flip.h` arguments to apply flipping directly to the background image (see the *orientation controls* subsection)
+**Note on image alignment**: Spatial misalignment may occur if the input image and node coordinates differ in axis orientation (e.g., top-left versus bottom-left origins). To accommodate these differences, `normalizeGraphSpace()` provides orientation controls through the `swap.xy`, `flip.x`, and `flip.y` arguments. If the nodes appear misaligned with the input image, try combinations of these parameters to correct the alignment. Alternatively, try `flip.v` and `flip.h` arguments to apply flipping directly to the background image (see the *orientation controls* subsection).
 
 
 # Image registration
