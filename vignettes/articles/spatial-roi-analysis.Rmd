@@ -71,6 +71,10 @@ if (packageVersion("RGraphSpace") < "1.5.8.1"){
 if (!requireNamespace("RGraphSpaceExperiment", quietly = TRUE)){
   remotes::install_github("sysbiolab/RGraphSpaceExperiment")
 }
+if (packageVersion("RGraphSpaceExperiment") < "0.1.1"){
+  message("Need to update 'RGraphSpaceExperiment' for this vignette")
+  remotes::install_github("sysbiolab/RGraphSpaceExperiment")
+}
 ```
 
 # Setting input data
@@ -177,7 +181,7 @@ knitr::include_graphics("figs_dev/gs_roi1.png")
 
 # Cell-cell communication
 
-Next, we infer cell-cell communication with *COMMOT* [@Cang2023], using ligand-receptor (LR) pairs from the *CellChatDB* database [@Jin2021]. *COMMOT* uses collective optimal transport: each cell's ligand signal is distributed to nearby cells expressing the receptor, within a set distance. *COMMOT* runs in Python, which we call from R with *reticulate*; the `GraphSpaceExperiment` provides the log-expression values and the cell coordinates in micrometers.
+Next, we infer cell-cell communication with *COMMOT* [@Cang2023], using ligand-receptor (LR) pairs from the *CellChatDB* database [@Jin2021]. *COMMOT* uses collective optimal transport: each cell's ligand signal is distributed to nearby cells expressing the receptor, within a set distance; within this range, the signal decreases with distance. *COMMOT* runs in Python, which we call from R with *reticulate*; the `GraphSpaceExperiment` provides the log-expression values and the cell coordinates in micrometers.
 
 We will first set up Python and load the LR database, then select a pathway and check that its genes are expressed in the ROI. After running *COMMOT*, we will add its output to the object, then explore the communication results.
 
@@ -279,7 +283,37 @@ head(db)
 
 ## Select a pathway
 
-We focus on one signaling pathway, TGF-β, and ask which cell types send and receive it in this ROI.
+*CellChatDB* groups its LR pairs into pathways of three types: secreted signaling, cell-cell contact and extracellular matrix (ECM)-receptor. Before choosing one, we check which pathways can signal in this ROI: a pathway needs cells that express its ligands, to send, and cells that express its receptors, to receive. The `lrExpression()` function counts these cells for each LR pair, over all cells and per cell type; `lrExpressionPlot()` summarizes the result by pathway, each shown by its best LR pair. Here we look at the secreted pathways.
+
+```{r , eval=FALSE}
+# Share of cells expressing the ligand and the receptor of each LR pair,
+# overall and per cell type (a cell expresses a gene with at least 1 count)
+lr_stats <- lrExpression(gse_roi2, lr = db, group = "celltype", min_count = 1)
+
+# Secreted signaling pathways only
+lr_stats_secreted <- lr_stats[lr_stats$type == "Secreted Signaling", ]
+
+# Pathways: share of all cells expressing the ligand and the receptor
+p1 <- lrExpressionPlot(lr_stats_secreted, level = "pathway") +
+  theme(legend.position = "top")
+
+# Pathways: share of each cell type expressing the ligands and receptors
+p2 <- lrExpressionPlot(lr_stats_secreted, level = "pathway", view = "group")
+
+p1 + p2 + plot_layout(widths = c(1, 2))
+```
+
+```{r gs_roi2a.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+p <- p1 + p2 + plot_layout(widths = c(1, 2))
+ggsave(filename = "./vignettes/articles/figs_dev/gs_roi2a.png",
+  height=7, width=12, units="in", device="png", dpi=200, plot=p)
+```
+
+```{r gs_roi2a, echo=FALSE, out.width = '100%', purl=FALSE}
+knitr::include_graphics("figs_dev/gs_roi2a.png")
+```
+
+We focus on one pathway, TGF-β, and ask which cell types send and receive it in this ROI. Its receptors are widely expressed, while its ligands are expressed in few cells, below the 5% line: a typical pattern for secreted signals, with few sources and many possible receivers. Any other pathway can be set in `pathway`; the rest of the code follows it.
 
 ```{r , eval=FALSE}
 # Which cell types produce and receive TGFb signals in this ROI?
@@ -289,7 +323,7 @@ nrow(db_question)
 #> [1] 12
 ```
 
-Before running the analysis, we check that the pathway's ligands and receptors are expressed in the ROI. Since the `GraphSpaceExperiment` is a `SingleCellExperiment`, *scater* functions such as `plotDots()` work on it directly.
+Before running the analysis, we look at the genes of the selected pathway. Since the `GraphSpaceExperiment` is a `SingleCellExperiment`, *scater* functions such as `plotDots()` work on it directly; besides the share of cells expressing each gene, it shows the average expression, and each subunit of a receptor complex on its own.
 
 ```{r , eval=FALSE}
 # Parse ligand and receptor genes
@@ -312,14 +346,14 @@ p2 <- plotDots(gse_roi2, features = receptors, group = "celltype") +
 p1 + p2
 ```
 
-```{r gs_roi2.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+```{r gs_roi2b.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
 p <- p1 + p2
-ggsave(filename = "./vignettes/articles/figs_dev/gs_roi2.png",
+ggsave(filename = "./vignettes/articles/figs_dev/gs_roi2b.png",
   height=4, width=10, units="in", device="png", dpi=200, plot=p)
 ```
 
-```{r gs_roi2, echo=FALSE, out.width = '100%', purl=FALSE}
-knitr::include_graphics("figs_dev/gs_roi2.png")
+```{r gs_roi2b, echo=FALSE, out.width = '100%', purl=FALSE}
+knitr::include_graphics("figs_dev/gs_roi2b.png")
 ```
 
 ## Infer communication
@@ -495,7 +529,7 @@ knitr::include_graphics("figs_dev/gs_roi4.png")
 
 ## Signaling by LR pair and cell type
 
-We average the sender and receiver scores per cell type, for each LR pair. This shows which pairs each cell type uses to send and to receive the signal, for example which TGF-β ligand dominates in each cell type, and through which receptor complex it is received.
+We average the sender and receiver scores per cell type, for each LR pair. This shows which pairs each cell type uses to send and to receive the signal, for example which ligand dominates in each cell type, and through which receptor it is received.
 
 ```{r , eval=FALSE}
 # Cell type
@@ -507,22 +541,22 @@ r_score_mean <- rowsum(gse_roi2$receiver, cl) / as.vector(table(cl))
 
 # LR pairs only: drop the total and the pathway sum
 s_score_mean <- s_score_mean[, !colnames(s_score_mean) %in% 
-  c("s-total-total", paste0("s-", pathway))]
+  c("s-total-total", paste0("s-", pathway)), drop = FALSE]
 r_score_mean <- r_score_mean[, !colnames(r_score_mean) %in% 
-  c("r-total-total", paste0("r-", pathway))]
+  c("r-total-total", paste0("r-", pathway)), drop = FALSE]
 
 # Sender heatmap: LR pairs (rows) across cell types (columns)
-pheatmap(t(s_score_mean), main = "sender")
+pheatmap(t(s_score_mean), main = "Sender")
 
 # Receiver heatmap: LR pairs (rows) across cell types (columns)
-pheatmap(t(r_score_mean), main = "receiver")
+pheatmap(t(r_score_mean), main = "Receiver")
 ```
 
 ```{r gs_roi5.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
 # Heatmaps of LR pairs (rows) across cell types (columns), side by side
-p1 <- pheatmap(t(s_score_mean), main = "sender", silent = TRUE, 
+p1 <- pheatmap(t(s_score_mean), main = "Sender", silent = TRUE, 
   treeheight_row = 20, treeheight_col = 20)
-p2 <- pheatmap(t(r_score_mean), main = "receiver", silent = TRUE,
+p2 <- pheatmap(t(r_score_mean), main = "Receiver", silent = TRUE,
   treeheight_row = 20, treeheight_col = 20)
 p <- wrap_elements(p1$gtable) + wrap_elements(p2$gtable)
 ggsave(filename = "./vignettes/articles/figs_dev/gs_roi5.png",
@@ -759,6 +793,53 @@ knitr::include_graphics("figs_dev/gs_roi9.png")
 ```
 
 Together with the previous map, the arrows show both where the signal goes and where it comes from; long arrows mark receivers whose signal comes mostly from one side.
+
+## How far the signal reaches
+
+Within the signaling range, *COMMOT* weighs each transfer by distance: the signal decays exponentially, over a length of about a tenth of the range (here, about 25 µm). We check this on the cell-to-cell signals, with distances in micrometers.
+
+```{r , eval=FALSE}
+# Signals sent from cell to cell for the pathway: senders (rows) to receivers (columns)
+P <- colPair(gse_roi2, pathway, asSparse = TRUE)
+
+# One row per signal: sender (i), receiver (j) and signal (x)
+sig <- Matrix::summary(P)
+
+# Distance from each sender to its receiver, in micrometers
+xy_um <- gs_coords(gse_roi2, unit = "um")
+sig$distance <- sqrt(rowSums((xy_um[sig$j, ] - xy_um[sig$i, ])^2))
+
+# Decay length: distance over which the signal falls by a factor e (~2.7)
+fit <- lm(log(x) ~ distance, data = sig)
+-1 / coef(fit)[["distance"]]
+#> [1] 27.77096
+```
+
+```{r , eval=FALSE}
+# Signal by distance, on a log scale; dashed: the signaling range
+p <- ggplot(as.data.frame(sig), aes(distance, x)) +
+  geom_point(alpha = 0.05, size = 0.3) +
+  geom_smooth(method = "lm", formula = y ~ x, colour = "red") +
+  geom_vline(xintercept = metadata(gse_roi2)$commot$dis_thr, 
+    linetype = "dashed") +
+  scale_y_log10() +
+  labs(x = "Distance from sender to receiver (µm)", y = "Signal",
+    title = paste(pathway, "signal by distance")) +
+  theme_bw() + theme(aspect.ratio = 1)
+
+p
+```
+
+```{r gs_roi10.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+ggsave(filename = "./vignettes/articles/figs_dev/gs_roi10.png",
+  height=4.5, width=4.5, units="in", device="png", dpi=200, plot=p)
+```
+
+```{r gs_roi10, echo=FALSE, out.width = '70%', purl=FALSE}
+knitr::include_graphics("figs_dev/gs_roi10.png")
+```
+
+The signal falls about threefold every 28 µm, close to the expected 25 µm, so most of it reaches cells within about 50 µm, well inside the 250 µm range. The arrows in the previous sections therefore mostly reflect nearby receivers and senders.
 
 # Session information
 

@@ -134,7 +134,7 @@ details.aside[open] summary {
 }
 </style>
 <p><strong>Packages</strong>: RGraphSpace 1.5.8.1; RGraphSpaceExperiment
-0.1.0 <br></p>
+0.1.1 <br></p>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
@@ -187,6 +187,10 @@ installed.</p>
 <span>  <span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"sysbiolab/RGraphSpace"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"RGraphSpaceExperiment"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">{</span></span>
+<span>  <span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"sysbiolab/RGraphSpaceExperiment"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"RGraphSpaceExperiment"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="st">"0.1.1"</span><span class="op">)</span><span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"Need to update 'RGraphSpaceExperiment' for this vignette"</span><span class="op">)</span></span>
 <span>  <span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"sysbiolab/RGraphSpaceExperiment"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 </div>
@@ -288,10 +292,10 @@ type.</p>
 pairs from the <em>CellChatDB</em> database <span class="citation">(Jin
 et al. 2021)</span>. <em>COMMOT</em> uses collective optimal transport:
 each cell’s ligand signal is distributed to nearby cells expressing the
-receptor, within a set distance. <em>COMMOT</em> runs in Python, which
-we call from R with <em>reticulate</em>; the
-<code>GraphSpaceExperiment</code> provides the log-expression values and
-the cell coordinates in micrometers.</p>
+receptor, within a set distance; within this range, the signal decreases
+with distance. <em>COMMOT</em> runs in Python, which we call from R with
+<em>reticulate</em>; the <code>GraphSpaceExperiment</code> provides the
+log-expression values and the cell coordinates in micrometers.</p>
 <p>We will first set up Python and load the LR database, then select a
 pathway and check that its genes are expressed in the ROI. After running
 <em>COMMOT</em>, we will add its output to the object, then explore the
@@ -383,20 +387,51 @@ Show the code
 <div class="section level3">
 <h3 id="select-a-pathway">Select a pathway<a class="anchor" aria-label="anchor" href="#select-a-pathway"></a>
 </h3>
-<p>We focus on one signaling pathway, TGF-β, and ask which cell types
-send and receive it in this ROI.</p>
+<p><em>CellChatDB</em> groups its LR pairs into pathways of three types:
+secreted signaling, cell-cell contact and extracellular matrix
+(ECM)-receptor. Before choosing one, we check which pathways can signal
+in this ROI: a pathway needs cells that express its ligands, to send,
+and cells that express its receptors, to receive. The
+<code><a href="https://rdrr.io/pkg/RGraphSpaceExperiment/man/lrExpression.html" class="external-link">lrExpression()</a></code> function counts these cells for each LR
+pair, over all cells and per cell type; <code><a href="https://rdrr.io/pkg/RGraphSpaceExperiment/man/lrExpressionPlot.html" class="external-link">lrExpressionPlot()</a></code>
+summarizes the result by pathway, each shown by its best LR pair. Here
+we look at the secreted pathways.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Share of cells expressing the ligand and the receptor of each LR pair,</span></span>
+<span><span class="co"># overall and per cell type (a cell expresses a gene with at least 1 count)</span></span>
+<span><span class="va">lr_stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/RGraphSpaceExperiment/man/lrExpression.html" class="external-link">lrExpression</a></span><span class="op">(</span><span class="va">gse_roi2</span>, lr <span class="op">=</span> <span class="va">db</span>, group <span class="op">=</span> <span class="st">"celltype"</span>, min_count <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Secreted signaling pathways only</span></span>
+<span><span class="va">lr_stats_secreted</span> <span class="op">&lt;-</span> <span class="va">lr_stats</span><span class="op">[</span><span class="va">lr_stats</span><span class="op">$</span><span class="va">type</span> <span class="op">==</span> <span class="st">"Secreted Signaling"</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="co"># Pathways: share of all cells expressing the ligand and the receptor</span></span>
+<span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/RGraphSpaceExperiment/man/lrExpressionPlot.html" class="external-link">lrExpressionPlot</a></span><span class="op">(</span><span class="va">lr_stats_secreted</span>, level <span class="op">=</span> <span class="st">"pathway"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Pathways: share of each cell type expressing the ligands and receptors</span></span>
+<span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/RGraphSpaceExperiment/man/lrExpressionPlot.html" class="external-link">lrExpressionPlot</a></span><span class="op">(</span><span class="va">lr_stats_secreted</span>, level <span class="op">=</span> <span class="st">"pathway"</span>, view <span class="op">=</span> <span class="st">"group"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">p1</span> <span class="op">+</span> <span class="va">p2</span> <span class="op">+</span> <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_layout.html" class="external-link">plot_layout</a></span><span class="op">(</span>widths <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="figs_dev/gs_roi2a.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
+<p>We focus on one pathway, TGF-β, and ask which cell types send and
+receive it in this ROI. Its receptors are widely expressed, while its
+ligands are expressed in few cells, below the 5% line: a typical pattern
+for secreted signals, with few sources and many possible receivers. Any
+other pathway can be set in <code>pathway</code>; the rest of the code
+follows it.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Which cell types produce and receive TGFb signals in this ROI?</span></span>
 <span><span class="va">pathway</span> <span class="op">&lt;-</span> <span class="st">"TGFb"</span></span>
 <span><span class="va">db_question</span> <span class="op">&lt;-</span> <span class="va">db</span><span class="op">[</span><span class="va">db</span><span class="op">$</span><span class="va">pathway</span><span class="op">==</span><span class="va">pathway</span>,<span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">db_question</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 12</span></span></code></pre></div>
-<p>Before running the analysis, we check that the pathway’s ligands and
-receptors are expressed in the ROI. Since the
-<code>GraphSpaceExperiment</code> is a
+<p>Before running the analysis, we look at the genes of the selected
+pathway. Since the <code>GraphSpaceExperiment</code> is a
 <code>SingleCellExperiment</code>, <em>scater</em> functions such as
-<code><a href="https://rdrr.io/pkg/scater/man/plotDots.html" class="external-link">plotDots()</a></code> work on it directly.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code><a href="https://rdrr.io/pkg/scater/man/plotDots.html" class="external-link">plotDots()</a></code> work on it directly; besides the share of cells
+expressing each gene, it shows the average expression, and each subunit
+of a receptor complex on its own.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Parse ligand and receptor genes</span></span>
 <span><span class="va">parse_genes</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">genes</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">intersect</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/strsplit.html" class="external-link">strsplit</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"_"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="va">genes</span><span class="op">)</span></span>
@@ -415,7 +450,7 @@ receptors are expressed in the ROI. Since the
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>y <span class="op">=</span> <span class="st">"Receptors"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">p1</span> <span class="op">+</span> <span class="va">p2</span></span></code></pre></div>
-<p><img src="figs_dev/gs_roi2.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
+<p><img src="figs_dev/gs_roi2b.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="infer-communication">Infer communication<a class="anchor" aria-label="anchor" href="#infer-communication"></a>
@@ -423,7 +458,7 @@ receptors are expressed in the ROI. Since the
 <p>We pass the log-expression values and the cell coordinates, in
 micrometers, to <em>COMMOT</em>. The physical unit set in the previous
 vignette makes the signaling range a real distance: here, 250 µm.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Build AnnData: log-expression and coordinates</span></span>
 <span><span class="va">ad</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://anndataR.scverse.org/reference/AnnData.html" class="external-link">AnnData</a></span><span class="op">(</span></span>
 <span>  X <span class="op">=</span> <span class="fu">Matrix</span><span class="fu">::</span><span class="fu">t</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/assays.html" class="external-link">logcounts</a></span><span class="op">(</span><span class="va">gse_roi2</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -457,7 +492,7 @@ can be used by name in plots; and the cell-to-cell signals to
 <code><a href="https://rdrr.io/pkg/SingleCellExperiment/man/colPairs.html" class="external-link">colPairs()</a></code>, the slot of a <code>SingleCellExperiment</code>
 for values between pairs of cells. From here on, all results are read
 from <code>gse_roi2</code>.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Run information recorded by COMMOT</span></span>
 <span><span class="va">info</span> <span class="op">&lt;-</span> <span class="va">ad</span><span class="op">$</span><span class="va">uns</span><span class="op">[[</span><span class="st">"commot-CellChatDB-info"</span><span class="op">]</span><span class="op">]</span></span>
 <span></span>
@@ -477,7 +512,7 @@ from <code>gse_roi2</code>.</p>
 <span><span class="co">#&gt; [5] "s-TGFB3-ACVR1B_TGFBR2"       "s-TGFB3-ACVR1_TGFBR1_TGFBR2"</span></span></code></pre></div>
 <p>Next, we store the cell-to-cell signals, one matrix for the pathway
 and one for each LR pair used.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># LR pairs used by COMMOT: those with all genes in the data</span></span>
 <span><span class="va">lr</span> <span class="op">&lt;-</span> <span class="fu">metadata</span><span class="op">(</span><span class="va">gse_roi2</span><span class="op">)</span><span class="op">$</span><span class="va">commot</span><span class="op">$</span><span class="va">lr_pairs</span></span>
 <span></span>
@@ -496,7 +531,7 @@ edges of the graph, from sender to receiver, with the cell types of both
 cells as edge attributes. Signals from a cell to itself (autocrine) are
 kept as loops, with <code>simplify = FALSE</code>. The graph of cells
 now holds the inferred communication.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Signals sent from cell to cell for the pathway: senders (rows) to receivers (columns)</span></span>
 <span><span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/colPairs.html" class="external-link">colPair</a></span><span class="op">(</span><span class="va">gse_roi2</span>, <span class="va">pathway</span>, asSparse <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
@@ -540,7 +575,7 @@ now holds the inferred communication.</p>
 <p>The edges can now be drawn over the tissue: each arrow is a signal
 from a sending cell to a receiving one, colored by the sender’s cell
 type.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Signals over the cell outlines, colored by sending cell type</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gse_roi2</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>geometry <span class="op">=</span> <span class="va">cellseg</span>, fill <span class="op">=</span> <span class="va">celltype</span><span class="op">)</span>,</span>
@@ -563,7 +598,7 @@ type.</p>
 cell types of its sender and receiver. Counting the edges by these two
 attributes gives the number of connections between cell types, among the
 strongest signals kept as edges.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Number of connections between cell types: senders (rows) to receivers (columns)</span></span>
 <span><span class="va">links</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="../reference/GraphSpace-accessors.html">gs_edges</a></span><span class="op">(</span><span class="va">gse_roi2</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sender_type"</span>, <span class="st">"receiver_type"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
@@ -585,9 +620,9 @@ strongest signals kept as edges.</p>
 </h3>
 <p>We average the sender and receiver scores per cell type, for each LR
 pair. This shows which pairs each cell type uses to send and to receive
-the signal, for example which TGF-β ligand dominates in each cell type,
-and through which receptor complex it is received.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+the signal, for example which ligand dominates in each cell type, and
+through which receptor it is received.</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Cell type</span></span>
 <span><span class="va">cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/droplevels.html" class="external-link">droplevels</a></span><span class="op">(</span><span class="va">gse_roi2</span><span class="op">$</span><span class="va">celltype</span><span class="op">)</span></span>
 <span></span>
@@ -597,15 +632,15 @@ and through which receptor complex it is received.</p>
 <span></span>
 <span><span class="co"># LR pairs only: drop the total and the pathway sum</span></span>
 <span><span class="va">s_score_mean</span> <span class="op">&lt;-</span> <span class="va">s_score_mean</span><span class="op">[</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">s_score_mean</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> </span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"s-total-total"</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"s-"</span>, <span class="va">pathway</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"s-total-total"</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"s-"</span>, <span class="va">pathway</span><span class="op">)</span><span class="op">)</span>, drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span></span>
 <span><span class="va">r_score_mean</span> <span class="op">&lt;-</span> <span class="va">r_score_mean</span><span class="op">[</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">r_score_mean</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> </span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"r-total-total"</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"r-"</span>, <span class="va">pathway</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"r-total-total"</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"r-"</span>, <span class="va">pathway</span><span class="op">)</span><span class="op">)</span>, drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span></span>
 <span></span>
 <span><span class="co"># Sender heatmap: LR pairs (rows) across cell types (columns)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/pheatmap/man/pheatmap.html" class="external-link">pheatmap</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">s_score_mean</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"sender"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/pheatmap/man/pheatmap.html" class="external-link">pheatmap</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">s_score_mean</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"Sender"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Receiver heatmap: LR pairs (rows) across cell types (columns)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/pheatmap/man/pheatmap.html" class="external-link">pheatmap</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">r_score_mean</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"receiver"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/pkg/pheatmap/man/pheatmap.html" class="external-link">pheatmap</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">r_score_mean</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"Receiver"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="figs_dev/gs_roi5.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
@@ -617,7 +652,7 @@ like <code>P</code> for the whole pathway. We sum each matrix over the
 cells of each type, giving the total signal from every cell type to
 every other one through that pair. The result is a table with one row
 per sender type, receiver type and LR pair.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># LR pairs used by COMMOT</span></span>
 <span><span class="va">lr</span> <span class="op">&lt;-</span> <span class="fu">metadata</span><span class="op">(</span><span class="va">gse_roi2</span><span class="op">)</span><span class="op">$</span><span class="va">commot</span><span class="op">$</span><span class="va">lr_pairs</span></span>
 <span></span>
@@ -641,7 +676,7 @@ per sender type, receiver type and LR pair.</p>
 <p>We show the strongest 5% of these links in a circos plot, where the
 width of each link is the number of LR pairs connecting the two cell
 types.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Top 5% of interactions</span></span>
 <span><span class="va">df_top</span> <span class="op">&lt;-</span> <span class="va">df</span><span class="op">[</span><span class="va">df</span><span class="op">$</span><span class="va">score</span> <span class="op">&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">score</span>, <span class="fl">0.95</span><span class="op">)</span>, <span class="op">]</span></span>
 <span></span>
@@ -654,7 +689,7 @@ types.</p>
 </h3>
 <p>Next, we map the pathway’s sender and receiver scores onto the cell
 outlines. Cells with no signal are left transparent.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Set color palette for the scores</span></span>
 <span><span class="va">cpal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/palettes.html" class="external-link">hcl.colors</a></span><span class="op">(</span><span class="fl">100</span>, palette <span class="op">=</span> <span class="st">"Spectral"</span>, rev <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
@@ -701,7 +736,7 @@ cell’s five strongest receivers, regardless of their distance, and so
 points toward the nearest partners; here we use all receivers. As with
 the sender and receiver scores, we store the results in
 <code>colData()</code>.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Signals sent from cell to cell for the pathway: senders (rows) to receivers (columns)</span></span>
 <span><span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/colPairs.html" class="external-link">colPair</a></span><span class="op">(</span><span class="va">gse_roi2</span>, <span class="va">pathway</span>, asSparse <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
@@ -720,7 +755,7 @@ lie in that direction, from balanced around the cell (short) to all on
 one side (long). We use the squared coherence, which stresses senders
 whose receivers lie mostly on one side. Cells that send nothing have no
 direction (<code>NaN</code>) and get no arrow.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Maximum possible magnitude of each outgoing vector</span></span>
 <span><span class="co"># (as if all receivers were on one side)</span></span>
 <span><span class="co">#--- One row per signal: sender (i), receiver (j) and signal (x)</span></span>
@@ -746,7 +781,7 @@ direction (<code>NaN</code>) and get no arrow.</p>
 <span><span class="va">gse_roi2</span><span class="op">$</span><span class="va">outgoing_vector</span><span class="op">$</span><span class="va">ay</span> <span class="op">&lt;-</span> <span class="va">len</span> <span class="op">*</span> <span class="va">v</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">/</span> <span class="va">mag</span></span></code></pre></div>
 <p>We then draw the arrows over the cell outlines, each starting at its
 sending cell.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Net direction of outgoing signals from each sending cell</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gse_roi2</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>geometry <span class="op">=</span> <span class="va">cellseg</span>, fill <span class="op">=</span> <span class="va">celltype</span><span class="op">)</span>, </span>
@@ -774,13 +809,13 @@ receivers swapped, the incoming vector of each cell points toward the
 center of its senders, where its signal comes from. Arrow lengths follow
 the same rule as above; each arrow ends at its receiving cell, arriving
 from the direction of its senders.</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Incoming vector of each cell (rdx, rdy): as the outgoing vector, with</span></span>
 <span><span class="co"># senders and receivers swapped; it points toward the cell's senders</span></span>
 <span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu">Matrix</span><span class="fu">::</span><span class="fu">t</span><span class="op">(</span><span class="va">P</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">xy</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">P</span><span class="op">)</span> <span class="op">*</span> <span class="va">xy</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rdx"</span>, <span class="st">"rdy"</span><span class="op">)</span></span>
 <span><span class="va">gse_roi2</span><span class="op">$</span><span class="va">incoming_vector</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Coherence and arrows, as for the outgoing vectors</span></span>
 <span><span class="co">#--- Reach of each cell: total signal received x distance</span></span>
 <span><span class="va">reach_r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">colSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/sparseMatrix.html" class="external-link">sparseMatrix</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">i</span>, <span class="va">s</span><span class="op">$</span><span class="va">j</span>, x <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">x</span> <span class="op">*</span> <span class="va">d</span>, dims <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">P</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -794,7 +829,7 @@ from the direction of its senders.</p>
 <span><span class="va">gse_roi2</span><span class="op">$</span><span class="va">incoming_vector</span><span class="op">$</span><span class="va">ray</span> <span class="op">&lt;-</span> <span class="va">len_r</span> <span class="op">*</span> <span class="va">w</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">/</span> <span class="va">mag_r</span></span></code></pre></div>
 <p>We then draw the arrows over the cell outlines, each ending at its
 receiving cell.</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Net direction of incoming signals at each receiving cell</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gse_roi2</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>geometry <span class="op">=</span> <span class="va">cellseg</span>, fill <span class="op">=</span> <span class="va">celltype</span><span class="op">)</span>, </span>
@@ -812,6 +847,47 @@ receiving cell.</p>
 <p>Together with the previous map, the arrows show both where the signal
 goes and where it comes from; long arrows mark receivers whose signal
 comes mostly from one side.</p>
+</div>
+<div class="section level3">
+<h3 id="how-far-the-signal-reaches">How far the signal reaches<a class="anchor" aria-label="anchor" href="#how-far-the-signal-reaches"></a>
+</h3>
+<p>Within the signaling range, <em>COMMOT</em> weighs each transfer by
+distance: the signal decays exponentially, over a length of about a
+tenth of the range (here, about 25 µm). We check this on the
+cell-to-cell signals, with distances in micrometers.</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Signals sent from cell to cell for the pathway: senders (rows) to receivers (columns)</span></span>
+<span><span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/colPairs.html" class="external-link">colPair</a></span><span class="op">(</span><span class="va">gse_roi2</span>, <span class="va">pathway</span>, asSparse <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># One row per signal: sender (i), receiver (j) and signal (x)</span></span>
+<span><span class="va">sig</span> <span class="op">&lt;-</span> <span class="fu">Matrix</span><span class="fu">::</span><span class="fu">summary</span><span class="op">(</span><span class="va">P</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Distance from each sender to its receiver, in micrometers</span></span>
+<span><span class="va">xy_um</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/GraphSpace-coords.html">gs_coords</a></span><span class="op">(</span><span class="va">gse_roi2</span>, unit <span class="op">=</span> <span class="st">"um"</span><span class="op">)</span></span>
+<span><span class="va">sig</span><span class="op">$</span><span class="va">distance</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="op">(</span><span class="va">xy_um</span><span class="op">[</span><span class="va">sig</span><span class="op">$</span><span class="va">j</span>, <span class="op">]</span> <span class="op">-</span> <span class="va">xy_um</span><span class="op">[</span><span class="va">sig</span><span class="op">$</span><span class="va">i</span>, <span class="op">]</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Decay length: distance over which the signal falls by a factor e (~2.7)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">~</span> <span class="va">distance</span>, data <span class="op">=</span> <span class="va">sig</span><span class="op">)</span></span>
+<span><span class="op">-</span><span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[[</span><span class="st">"distance"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="co">#&gt; [1] 27.77096</span></span></code></pre></div>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Signal by distance, on a log scale; dashed: the signaling range</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sig</span><span class="op">)</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">distance</span>, <span class="va">x</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.05</span>, size <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_smooth.html" class="external-link">geom_smooth</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"lm"</span>, formula <span class="op">=</span> <span class="va">y</span> <span class="op">~</span> <span class="va">x</span>, colour <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_vline</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fu">metadata</span><span class="op">(</span><span class="va">gse_roi2</span><span class="op">)</span><span class="op">$</span><span class="va">commot</span><span class="op">$</span><span class="va">dis_thr</span>, </span>
+<span>    linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_log10</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Distance from sender to receiver (µm)"</span>, y <span class="op">=</span> <span class="st">"Signal"</span>,</span>
+<span>    title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">pathway</span>, <span class="st">"signal by distance"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_bw</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>aspect.ratio <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">p</span></span></code></pre></div>
+<p><img src="figs_dev/gs_roi10.png" class="r-plt" alt="" width="70%" style="display: block; margin: auto;"></p>
+<p>The signal falls about threefold every 28 µm, close to the expected
+25 µm, so most of it reaches cells within about 50 µm, well inside the
+250 µm range. The arrows in the previous sections therefore mostly
+reflect nearby receivers and senders.</p>
 </div>
 </div>
 <div class="section level2">
@@ -850,7 +926,7 @@ comes mostly from one side.</p>
 <span><span class="co">#&gt; [13] IRanges_2.48.0              S4Vectors_0.52.0           </span></span>
 <span><span class="co">#&gt; [15] BiocGenerics_0.60.0         generics_0.1.4             </span></span>
 <span><span class="co">#&gt; [17] MatrixGenerics_1.26.0       matrixStats_1.5.0          </span></span>
-<span><span class="co">#&gt; [19] RGraphSpaceExperiment_0.1.0 RGraphSpace_1.5.8.1        </span></span>
+<span><span class="co">#&gt; [19] RGraphSpaceExperiment_0.1.1 RGraphSpace_1.5.8.1        </span></span>
 <span><span class="co">#&gt; [21] ggplot2_4.0.4              </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
