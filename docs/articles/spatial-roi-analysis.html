@@ -134,7 +134,7 @@ details.aside[open] summary {
 }
 </style>
 <p><strong>Packages</strong>: RGraphSpace 1.5.8.1; RGraphSpaceExperiment
-0.1.1 <br></p>
+0.1.2 <br></p>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
@@ -410,13 +410,12 @@ we look at the secreted pathways.</p>
 <span><span class="va">lr_stats_secreted</span> <span class="op">&lt;-</span> <span class="va">lr_stats</span><span class="op">[</span><span class="va">lr_stats</span><span class="op">$</span><span class="va">type</span> <span class="op">==</span> <span class="st">"Secreted Signaling"</span>, <span class="op">]</span></span>
 <span></span>
 <span><span class="co"># Pathways: share of all cells expressing the ligand and the receptor</span></span>
-<span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/RGraphSpaceExperiment/man/lrExpressionPlot.html" class="external-link">lrExpressionPlot</a></span><span class="op">(</span><span class="va">lr_stats_secreted</span>, level <span class="op">=</span> <span class="st">"pathway"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span></span>
+<span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/RGraphSpaceExperiment/man/lrExpressionPlot.html" class="external-link">lrExpressionPlot</a></span><span class="op">(</span><span class="va">lr_stats_secreted</span>, level <span class="op">=</span> <span class="st">"pathway"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Pathways: share of each cell type expressing the ligands and receptors</span></span>
 <span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/RGraphSpaceExperiment/man/lrExpressionPlot.html" class="external-link">lrExpressionPlot</a></span><span class="op">(</span><span class="va">lr_stats_secreted</span>, level <span class="op">=</span> <span class="st">"pathway"</span>, view <span class="op">=</span> <span class="st">"group"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">p1</span> <span class="op">+</span> <span class="va">p2</span> <span class="op">+</span> <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_layout.html" class="external-link">plot_layout</a></span><span class="op">(</span>widths <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">p1</span> <span class="op">+</span> <span class="va">p2</span> <span class="op">+</span> <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_layout.html" class="external-link">plot_layout</a></span><span class="op">(</span>widths <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, guides <span class="op">=</span> <span class="st">"collect"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="figs_dev/gs_roi2a.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
 <p>We focus on one pathway, TGF-β, and ask which cell types send and
 receive it in this ROI. Its receptors are widely expressed, while its
@@ -439,7 +438,7 @@ of a receptor complex on its own.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Parse ligand and receptor genes</span></span>
 <span><span class="va">parse_genes</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">genes</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">intersect</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/strsplit.html" class="external-link">strsplit</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"_"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="va">genes</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">intersect</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/strsplit.html" class="external-link">strsplit</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"_"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="va">genes</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">ligands</span> <span class="op">&lt;-</span> <span class="fu">parse_genes</span><span class="op">(</span><span class="va">db_question</span><span class="op">$</span><span class="va">ligand</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">gse_roi2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">receptors</span> <span class="op">&lt;-</span> <span class="fu">parse_genes</span><span class="op">(</span><span class="va">db_question</span><span class="op">$</span><span class="va">receptor</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">gse_roi2</span><span class="op">)</span><span class="op">)</span></span>
@@ -931,7 +930,7 @@ reflect nearby receivers and senders.</p>
 <span><span class="co">#&gt; [13] IRanges_2.48.0              S4Vectors_0.52.0           </span></span>
 <span><span class="co">#&gt; [15] BiocGenerics_0.60.0         generics_0.1.4             </span></span>
 <span><span class="co">#&gt; [17] MatrixGenerics_1.26.0       matrixStats_1.5.0          </span></span>
-<span><span class="co">#&gt; [19] RGraphSpaceExperiment_0.1.1 RGraphSpace_1.5.8.1        </span></span>
+<span><span class="co">#&gt; [19] RGraphSpaceExperiment_0.1.2 RGraphSpace_1.5.8.1        </span></span>
 <span><span class="co">#&gt; [21] ggplot2_4.0.4              </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>

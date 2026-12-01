@@ -298,17 +298,17 @@ lr_stats <- lrExpression(gse_roi2, lr = db, group = "celltype", min_count = 1)
 lr_stats_secreted <- lr_stats[lr_stats$type == "Secreted Signaling", ]
 
 # Pathways: share of all cells expressing the ligand and the receptor
-p1 <- lrExpressionPlot(lr_stats_secreted, level = "pathway") +
-  theme(legend.position = "top")
+p1 <- lrExpressionPlot(lr_stats_secreted, level = "pathway")
 
 # Pathways: share of each cell type expressing the ligands and receptors
 p2 <- lrExpressionPlot(lr_stats_secreted, level = "pathway", view = "group")
 
-p1 + p2 + plot_layout(widths = c(1, 2))
+p1 + p2 + plot_layout(widths = c(1, 2), guides = "collect")
 ```
 
 ```{r gs_roi2a.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
-p <- p1 + p2 + plot_layout(widths = c(1, 2))
+p <- free(p1, type = "label", side = "b") + p2 + 
+  plot_layout(widths = c(1, 2), guides = "collect")
 ggsave(filename = "./vignettes/articles/figs_dev/gs_roi2a.png",
   height=7, width=12, units="in", device="png", dpi=200, plot=p)
 ```
