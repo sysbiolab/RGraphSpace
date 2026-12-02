@@ -98,9 +98,10 @@ setReplaceMethod("dimnames", "GraphSpace", function(x, value) {
 .gs_rename_nodes <- function(x, value) {
   
   .check_outdated_gs(x, "fdata", type = "abort")
+  .validate_gs_args("atomic_vec", "value", value)
+  value <- as.character(value)
   
   old <- x@nodes$name
-  value <- as.character(value)
   if (length(value) != length(old) || anyNA(value) || 
       any(value == "") || anyDuplicated(value)) {
     rlang::abort(paste("Node names must be unique and non-missing,", 
@@ -108,7 +109,8 @@ setReplaceMethod("dimnames", "GraphSpace", function(x, value) {
   }
   if (identical(value, old)) return(x)
   
-  # Matched by name, as slots needn't share the node order
+  # Old names to new ones, for slots that hold node names (edges, 
+  # coordinates, feature data)
   new_of <- function(nm) value[match(nm, old)]
   
   x@nodes$name <- value
@@ -139,9 +141,8 @@ setReplaceMethod("dimnames", "GraphSpace", function(x, value) {
 #' @usage NULL
 #' @export
 setReplaceMethod("names", "GraphSpace", function(x, value) {
-  rlang::abort(c(
-    x = "Node names of a 'GraphSpace' object can't be replaced.",
-    i = "Rename nodes in the igraph object, then rebuild the GraphSpace."))
+  "Use `rownames(x) <- value` to rename nodes."
+  rlang::abort("Node names can't be replaced with `names<-`.")
 })
 
 #' @rdname GraphSpace-accessors
@@ -829,6 +830,11 @@ setReplaceMethod("$", "GraphSpace", function(x, name, value) {
 # Set one node field by name (used by `$<-` and `[[<-`)
 .gs_set_field <- function(x, name, value) {
   
+  # Node names: renamed wherever they are used, by position in the graph;
+  # use a dedicated accessor to allow interface with GraphSpaceExperiment
+  if (name == "name") return(.gs_rename_nodes(x, value))
+  
+  # Check protected attributes
   if (name %in% .gs_protected_node_cols()) {
     rlang::abort(c(
       x = sprintf("'%s' is a read-only node attribute.", name),
@@ -865,6 +871,12 @@ setReplaceMethod("$", "GraphSpace", function(x, name, value) {
   
   if (!is.null(value)) .gs_check_nested_clash(x, name)
   
+  # like data frames, `$` recycles values whose length divides the number of
+  # nodes; gs_vertex_attr() takes one value or one per node
+  if (!is.null(value) && !.is_geometry(value)) {
+    value <- .gs_recycle_nodes(x, name, value)
+  }
+  
   is.vatt <- (name %in% igraph::vertex_attr_names(x@graph)) || 
     (name %in% names(.get_default_vatt()) && !name %in% .gs_payload_names(x))
   
@@ -880,6 +892,20 @@ setReplaceMethod("$", "GraphSpace", function(x, name, value) {
   }
   x
   
+}
+
+#-------------------------------------------------------------------------------
+# Values for one node field: recycled, as data frames do, when their number 
+# divides the number of nodes; otherwise, one value or one per node
+.gs_recycle_nodes <- function(x, name, value) {
+  n <- nrow(x@nodes)
+  len <- length(value)
+  if (len > 1L && n %% len == 0L) return(rep(value, length.out = n))
+  if (!len %in% c(1L, n)) {
+    rlang::abort(sprintf(paste("'%s' must have one value per node (%d),",
+      "or a number of values that divides it."), name, n))
+  }
+  value
 }
 
 #-------------------------------------------------------------------------------

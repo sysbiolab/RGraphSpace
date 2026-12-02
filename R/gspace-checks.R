@@ -2,7 +2,7 @@
 #-------------------------------------------------------------------------------
 .validate_gs_args <- function(check, name, para, notNA = TRUE) {
   if (check == "numeric_vec") {
-    msg <- paste0("'", name, "' should be a numeric vector.")
+    msg <- paste0("'", name, "' should be a numeric vector, without missing values.")
     if (!is.vector(para) || !.all_numericValues(para)) rlang::abort(msg)
   } else if (check == "character_vec") {
     msg <- paste0("'", name, "' should be a character vector.")
@@ -61,6 +61,10 @@
   } else if (check == "singleLogical") {
     msg <- paste0("'", name, "' should be a single logical value.")
     if (!.is_singleLogical(para)) rlang::abort(msg)
+  } else if (check == "atomic_vec") {
+    msg <- paste0("'", name, "' should be an atomic vector ", 
+      "(e.g. character, factor or numeric).")
+    if (!is.atomic(para) || length(dim(para)) == 2L) rlang::abort(msg)
   } else {
     rlang::abort(
       c(paste0("Unrecognised `check` value: '", check, "'."),

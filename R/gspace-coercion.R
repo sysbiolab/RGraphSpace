@@ -326,13 +326,12 @@ as.GraphSpace.SpatialFeatureExperiment <- function(x, assay = "counts",
   # Geometries and unit belong to the tissue coordinates
   if (space == "embedding") return(gs)
   
-  # colGeometries, as geometry columns under their names; centroids are 
-  # the node coordinates themselves
-  geoms <- setdiff(SpatialFeatureExperiment::colGeometryNames(x), 
-    "centroids")
-  for (nm in geoms) {
-    gs_geometry(gs, nm) <- sf::st_geometry(
-      SpatialFeatureExperiment::colGeometry(x, nm))
+  # colGeometries, as geometry columns under their names; point centroids 
+  # are the node coordinates themselves
+  for (nm in SpatialFeatureExperiment::colGeometryNames(x)) {
+    g <- sf::st_geometry(SpatialFeatureExperiment::colGeometry(x, nm))
+    if (nm == "centroids" && all(sf::st_geometry_type(g) == "POINT")) next
+    gs_geometry(gs, nm) <- g
   }
   
   # Coordinates in microns: one coordinate unit is 1 um
@@ -469,10 +468,9 @@ as.GraphSpace.Seurat <- function(x, layer = NULL,
     coord.type = space, coord.name = coord.name, 
     assay = SeuratObject::DefaultAssay(x), graph = graph)
   
-  # Segmentation boundaries of the field of view, as geometries; payloads 
-  # kept by gs_to_seurat()
+  # Segmentation boundaries of the field of view, as geometries
   if (space == "spatial") gs <- .gs_seurat_geometries_in(gs, x[[coord.name]])
-  .gs_seurat_payloads_in(gs, x)
+  gs
   
 }
 
@@ -594,11 +592,13 @@ as.GraphSpace.Seurat <- function(x, layer = NULL,
   )
   rownames(cdata) <- ids
   
-  reserved <- unique(c(.gs_protected_node_cols(), "x", "y", 
+  reserved <- unique(c(.gs_protected_node_cols(ext = TRUE),
     names(.get_default_vatt())))
   hits <- intersect(colnames(cdata), reserved)
   if (length(hits) > 0L) {
-    renamed <- paste0(hits, ".1")
+    # unique, as 'x.1' may also be a column
+    renamed <- make.unique(c(colnames(cdata), paste0(hits, ".1")))
+    renamed <- renamed[-seq_len(ncol(cdata))]
     colnames(cdata)[match(hits, colnames(cdata))] <- renamed
     rlang::warn(c(
       "!" = sprintf("Metadata column(s) renamed, as GraphSpace reserves %s: %s.",
@@ -607,6 +607,20 @@ as.GraphSpace.Seurat <- function(x, layer = NULL,
       "i" = paste("Reserved: node identifiers ('name', 'vertex'),",
         "coordinates ('x', 'y') and styling attributes (e.g. 'nodeSize').")
     ))
+  }
+  
+  # Columns of nested tables are used by name too (plots, filters): those 
+  # that repeat other names are made unique (e.g. 'group' -> 'group.1')
+  tabs <- names(cdata)[vapply(cdata, is.data.frame, logical(1))]
+  for (nm in tabs) {
+    cols <- names(cdata[[nm]])
+    taken <- c(reserved, .gs_flat_names(cdata, exclude = nm))
+    hits <- cols %in% taken
+    if (!any(hits)) next
+    renamed <- make.unique(c(taken, cols))[-seq_along(taken)]
+    names(cdata[[nm]]) <- renamed
+    rlang::warn(sprintf("Columns of table '%s' renamed: %s.", nm, 
+      paste0("'", cols[hits], "' -> '", renamed[hits], "'", collapse = ", ")))
   }
   
   # Geometries (sfc columns) are registered as such; the other columns are
@@ -902,9 +916,10 @@ as.GraphSpace.Seurat <- function(x, layer = NULL,
 #'   \code{\link{as.GraphSpace}}, or \code{"gspace"}; in \code{unit} if 
 #'   given.
 #'   \item \strong{Node data}: \code{colData()} or \code{meta.data} 
-#'   columns, without structural columns, coordinates or injected 
-#'   defaults. Payloads go to \code{colData()}; for \code{Seurat}, to 
-#'   \code{Misc(seurat, "gspace_payloads")}.
+#'   columns, without structural columns, coordinates or styling 
+#'   attributes. Payloads go to \code{colData()}; for \code{Seurat}, 
+#'   nested tables are unnested into \code{meta.data}, and list-valued 
+#'   fields are not exported.
 #'   \item \strong{Geometries}: \code{colGeometries()} for 
 #'   \code{SpatialFeatureExperiment}, \code{colData()} for 
 #'   \code{SpatialExperiment} and \code{SingleCellExperiment}, matching the 
@@ -1001,7 +1016,7 @@ gs_to_sfe <- function(x, fdata.type = NULL, raw = TRUE, unit = NULL, ...) {
   
   # SFE coordinates are in microns or in full-resolution image pixels; 
   # microns when a unit is set
-  if (is.null(unit) && !is.null(gs_coords_unit(x))) unit <- "um"
+  if (missing(unit) && !is.null(gs_coords_unit(x))) unit <- "um"
   if (!is.null(unit) && !identical(unit, "um")) {
     rlang::abort(c(
       "x" = "A SpatialFeatureExperiment holds coordinates in microns or pixels.",
@@ -1129,16 +1144,15 @@ gs_to_seurat <- function(x, fdata.type = NULL, raw = TRUE, unit = NULL, ...) {
     qc <- paste0(c("nCount_", "nFeature_"), assay)
     cdata <- cdata[, setdiff(colnames(cdata), qc), drop = FALSE]
   }
-  # Payloads (list-valued): meta.data holds only atomic columns, so they 
-  # go to Misc(), as lists named by cell
-  payloads <- colnames(cdata)[vapply(cdata, is.list, logical(1))]
-  if (length(payloads) > 0L) {
-    SeuratObject::Misc(obj, slot = "gspace_payloads") <- lapply(
-      cdata[payloads], function(v) stats::setNames(as.list(v), rownames(cdata)))
-    cdata <- cdata[, setdiff(colnames(cdata), payloads), drop = FALSE]
-    rlang::inform(sprintf(
-      "Payloads exported to Misc(seurat, \"gspace_payloads\"): %s.", 
-      .gs_preview(payloads)))
+  # Nested tables are unnested above; meta.data holds atomic columns only,
+  # so list-valued fields are not exported
+  lists <- colnames(cdata)[vapply(cdata, is.list, logical(1))]
+  if (length(lists) > 0L) {
+    cdata <- cdata[, setdiff(colnames(cdata), lists), drop = FALSE]
+    rlang::warn(c(
+      "!" = sprintf("List-valued field(s) not exported: %s.", 
+        .gs_preview(lists)),
+      "i" = "Seurat meta.data holds atomic columns only."))
   }
   if (ncol(cdata) > 0L) {
     obj <- SeuratObject::AddMetaData(obj, metadata = cdata)
@@ -1181,6 +1195,8 @@ gs_to_seurat <- function(x, fdata.type = NULL, raw = TRUE, unit = NULL, ...) {
     graph <- SeuratObject::as.Graph(graph)
     SeuratObject::DefaultAssay(graph) <- assay
     gname <- .gs_coercion_get(x, "graph") %||% paste0(assay, "_gspace")
+    # names are shared by reductions, fields of view and graphs
+    if (gname %in% names(obj)) gname <- paste0(assay, "_", gname)
     obj[[gname]] <- graph
   }
   
@@ -1205,6 +1221,14 @@ as.Seurat.GraphSpace <- function(x, ...) {
       "i" = "Exporting normalized node positions (`raw = FALSE`).",
       "*" = "Use `raw = TRUE` to export the raw coordinates."
     ))
+    bad <- .gs_unaligned_geometries(x)
+    if (length(bad) > 0L) {
+      rlang::warn(c(
+        "!" = sprintf("Geometry not normalized with the nodes: %s.",
+          .gs_preview(bad)),
+        "i" = "Run `normalizeGeometry()` first, or use `raw = TRUE`."
+      ))
+    }
   }
   xy <- gs_coords(x, raw = raw, unit = unit)
   storage.mode(xy) <- "double"
@@ -1212,6 +1236,30 @@ as.Seurat.GraphSpace <- function(x, ...) {
     rlang::inform(sprintf("Coordinates exported in '%s'.", unit))
   }
   xy
+}
+
+#-------------------------------------------------------------------------------
+# Geometry columns whose working copy is not in the frame of the node 
+# positions (e.g. not normalized with the nodes): their bounding box differs 
+# in size (over 5x) or position (over half the extent) from that of the 
+# nodes; checked on up to 1000 evenly spaced nodes
+.gs_unaligned_geometries <- function(x) {
+  geoms <- .gs_geometry_cols(x@coords)
+  xy <- as.matrix(x@nodes[, c("x", "y")])
+  rx <- range(xy[, 1]); ry <- range(xy[, 2])
+  ext <- max(diff(rx), diff(ry))
+  if (length(geoms) == 0L || !is.finite(ext) || ext == 0) return(character(0))
+  i <- unique(round(seq(1, nrow(xy), length.out = min(nrow(xy), 1000L))))
+  Filter(function(nm) {
+    g <- x@nodes[[nm]][i]
+    g <- g[!sf::st_is_empty(g)]
+    if (length(g) == 0L) return(FALSE)
+    bb <- sf::st_bbox(g)
+    size <- max(bb[["xmax"]] - bb[["xmin"]], bb[["ymax"]] - bb[["ymin"]]) / ext
+    off <- sqrt(((bb[["xmin"]] + bb[["xmax"]] - sum(rx)) / 2)^2 + 
+      ((bb[["ymin"]] + bb[["ymax"]] - sum(ry)) / 2)^2) / ext
+    size > 5 || size < 0.2 || off > 0.5
+  }, geoms)
 }
 
 #-------------------------------------------------------------------------------
@@ -1224,20 +1272,10 @@ as.Seurat.GraphSpace <- function(x, ...) {
   
   nodes <- if (flatten) .flatten_nested(x@nodes) else x@nodes
   
-  drop <- c(.gs_protected_node_cols(), "x", "y")
-  
-  # defaults injected at construction (or by as.GraphSpace)
-  if ("nodeLabel" %in% names(nodes) && identical(
-    as.character(nodes$nodeLabel), as.character(nodes$name))) {
-    drop <- c(drop, "nodeLabel")
-  }
-  if ("nodeSize" %in% names(nodes)) {
-    sz <- unique(nodes$nodeSize)
-    if (length(sz) == 1L && isTRUE(sz %in% 
-        c(1, .get_default_vatt()[["nodeSize"]]))) {
-      drop <- c(drop, "nodeSize")
-    }
-  }
+  # dropped as exported elsewhere: name as cell IDs, x/y as coordinates;
+  # the other protected columns are internal; styles are GraphSpace-only
+  drop <- c(.gs_protected_node_cols(), "name", "x", "y", 
+    names(.get_default_vatt()))
   
   geoms <- union(setdiff(colnames(x@coords), c("x", "y")), 
     .gs_geometry_cols(nodes))
@@ -1377,26 +1415,17 @@ as.Seurat.GraphSpace <- function(x, ...) {
       ))
       next
     }
-    simplified <- 0L
-    rings <- lapply(seq_along(g), function(i) {
-      if (empty[i]) return(NULL)
-      gi <- g[[i]]
-      if (type[i] == "MULTIPOLYGON") {
-        parts <- sf::st_cast(sf::st_sfc(gi), "POLYGON")
-        gi <- parts[[which.max(sf::st_area(parts))]]
-        simplified <<- simplified + 1L
-      } else if (length(gi) > 1L) {
-        simplified <<- simplified + 1L
-      }
-      gi[[1L]]
-    })
-    keep <- !vapply(rings, is.null, logical(1))
-    if (!any(keep)) next
-    m <- do.call(rbind, rings[keep])
+    if (all(empty)) next
+    # one outline per cell; empty cells, and cells without a polygon, 
+    # are left out
+    outlines <- lapply(g[!empty], .gs_outline)
+    rings <- lapply(outlines, `[[`, "ring")
+    simplified <- sum(vapply(outlines, `[[`, logical(1), "simplified"))
+    m <- do.call(rbind, rings)
     # 'centroids' is the boundary holding the coordinates
     bname <- if (nm == "centroids") "centroids.1" else nm
     coords <- data.frame(x = m[, 1], y = m[, 2], 
-      cell = rep(ids[keep], vapply(rings[keep], nrow, integer(1))),
+      cell = rep(ids[!empty], vapply(rings, nrow, integer(1))),
       stringsAsFactors = FALSE)
     out[[bname]] <- SeuratObject::CreateSegmentation(coords, compact = TRUE)
     
@@ -1410,6 +1439,23 @@ as.Seurat.GraphSpace <- function(x, ...) {
     
   }
   out
+}
+
+#-------------------------------------------------------------------------------
+# One outline for a polygon or multipolygon: the outer ring of its largest 
+# part. 'simplified' is TRUE when parts or holes were dropped; a 
+# multipolygon with one part is a polygon (columns mixing polygons and 
+# multipolygons are stored as multipolygons)
+.gs_outline <- function(gi) {
+  if (inherits(gi, "MULTIPOLYGON")) {
+    if (length(gi) > 1L) {
+      parts <- sf::st_cast(sf::st_sfc(gi), "POLYGON")
+      gi <- parts[[which.max(sf::st_area(parts))]]
+      return(list(ring = gi[[1L]], simplified = TRUE))
+    }
+    gi <- gi[[1L]]
+  }
+  list(ring = gi[[1L]], simplified = length(gi) > 1L)
 }
 
 #-------------------------------------------------------------------------------
@@ -1442,17 +1488,6 @@ as.Seurat.GraphSpace <- function(x, ...) {
     g <- c(g, sf::st_sfc(sf::st_polygon()))
     gs_geometry(gs, b) <- g[match(ids, cells, nomatch = length(g))]
   }
-  gs
-}
-
-#-------------------------------------------------------------------------------
-# Payloads kept by gs_to_seurat() in Misc(x, "gspace_payloads"), matched to 
-# the nodes by cell name
-.gs_seurat_payloads_in <- function(gs, x) {
-  pl <- SeuratObject::Misc(x, slot = "gspace_payloads")
-  if (!is.list(pl)) return(gs)
-  ids <- gs@nodes$name
-  for (nm in names(pl)) gs[[nm]] <- I(unname(pl[[nm]][ids]))
   gs
 }
 
@@ -1495,8 +1530,18 @@ as.Seurat.GraphSpace <- function(x, ...) {
   # Coordinates: a base numeric matrix with columns 'x' and 'y'
   coordinates <- .gs_export_coords(x, raw, unit)
   
-  # Node data
+  # The SPE holds one sample, as a GraphSpace holds one coordinate space: a 
+  # 'sample_id' payload with one value names it; with several values, they 
+  # are exported as 'sample_id.1' and the SPE gets its default sample
   cdata <- .gs_export_node_data(x)
+  if (length(unique(cdata$sample_id)) > 1L) {
+    new <- make.unique(c(names(cdata), "sample_id.1"))[ncol(cdata) + 1L]
+    names(cdata)[names(cdata) == "sample_id"] <- new
+    rlang::warn(c(
+      "!" = sprintf("Payload 'sample_id' exported as '%s'.", new),
+      "i" = paste("In a SpatialExperiment, 'sample_id' identifies samples,",
+        "each with its own coordinates.")))
+  }
   
   # Features (features x cells), as the assay named after what they hold;
   # an SPE can have no assays

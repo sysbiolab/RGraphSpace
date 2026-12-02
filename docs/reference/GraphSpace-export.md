@@ -103,8 +103,9 @@ become cells (columns), and node names become cell names:
   or `"gspace"`; in `unit` if given.
 
 - **Node data**: `colData()` or `meta.data` columns, without structural
-  columns, coordinates or injected defaults. Payloads go to `colData()`;
-  for `Seurat`, to `Misc(seurat, "gspace_payloads")`.
+  columns, coordinates or styling attributes. Payloads go to
+  `colData()`; for `Seurat`, nested tables are unnested into
+  `meta.data`, and list-valued fields are not exported.
 
 - **Geometries**: `colGeometries()` for `SpatialFeatureExperiment`,
   `colData()` for `SpatialExperiment` and `SingleCellExperiment`,

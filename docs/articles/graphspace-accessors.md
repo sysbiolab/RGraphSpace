@@ -104,7 +104,7 @@ gs_vertex_attr(gs, "new_node_var") <- NULL
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH 7626aa0 UN-- 90 329 -- 
+#> IGRAPH 92b3bcb UN-- 90 329 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | arrowType (e/c), edge_var (e/n)
@@ -132,7 +132,7 @@ gs_edge_attr(gs, "new_edge_var") <- NULL
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH 7626aa0 UN-- 90 329 -- 
+#> IGRAPH 92b3bcb UN-- 90 329 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -144,15 +144,17 @@ gs
 ### Protected attributes
 
 Some node and edge attributes are protected from certain edits. The
-`name` and `vertex` attributes are read-only: the package relies on them
-internally, so they cannot be modified, and attempting to assign to one
-raises an error. A second group, `x`, `y`, `nodeLabel`, and `nodeSize`,
-can be modified but not deleted, since they are required for essential
-operations. Reading any of these is unaffected. For edges, `arrowType`
-is the only protected attribute exposed to the user; it can be modified
-but not deleted. The remaining protected edge attributes, `vertex1`,
-`vertex2`, `name1`, and `name2`, are read-only and hidden from the
-interface, since they are derived from the node data.
+`vertex` attribute is read-only: the package maintains it internally, so
+attempting to assign to it raises an error. A second group, including
+`name`, `x`, `y`, `nodeLabel`, and `nodeSize`, can be modified but not
+deleted, since they are required for essential operations. Reading any
+of these is unaffected. For edges, `arrowType` is the only protected
+attribute exposed to the user; it can be modified but not deleted. The
+remaining protected edge attributes, such as `name1`, and `name2`, are
+read-only and hidden from the interface, since they are derived from the
+node data. Names used internally for plotting are also reserved; if an
+input *igraph* object uses one, that attribute is removed with a
+warning.
 
 ``` r
 
@@ -161,11 +163,11 @@ gs_vertex_attr(gs, "name")[1:5]
 #> [1] "n1" "n2" "n3" "n4" "n5"
 
 # Protected attribute that cannot be modified
-# gs_vertex_attr(gs, "name") <- 1  
-#> error: 'name' is a read-only node attribute.
+# gs_vertex_attr(gs, "vertex") <- 1
+#> error: 'vertex' is a read-only node attribute.
 
 # Protected attribute that cannot be deleted
-# gs_vertex_attr(gs, "x") <- NULL 
+# gs_vertex_attr(gs, "x") <- NULL
 #> error: 'x' is a protected node attribute.
 ```
 
@@ -234,8 +236,32 @@ gs <- gs_add_edges(gs, data.frame(
 
 For objects built with `simplify = TRUE` (the default), loop edges
 (`from == to`), parallel edges, and duplicate rows within `value` are
-dropped with a warning. To allow loops or parallel edges, rebuild the
-object with `GraphSpace(g, simplify = FALSE)`.
+dropped with a warning.
+
+The
+[`gs_set_edges()`](https://sysbiolab.github.io/RGraphSpace/reference/gs_set_edges.md)
+function replaces all edges at once, and can also change whether the
+graph is directed or simplified. As with
+[`gs_add_edges()`](https://sysbiolab.github.io/RGraphSpace/reference/gs_add_edges.md),
+the nodes and coordinates are not affected.
+
+``` r
+
+# Replace all edges, allowing parallel edges
+gs2 <- gs_set_edges(gs, 
+  data.frame(from = c("n1", "n1"), to = c("n2", "n2")),
+  simplify = FALSE)
+gs_graph(gs2)
+
+# Replace all edges, as a directed graph
+gs_set_edges(gs2, directed = TRUE) <- data.frame(
+  from = c("n1", "n2"), to = c("n2", "n1"))
+gs_graph(gs2)
+
+# Remove all edges
+gs_set_edges(gs2) <- NULL
+gs_graph(gs2)
+```
 
 ## Subsetting nodes
 
@@ -265,7 +291,7 @@ gs |>
   gs_subset_nodes(node_group == "C") |>
   gs_subset_edges(edge_var > 0)
 #> A GraphSpace-class object for:
-#> IGRAPH 9ce1f77 UN-- 30 53 -- 
+#> IGRAPH 49c5b86 UN-- 30 53 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -326,7 +352,7 @@ dimension.
 # Node-induced subgraph: keep named nodes, prune dangling edges
 gs[c("n1", "n2", "n3"), ]
 #> A GraphSpace-class object for:
-#> IGRAPH cfa65cc UN-- 3 1 -- 
+#> IGRAPH 31983e1 UN-- 3 1 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -337,7 +363,7 @@ gs[c("n1", "n2", "n3"), ]
 # Node-induced subgraph by integer position
 gs[1:4, ]
 #> A GraphSpace-class object for:
-#> IGRAPH 2359bd9 UN-- 4 3 -- 
+#> IGRAPH 0c63215 UN-- 4 3 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -348,7 +374,7 @@ gs[1:4, ]
 # Node-induced subgraph by pre-evaluated logical mask
 gs[gs$node_var > 0, ]
 #> A GraphSpace-class object for:
-#> IGRAPH 7704a86 UN-- 39 70 -- 
+#> IGRAPH 005b601 UN-- 39 70 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -359,7 +385,7 @@ gs[gs$node_var > 0, ]
 # Edge selection only: keep all nodes
 gs[, gs_edges(gs)$edge_var > 0]
 #> A GraphSpace-class object for:
-#> IGRAPH 6a8e84c UN-- 96 161 -- 
+#> IGRAPH e320dee UN-- 96 161 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -370,7 +396,7 @@ gs[, gs_edges(gs)$edge_var > 0]
 # Edge selection by endpoint: predicates must be pre-evaluated
 gs[, gs_edges(gs)$name1 == "n1"]
 #> A GraphSpace-class object for:
-#> IGRAPH f1be790 UN-- 96 10 -- 
+#> IGRAPH 471630e UN-- 96 10 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -381,7 +407,7 @@ gs[, gs_edges(gs)$name1 == "n1"]
 # Alternatively, wrap the predicate in quote()
 gs[, quote(name1 == "n1" & edge_var > 0)]
 #> A GraphSpace-class object for:
-#> IGRAPH 59becad UN-- 96 3 -- 
+#> IGRAPH 9758296 UN-- 96 3 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -392,7 +418,7 @@ gs[, quote(name1 == "n1" & edge_var > 0)]
 # Combined: node filter first, then edge intersection
 gs[quote(node_group == "A"), gs_edges(gs)$edge_var > 0]
 #> A GraphSpace-class object for:
-#> IGRAPH 210560f UN-- 30 49 -- 
+#> IGRAPH f4cc188 UN-- 30 49 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -495,7 +521,7 @@ as payload, or as a nested table.
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH a71fd45 UN-- 96 333 -- 
+#> IGRAPH 9547b1a UN-- 96 333 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), nodeLineColor (v/c), module (v/n), node_group
 #> | (v/c), node_var (v/n), edgeColor (e/c), arrowType (e/c), edge_var
@@ -516,7 +542,7 @@ gs[["tab"]] <- NULL
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH a71fd45 UN-- 96 333 -- 
+#> IGRAPH 9547b1a UN-- 96 333 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -717,7 +743,7 @@ if (requireNamespace("sf", quietly = TRUE)) {
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH 4e33cf9 UN-- 30 435 -- 
+#> IGRAPH d842873 UN-- 30 435 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c)
 #> + geometry: 1 (geometry)

@@ -95,14 +95,9 @@ setMethod("gs_vertex_attr<-", "GraphSpaceInterface", function(x, name, value) {
   
   .validate_gs_args("singleString", "name", name)
   
-  # Node names: renamed wherever they are used, by position in the graph
-  if (name == "name") {
-    value <- as.character(value)
-    if (length(value) == gs_vcount(x)) {
-      value <- value[match(x@nodes$name, igraph::V(x@graph)$name)]
-    }
-    return(.gs_rename_nodes(x, value))
-  }
+  # Node names: renamed wherever they are used, by position in the graph;
+  # use a dedicated accessor to allow interface with GraphSpaceExperiment
+  if (name == "name") return(.gs_rename_nodes(x, value))
   
   # Check protected attributes
   if (name %in% .gs_protected_node_cols()) {
@@ -151,6 +146,16 @@ setMethod("gs_vertex_attr<-", "GraphSpaceInterface", function(x, name, value) {
         'v' = "Stored as a nested node payload."
       ) )
     return(x)
+  }
+  
+  # a name used by a nested table is refused, as with `$<-`
+  .gs_check_nested_clash(x, name)
+  
+  # a geometry with the same name is replaced, as with `$<-`
+  if (name %in% .gs_geometry_cols(x@coords)) {
+    rlang::warn(sprintf(
+      "'%s' was node geometry; it was removed and replaced.", name))
+    x <- .gs_delete_v_attr(x, name)
   }
   
   g <- x@graph

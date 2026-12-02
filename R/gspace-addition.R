@@ -116,9 +116,8 @@ setReplaceMethod("gs_add_nodes", "GraphSpaceInterface", function(x, value) {
     }
   }
   
-  # Strip vertex (auto-assigned) and away_angle (render-only derived column
-  # added by gs_nodes(render = TRUE)): neither is a user-editable attribute.
-  value <- value[, setdiff(colnames(value), c("vertex", "away_angle")), drop = FALSE]
+  # Strip protected columns: vertex (auto-assigned) and away_angle (render-only)
+  value <- value[, setdiff(colnames(value), .gs_protected_node_cols()), drop = FALSE]
   
   if (!"name" %in% colnames(value)) {
     rlang::abort(c(
@@ -151,14 +150,14 @@ setReplaceMethod("gs_add_nodes", "GraphSpaceInterface", function(x, value) {
   value$y <- as.numeric(value$y)
   
   #--- NA check on required columns
-  na_rows <- is.na(value$name) | is.na(value$x) | is.na(value$y)
+  na_rows <- is.na(value$name) | value$name == "" | is.na(value$x) | is.na(value$y)
   if (any(na_rows)) {
     rlang::abort(c(
       x = sprintf(
-        "%d row(s) in 'value' contain NA in 'name', 'x', or 'y'.",
+        "%d row(s) in 'value' have a missing or empty 'name', or missing 'x' or 'y'.",
         sum(na_rows)
       ),
-      i = "All three required columns must be non-NA."
+      i = "All three required columns must be non-missing."
     ))
   }
   
@@ -486,6 +485,12 @@ setReplaceMethod("gs_add_edges", "GraphSpaceInterface", function(x, value) {
     }
   }
 
+  # add_edges() drops the factor class, as add_vertices() does for nodes:
+  # keep the factors, rebuilt from the labels saved here
+  fct <- Filter(is.factor,
+    lapply(stats::setNames(nm = igraph::edge_attr_names(g)),
+      function(a) igraph::edge_attr(g, a)))
+
   extra_cols <- setdiff(colnames(value), c("from", "to"))
 
   if (length(extra_cols) > 0L) {
@@ -493,6 +498,13 @@ setReplaceMethod("gs_add_edges", "GraphSpaceInterface", function(x, value) {
     g <- do.call(igraph::add_edges, c(list(graph = g, edges = vp), attr_list))
   } else {
     g <- igraph::add_edges(g, vp)
+  }
+
+  # restore the factors; new edges are appended after the existing ones
+  for (att in names(fct)) {
+    new_vals <- if (att %in% names(value)) value[[att]] else rep(NA, nrow(value))
+    vals <- c(as.character(fct[[att]]), as.character(new_vals))
+    igraph::edge_attr(g, att) <- .gs_extend_factor(fct[[att]], vals)
   }
 
   #--- rebuild @edges via the authoritative update path
@@ -621,9 +633,6 @@ setReplaceMethod("gs_set_edges", "GraphSpaceInterface",
   if (!"to" %in% colnames(value) && "name2" %in% colnames(value)) {
     value$to <- value$name2
   }
-  
-  # Drop name1/name2 to avoid passing them as edge attributes
-  value <- value[, setdiff(colnames(value), c("name1", "name2")), drop = FALSE]
   
   # Strip protected and derived edge columns that originate from @edges but
   # are not user-editable attributes: passing them to igraph::add_edges()

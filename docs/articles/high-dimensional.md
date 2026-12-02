@@ -28,9 +28,9 @@ before proceeding.
 
 **Computational requirements:**
 
-- Hardware: RAM \>= 16 GB
+- Hardware: RAM ≥ 16 GB
 
-- Software: R (\>=4.5) and RStudio
+- Software: R (≥4.5) and RStudio
 
 ## Required packages
 

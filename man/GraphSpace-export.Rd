@@ -80,9 +80,10 @@ of view if recorded as spatial, else a reduction. Named as recorded by
 \code{\link{as.GraphSpace}}, or \code{"gspace"}; in \code{unit} if
 given.
 \item \strong{Node data}: \code{colData()} or \code{meta.data}
-columns, without structural columns, coordinates or injected
-defaults. Payloads go to \code{colData()}; for \code{Seurat}, to
-\code{Misc(seurat, "gspace_payloads")}.
+columns, without structural columns, coordinates or styling
+attributes. Payloads go to \code{colData()}; for \code{Seurat},
+nested tables are unnested into \code{meta.data}, and list-valued
+fields are not exported.
 \item \strong{Geometries}: \code{colGeometries()} for
 \code{SpatialFeatureExperiment}, \code{colData()} for
 \code{SpatialExperiment} and \code{SingleCellExperiment}, matching the

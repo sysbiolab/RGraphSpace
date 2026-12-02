@@ -1,6 +1,6 @@
 # Spatial-segmented data with SpatialExperiment and RGraphSpace
 
-**Packages**: RGraphSpace 1.5.8.1; RGraphSpaceExperiment 0.1.1
+**Packages**: RGraphSpace 1.5.8.1; RGraphSpaceExperiment 0.1.2
 
 \
 
@@ -642,7 +642,7 @@ gs_coords_unit(gs) <- c(um = metadata(spe)$scalefactors$microns_per_pixel)
     #> [13] Seqinfo_1.4.0               IRanges_2.48.0             
     #> [15] S4Vectors_0.52.0            BiocGenerics_0.60.0        
     #> [17] generics_0.1.4              MatrixGenerics_1.26.0      
-    #> [19] matrixStats_1.5.0           RGraphSpaceExperiment_0.1.1
+    #> [19] matrixStats_1.5.0           RGraphSpaceExperiment_0.1.2
     #> [21] RGraphSpace_1.5.8.1         ggplot2_4.0.4              
     #> 
     #> loaded via a namespace (and not attached):

@@ -38,8 +38,8 @@
   } else {
     vnames <- igraph::V(g)$name
     if(is.vector(vnames) && !is.list(vnames)){
-      if(any(is.na(vnames))){
-        msg <- "NA values found in vertex attribute 'name'."
+      if(any(is.na(vnames) | vnames == "")){
+        msg <- "NA or empty values found in vertex attribute 'name'."
         rlang::abort(msg)
       }
       if(!.all_characterValues(vnames)){
@@ -135,6 +135,15 @@
 #-------------------------------------------------------------------------------
 .validate_nodes <- function(g) {
   
+  # computed or render-time columns can't be vertex attributes
+  reserved <- .gs_protected_node_cols()
+  reserved <- reserved[reserved %in% igraph::vertex_attr_names(g)]
+  if (length(reserved) > 0) {
+    rlang::warn(sprintf("Vertex attribute(s) %s are reserved and were removed.",
+      paste0("'", reserved, "'", collapse = ", ")))
+    for (at in reserved) g <- igraph::delete_vertex_attr(g, at)
+  }
+  
   # get default attributes
   atts <- c(.get_required_vatt(), .get_default_vatt())
   a_names <- names(atts)
@@ -201,15 +210,20 @@
 ### Default RGraphSpace attributes
 ################################################################################
 .gs_protected_node_cols <- function(ext = FALSE) {
-  cols <- c("vertex", "name")
-  if(ext) cols <- c(cols, "x", "y", "nodeLabel", "nodeSize")
+  cols <- c("vertex", "away_angle")
+  if(ext) cols <- c(cols, "name", "x", "y", "nodeLabel", "nodeSize")
   cols
 }
 .gs_protected_edge_cols <- function(ext = FALSE) {
   cols <- c("vertex1", "vertex2", "name1", "name2",
-    "curve_weight", "is_multiple", "is_loop")
+    "curve_weight", "is_multiple", "is_loop", 
+    .gs_render_edge_cols())
   if(ext) cols <- c(cols, "arrowType")
   cols
+}
+# Edge columns added by gs_edges(render = TRUE)
+.gs_render_edge_cols <- function() {
+  c("x", "y", "xend", "yend", "offset_start", "offset_end", "away_angle")
 }
 #-------------------------------------------------------------------------------
 .get_required_vatt <- function() {
@@ -239,6 +253,14 @@
 .remove_hidden_eatt <- function(g){
   atts <- names(.get_default_eatt(igraph::is_directed(g)))
   hidden <- setdiff(names(.get_empty_edgedf()), atts)
+  # computed or render-time columns can't be edge attributes
+  reserved <- setdiff(.gs_protected_edge_cols(), hidden)
+  reserved <- reserved[reserved %in% igraph::edge_attr_names(g)]
+  if (length(reserved) > 0) {
+    rlang::warn(sprintf("Edge attribute(s) %s are reserved and were removed.",
+      paste0("'", reserved, "'", collapse = ", ")))
+  }
+  hidden <- c(hidden, reserved)
   hidden <- hidden[hidden %in% igraph::edge_attr_names(g)]
   if (length(hidden) > 0) {
     for (at in hidden) {

@@ -842,19 +842,22 @@ test_that("Seurat round trip keeps the assay, reduction, counts and metadata", {
   expect_equal(unname(seu2$group), unname(seu$group))
 })
 
-test_that("Seurat round trip keeps payloads and geometries", {
+test_that("Seurat round trip keeps nested payloads and geometries", {
   skip_if_not_installed("SpatialExperiment")
   skip_if_not_installed("SeuratObject")
   skip_if_not_installed("sf")
   gs <- suppressMessages(as.GraphSpace(make_toy_spe()))
+  gs$tab <- data.frame(a = c(1, 2, 3), b = c("u", "v", "w"))
   gs$map <- I(list(1, "a", TRUE))
   boxes <- sf::st_buffer(sf::st_as_sfc(sf::st_as_sf(
     as.data.frame(.toy_xy()), coords = c("x", "y"))), 0.3, nQuadSegs = 1)
   gs_geometry(gs, "cellseg") <- boxes
-  gs2 <- suppressMessages(as.GraphSpace(suppressMessages(
-    SeuratObject::as.Seurat(gs))))
+  expect_warning(so <- suppressMessages(SeuratObject::as.Seurat(gs)), "map")
+  gs2 <- suppressMessages(as.GraphSpace(so))
   expect_equal(gs_coords(gs2, raw = TRUE), gs_coords(gs, raw = TRUE))
-  expect_equal(gs2$map, gs$map, ignore_attr = TRUE)
+  expect_equal(gs2$a, gs$tab$a)
+  expect_equal(gs2$b, gs$tab$b)
+  expect_null(gs2$map)
   expect_equal(sf::st_area(gs_geometry(gs2, "cellseg", raw = TRUE)),
     sf::st_area(boxes))
 })
@@ -1005,4 +1008,22 @@ test_that("GraphSpace extends GraphSpaceInterface", {
   expect_true(is(gs, "GraphSpaceInterface"))
   expect_true(isVirtualClass("GraphSpaceInterface"))
   expect_identical(gs_names(gs), colnames(gs))
+})
+
+#-------------------------------------------------------------------------------
+# Test protected attributes
+test_that("protected attributes are rejected or removed", {
+  data("gtoy1", package = "RGraphSpace")
+  gs <- GraphSpace(gtoy1)
+  for (nm in .gs_protected_edge_cols()) expect_error(gs_edge_attr(gs, nm) <- 1)
+  for (nm in .gs_protected_node_cols()) expect_error(gs[[nm]] <- 1)
+  gs$name <- paste0("v", gs$name)
+  expect_true(all(startsWith(gs$name, "v")))
+  # igraph input: reserved names removed; the graph still plots
+  g <- gtoy1
+  for (nm in .gs_protected_edge_cols()) g <- igraph::set_edge_attr(g, nm, value = 1)
+  for (nm in .gs_protected_node_cols()) g <- igraph::set_vertex_attr(g, nm, value = 1)
+  gs <- suppressWarnings(GraphSpace(g))
+  p <- ggplot2::ggplot(gs) + geom_edgespace() + geom_nodespace()
+  expect_s3_class(ggplot2::ggplot_build(p), "ggplot_built")
 })

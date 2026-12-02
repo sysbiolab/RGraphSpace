@@ -1,6 +1,6 @@
 # Downstream analysis of a spatial region of interest
 
-**Packages**: RGraphSpace 1.5.8.1; RGraphSpaceExperiment 0.1.1\
+**Packages**: RGraphSpace 1.5.8.1; RGraphSpaceExperiment 0.1.2\
 
 ## Overview
 
@@ -207,7 +207,7 @@ one of the two options below.**
 ![](data:image/svg+xml;base64,PHN2ZyBhcmlhLWhpZGRlbj0idHJ1ZSIgcm9sZT0iaW1nIiB2aWV3Ym94PSIwIDAgNTc2IDUxMiIgc3R5bGU9ImhlaWdodDoxZW07d2lkdGg6MS4xMmVtO3ZlcnRpY2FsLWFsaWduOi0wLjEyNWVtO21hcmdpbi1sZWZ0OmF1dG87bWFyZ2luLXJpZ2h0OjAuNWVtO2ZvbnQtc2l6ZTppbmhlcml0O2ZpbGw6I2NjMDBmZmZmO292ZXJmbG93OnZpc2libGU7cG9zaXRpb246cmVsYXRpdmU7Ij48cGF0aCBkPSJNMjM0LjcgNDIuN0wxOTcgNTYuOGMtMyAxLjEtNSA0LTUgNy4yczIgNi4xIDUgNy4ybDM3LjcgMTQuMUwyNDguOCAxMjNjMS4xIDMgNCA1IDcuMiA1czYuMS0yIDcuMi01bDE0LjEtMzcuN0wzMTUgNzEuMmMzLTEuMSA1LTQgNS03LjJzLTItNi4xLTUtNy4yTDI3Ny4zIDQyLjcgMjYzLjIgNWMtMS4xLTMtNC01LTcuMi01cy02LjEgMi03LjIgNUwyMzQuNyA0Mi43ek00Ni4xIDM5NS40Yy0xOC43IDE4LjctMTguNyA0OS4xIDAgNjcuOWwzNC42IDM0LjZjMTguNyAxOC43IDQ5LjEgMTguNyA2Ny45IDBMNTI5LjkgMTE2LjVjMTguNy0xOC43IDE4LjctNDkuMSAwLTY3LjlMNDk1LjMgMTQuMWMtMTguNy0xOC43LTQ5LjEtMTguNy02Ny45IDBMNDYuMSAzOTUuNHpNNDg0LjYgODIuNmwtMTA1IDEwNS0yMy4zLTIzLjMgMTA1LTEwNSAyMy4zIDIzLjN6TTcuNSAxMTcuMkMzIDExOC45IDAgMTIzLjIgMCAxMjhzMyA5LjEgNy41IDEwLjhMNjQgMTYwbDIxLjIgNTYuNWMxLjcgNC41IDYgNy41IDEwLjggNy41czkuMS0zIDEwLjgtNy41TDEyOCAxNjBsNTYuNS0yMS4yYzQuNS0xLjcgNy41LTYgNy41LTEwLjhzLTMtOS4xLTcuNS0xMC44TDEyOCA5NiAxMDYuOCAzOS41QzEwNS4xIDM1IDEwMC44IDMyIDk2IDMycy05LjEgMy0xMC44IDcuNUw2NCA5NiA3LjUgMTE3LjJ6bTM1MiAyNTZjLTQuNSAxLjctNy41IDYtNy41IDEwLjhzMyA5LjEgNy41IDEwLjhMNDE2IDQxNmwyMS4yIDU2LjVjMS43IDQuNSA2IDcuNSAxMC44IDcuNXM5LjEtMyAxMC44LTcuNUw0ODAgNDE2bDU2LjUtMjEuMmM0LjUtMS43IDcuNS02IDcuNS0xMC44cy0zLTkuMS03LjUtMTAuOEw0ODAgMzUybC0yMS4yLTU2LjVjLTEuNy00LjUtNi03LjUtMTAuOC03LjVzLTkuMSAzLTEwLjggNy41TDQxNiAzNTJsLTU2LjUgMjEuMnoiIC8+PC9zdmc+)**Option
 1: Automatically managed environment**
 
-- Requires *reticulate* \>= 1.41;
+- Requires *reticulate* ≥ 1.41;
 - Restart R before running, so Python isn’t already loaded;
 - Uses its own environment, even if the working directory has another
   one (e.g. a `.venv` folder).
@@ -313,13 +313,12 @@ lr_stats <- lrExpression(gse_roi2, lr = db, group = "celltype", min_count = 1)
 lr_stats_secreted <- lr_stats[lr_stats$type == "Secreted Signaling", ]
 
 # Pathways: share of all cells expressing the ligand and the receptor
-p1 <- lrExpressionPlot(lr_stats_secreted, level = "pathway") +
-  theme(legend.position = "top")
+p1 <- lrExpressionPlot(lr_stats_secreted, level = "pathway")
 
 # Pathways: share of each cell type expressing the ligands and receptors
 p2 <- lrExpressionPlot(lr_stats_secreted, level = "pathway", view = "group")
 
-p1 + p2 + plot_layout(widths = c(1, 2))
+p1 + p2 + plot_layout(widths = c(1, 2), guides = "collect")
 ```
 
 ![](figs_dev/gs_roi2a.png)
@@ -902,7 +901,7 @@ nearby receivers and senders.
     #> [13] IRanges_2.48.0              S4Vectors_0.52.0           
     #> [15] BiocGenerics_0.60.0         generics_0.1.4             
     #> [17] MatrixGenerics_1.26.0       matrixStats_1.5.0          
-    #> [19] RGraphSpaceExperiment_0.1.1 RGraphSpace_1.5.8.1        
+    #> [19] RGraphSpaceExperiment_0.1.2 RGraphSpace_1.5.8.1        
     #> [21] ggplot2_4.0.4              
     #> 
     #> loaded via a namespace (and not attached):

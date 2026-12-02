@@ -87,10 +87,12 @@ setMethod("gs_payload", "GraphSpaceInterface", function(x, name = NULL) {
   if (name %in% payload_names) return(x@nodes[[name]])
   
   if (name %in% names(x@nodes)) {
+    fn <- if (name %in% .gs_geometry_cols(x@coords)) "gs_geometry" else 
+      "gs_vertex_attr"
     rlang::abort(c(
       x = sprintf("'%s' is not a payload.", name),
-      i = sprintf(paste("Payloads are node-only columns; use",
-        "`gs_vertex_attr(gs, \"%s\")` for other node attributes."), name)))
+      i = sprintf("Payloads are node-only columns; use `%s(gs, \"%s\")`.",
+        fn, name)))
   }
   NULL
   
@@ -103,11 +105,22 @@ setReplaceMethod("gs_payload", "GraphSpaceInterface",
     if (!is.null(prefix)) .validate_gs_args("singleString", "prefix", prefix)
     if (is.null(name)) return(.gs_add_table(x, value, prefix))
     .validate_gs_args("singleString", "name", name)
+    
     # any listed payload can be removed, including misplaced attributes
     if (is.null(value) && name %in% .gs_payload_names(x)) {
       x@nodes[[name]] <- NULL
       return(x)
     }
+    
+    # columns of nested tables are removed through their table
+    owner <- .gs_table_of(x, name)
+    if (is.null(value) && !is.null(owner)) {
+      rlang::abort(c(
+        x = sprintf("'%s' is a column of the nested table '%s'.", name, owner),
+        i = sprintf("Remove it with `gs$%s$%s <- NULL`.", owner, name)))
+    }
+    if (is.null(value)) return(x)
+    
     # payloads only: names used by the graph or by geometry are not available
     if (name %in% c(.gs_protected_node_cols(ext = TRUE),
       .gs_graph_attr_names(x), colnames(x@coords))) {
@@ -115,6 +128,7 @@ setReplaceMethod("gs_payload", "GraphSpaceInterface",
         x = sprintf("'%s' is not available for payloads.", name),
         i = "Use `gs_vertex_attr()<-` or `gs_geometry()<-`."))
     }
+    
     if (length(dim(value)) == 2L) return(.gs_set_nested(x, name, value, prefix))
     if (!is.null(prefix)) {
       rlang::abort("`prefix` only applies to data frames and matrices.")
@@ -123,7 +137,7 @@ setReplaceMethod("gs_payload", "GraphSpaceInterface",
       rlang::abort("Use `gs_geometry()<-` to add node geometry.")
     }
     .gs_check_nested_clash(x, name)
-    x@nodes[[name]] <- value
+    x@nodes[[name]] <- .gs_recycle_nodes(x, name, value)
     x
   })
 
@@ -162,6 +176,14 @@ setReplaceMethod("gs_payload", "GraphSpaceInterface",
   }
   is_nested <- vapply(value, function(v) length(dim(v)) == 2L, logical(1))
   is_geom <- vapply(value, .is_geometry, logical(1))
+  
+  geom_cols <- intersect(cols[!is_geom], .gs_geometry_cols(x@coords))
+  if (length(geom_cols)) {
+    rlang::abort(c(
+      x = sprintf("Column(s) %s are node geometry, not payloads.",
+        paste(geom_cols, collapse = ", ")),
+      i = "Use `gs_geometry()<-` to replace node geometry."))
+  }
   
   # plots expose the columns of nested tables by name: keep them unique
   inner <- unlist(lapply(x@nodes, function(v)
