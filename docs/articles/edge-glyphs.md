@@ -2,12 +2,12 @@
 
 \
 
-**Package**: RGraphSpace 1.5.8.1
+**Package**: RGraphSpace 1.5.8.2
 
 ``` r
 
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.8"){
+if (packageVersion("RGraphSpace") < "1.5.8.2"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -274,7 +274,7 @@ gs_star <- GraphSpace(gtoy_star,
 
 gs_star
 #> A GraphSpace-class object for:
-#> IGRAPH 1aafbb8 DN-- 34 33 -- 
+#> IGRAPH 1ad44d1 DN-- 34 33 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), Group (e/c)
 #> + node spatial boundaries: raw graph
@@ -377,6 +377,36 @@ p + leg + patchwork::plot_layout(widths = c(1, 0.2))
 
 ![](edge-glyphs_files/figure-html/Plot%20with%20legend-1.png)
 
+## Glyphs as free annotations
+
+Glyphs from the collection can also be drawn on their own, away from
+edge ends, with
+[`annotation_gspace_glyph()`](https://sysbiolab.github.io/RGraphSpace/reference/annotation_gspace_glyph.md).
+By default, positions are used from the `@nodes` table of the plotted
+`GraphSpace`; positions can also come from another `GraphSpace` given as
+`x`, such as a subset, or from a data frame, such as the edge table
+returned by
+[`gs_edges()`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md).
+
+``` r
+
+# Positions in a data frame
+set.seed(1)
+n <- nrow(glyph_lt)
+df <- data.frame(
+  x = runif(n, 1.5, 2.5), 
+  y = runif(n, -1.5, 2.5),
+  tk = glyph_lt$token)
+
+ggplot(gs_bip) + 
+  geom_edgespace(linewidth = 0.7, arrow_size = 3, colour = "blue") + 
+  geom_nodespace(aes(label = name)) + 
+  annotation_gspace_glyph(df, glyph = tk, size = 3) + 
+  theme_void() + theme(aspect.ratio = 1)
+```
+
+![](edge-glyphs_files/figure-html/unnamed-chunk-13-1.png)
+
 ## Building new glyphs
 
 Every glyph is a *prototype*, a small object holding a fixed shape, how
@@ -434,7 +464,7 @@ side.
 plot(GlyphArrow, GlyphCross1, GlyphCross2, GlyphChevron1, GlyphChevron2)
 ```
 
-![](edge-glyphs_files/figure-html/unnamed-chunk-15-1.png)
+![](edge-glyphs_files/figure-html/unnamed-chunk-16-1.png)
 
 New prototypes are built with
 [`glyph_proto()`](https://sysbiolab.github.io/RGraphSpace/reference/glyph_proto.md),
@@ -452,7 +482,7 @@ new_glyph <- glyph_proto(shape = m, token = ">91", draw = "polygon")
 plot(GlyphTriangle1, new_glyph)
 ```
 
-![](edge-glyphs_files/figure-html/unnamed-chunk-16-1.png)
+![](edge-glyphs_files/figure-html/unnamed-chunk-17-1.png)
 
 Glyphs built this way are for previewing only and cannot be used in
 `arrowType` codes, because the vocabulary is fixed when the package
@@ -489,7 +519,7 @@ for details on the available drawing methods and token rules.
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] patchwork_1.3.2     igraph_2.3.4        RGraphSpace_1.5.8.1
+    #> [1] patchwork_1.3.2     igraph_2.3.4        RGraphSpace_1.5.8.2
     #> [4] ggplot2_4.0.4      
     #> 
     #> loaded via a namespace (and not attached):

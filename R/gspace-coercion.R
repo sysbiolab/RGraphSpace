@@ -958,22 +958,26 @@ as.GraphSpace.Seurat <- function(x, layer = NULL,
 #'   dimnames = list(rownames(gs), c("geneA", "geneB", "geneC")))
 #' gs <- gs_add_features(gs, feats)
 #' 
-#' if (requireNamespace("SpatialExperiment", quietly = TRUE)) {
-#'   spe <- gs_to_spe(gs)
+#' \dontrun{
+#' 
+#' if (requireNamespace("SeuratObject", quietly = TRUE)) {
+#'   seu <- gs_to_seurat(gs)
 #' }
 #' 
 #' if (requireNamespace("SingleCellExperiment", quietly = TRUE)) {
 #'   sce <- gs_to_sce(gs)
 #' }
 #' 
-#' if (requireNamespace("SeuratObject", quietly = TRUE)) {
-#'   seu <- gs_to_seurat(gs)
+#' if (requireNamespace("SpatialExperiment", quietly = TRUE)) {
+#'   spe <- gs_to_spe(gs)
 #' }
 #' 
 #' # Coordinates in micrometers, with one coordinate unit = 0.5 um
 #' gs_coords_unit(gs) <- c(um = 0.5)
-#' if (requireNamespace("SpatialExperiment", quietly = TRUE)) {
-#'   spe <- gs_to_spe(gs, unit = "um")
+#' seu <- gs_to_seurat(gs, unit = "um")
+#' sce <- gs_to_sce(gs, unit = "um")
+#' spe <- gs_to_spe(gs, unit = "um")
+#' 
 #' }
 #'
 #' @name GraphSpace-export

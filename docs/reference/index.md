@@ -80,8 +80,8 @@
 
 - [`` `[`( ``*`<GraphSpace>`*`,`*`<ANY>`*`,`*`<ANY>`*`,`*`<ANY>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-subscript.md)
   : Subscript operator for GraphSpace objects
-- [`` `[[`( ``*`<GraphSpace>`*`,`*`<ANY>`*`,`*`<ANY>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
-  [`` `[[<-`( ``*`<GraphSpace>`*`,`*`<ANY>`*`,`*`<ANY>`*`,`*`<ANY>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
+- [`` `[[`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
+  [`` `[[<-`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
   [`` `$`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
   [`` `$<-`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
   : Extraction operators for node attributes and payloads
@@ -188,6 +188,8 @@
   : Annotate a GraphSpace Plot with an Image
 - [`annotation_gspace_scalebar()`](https://sysbiolab.github.io/RGraphSpace/reference/annotation_gspace_scalebar.md)
   : Add a scale bar to a GraphSpace plot
+- [`annotation_gspace_glyph()`](https://sysbiolab.github.io/RGraphSpace/reference/annotation_gspace_glyph.md)
+  : Add free glyphs to a GraphSpace plot
 
 ## Plotting
 

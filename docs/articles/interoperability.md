@@ -1,7 +1,7 @@
 # Interoperability with 'ggraph' and 'sf'
 
 \
-**Package**: RGraphSpace 1.5.8.1
+**Package**: RGraphSpace 1.5.8.2
 
 ## Overview
 
@@ -256,7 +256,7 @@ computes the scale from the projection.
     #> other attached packages:
     #>  [1] units_1.0-1         geometry_0.5.2      maps_3.4.4         
     #>  [4] sf_1.1-3            ggraph_2.2.2        dplyr_1.2.1        
-    #>  [7] tidygraph_1.3.1     igraph_2.3.4        RGraphSpace_1.5.8.1
+    #>  [7] tidygraph_1.3.1     igraph_2.3.4        RGraphSpace_1.5.8.2
     #> [10] ggplot2_4.0.4      
     #> 
     #> loaded via a namespace (and not attached):

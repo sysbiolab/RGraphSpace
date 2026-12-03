@@ -2,7 +2,7 @@
 
 \
 
-**Package**: RGraphSpace 1.5.8.1
+**Package**: RGraphSpace 1.5.8.2
 
 ``` r
 
@@ -64,7 +64,7 @@ gs_star <- GraphSpace(gtoy_star, layout = layout_as_star(gtoy_star))
 
 gs_star
 #> A GraphSpace-class object for:
-#> IGRAPH 066b5fa DN-- 20 19 -- 
+#> IGRAPH 75f7c44 DN-- 20 19 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), num_var (v/n), edgeColor (e/c), arrowType (e/n)
 #> + node spatial boundaries: raw graph
@@ -179,7 +179,7 @@ network elements.
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] igraph_2.3.4        RGraphSpace_1.5.8.1 ggplot2_4.0.4      
+    #> [1] igraph_2.3.4        RGraphSpace_1.5.8.2 ggplot2_4.0.4      
     #> 
     #> loaded via a namespace (and not attached):
     #>  [1] sass_0.5.0         generics_0.1.4     tidyr_1.3.2        class_7.3-24      

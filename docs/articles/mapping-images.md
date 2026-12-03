@@ -2,7 +2,7 @@
 
 \
 
-**Package**: RGraphSpace 1.5.8.1
+**Package**: RGraphSpace 1.5.8.2
 
 ``` r
 
@@ -215,7 +215,7 @@ gs <- normalizeGraphSpace(gs)
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH a1c3715 DN-- 39 0 -- 
+#> IGRAPH c916793 DN-- 39 0 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), arrowType (e/c)
 #> + node spatial boundaries: normalized to image space
@@ -334,7 +334,7 @@ tutorial for examples using a reference image.
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] patchwork_1.3.2     igraph_2.3.4        RGraphSpace_1.5.8.1
+    #> [1] patchwork_1.3.2     igraph_2.3.4        RGraphSpace_1.5.8.2
     #> [4] ggplot2_4.0.4      
     #> 
     #> loaded via a namespace (and not attached):

@@ -1,6 +1,6 @@
 # Spatial-segmented data with Seurat and RGraphSpace
 
-**Package**: RGraphSpace 1.5.8.1\
+**Package**: RGraphSpace 1.5.8.2\
 
 ## Overview
 
@@ -270,7 +270,7 @@ p1 + p2 +
     #> 
     #> other attached packages:
     #> [1] patchwork_1.3.2     sf_1.1-3            Seurat_6.0.1       
-    #> [4] SeuratObject_5.4.0  sp_2.2-4            RGraphSpace_1.5.8.1
+    #> [4] SeuratObject_5.4.0  sp_2.2-4            RGraphSpace_1.5.8.2
     #> [7] ggplot2_4.0.4      
     #> 
     #> loaded via a namespace (and not attached):

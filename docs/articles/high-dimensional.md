@@ -1,6 +1,6 @@
 # Using RGraphSpace with High-Dimensional Data
 
-**Package**: RGraphSpace 1.5.8.1
+**Package**: RGraphSpace 1.5.8.2
 
 \
 
@@ -242,7 +242,7 @@ gs <- normalizeGraphSpace(gs, mar = 0.01)
     #>  [3] ssHippo.SeuratData_3.1.4  pbmc3k.SeuratData_3.1.4  
     #>  [5] SeuratData_0.2.2.9002     Seurat_6.0.1             
     #>  [7] SeuratObject_5.4.0        sp_2.2-4                 
-    #>  [9] RGraphSpace_1.5.8.1       ggplot2_4.0.4            
+    #>  [9] RGraphSpace_1.5.8.2       ggplot2_4.0.4            
     #> 
     #> loaded via a namespace (and not attached):
     #>   [1] DBI_1.3.0           pbapply_1.7-5       gridExtra_2.3.1    

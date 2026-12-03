@@ -28,7 +28,7 @@ knitr::opts_chunk$set(
 
 ```{r Check required version, eval=TRUE, message=FALSE}
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.8"){
+if (packageVersion("RGraphSpace") < "1.5.8.2"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -266,6 +266,25 @@ p <- ggplot(gs_bip) +
 p + leg + patchwork::plot_layout(widths = c(1, 0.2))
 ```
 
+# Glyphs as free annotations
+
+Glyphs from the collection can also be drawn on their own, away from edge ends, with `annotation_gspace_glyph()`. Positions come from a data frame, such as the node or edge tables returned by `gs_nodes()` or `gs_edges()`.
+
+```{r , eval=TRUE, message=TRUE}
+# Positions in a data frame
+set.seed(1)
+n <- nrow(glyph_lt)
+df <- data.frame(
+  x = runif(n, 1.5, 2.5), 
+  y = runif(n, -1.5, 2.5),
+  tk = glyph_lt$token)
+
+ggplot(gs_bip) + 
+  geom_edgespace(linewidth = 0.7, arrow_size = 3, colour = "blue") + 
+  geom_nodespace(aes(label = name)) + 
+  annotation_gspace_glyph(df, glyph = tk, size = 3) + 
+  theme_void() + theme(aspect.ratio = 1)
+```
 
 # Building new glyphs
 

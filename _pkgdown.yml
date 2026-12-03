@@ -159,6 +159,7 @@ reference:
   contents:
     - annotation_gspace_image
     - annotation_gspace_scalebar
+    - annotation_gspace_glyph
 
 - title: Plotting
   contents:

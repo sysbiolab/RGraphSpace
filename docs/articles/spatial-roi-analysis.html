@@ -45,7 +45,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.8.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -133,7 +133,7 @@ details.aside[open] summary {
   margin-bottom: 0.8em;
 }
 </style>
-<p><strong>Packages</strong>: RGraphSpace 1.5.8.1; RGraphSpaceExperiment
+<p><strong>Packages</strong>: RGraphSpace 1.5.8.2; RGraphSpaceExperiment
 0.1.2 <br></p>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
@@ -464,7 +464,7 @@ micrometers, to <em>COMMOT</em>. The physical unit set in the previous
 vignette makes the signaling range a real distance: here, 250 µm.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Build AnnData: log-expression and coordinates</span></span>
-<span><span class="va">ad</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/anndataR/man/AnnData.html" class="external-link">AnnData</a></span><span class="op">(</span></span>
+<span><span class="va">ad</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://anndataR.scverse.org/reference/AnnData.html" class="external-link">AnnData</a></span><span class="op">(</span></span>
 <span>  X <span class="op">=</span> <span class="fu">Matrix</span><span class="fu">::</span><span class="fu">t</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/assays.html" class="external-link">logcounts</a></span><span class="op">(</span><span class="va">gse_roi2</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  obsm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>spatial <span class="op">=</span> <span class="fu"><a href="../reference/GraphSpace-coords.html">gs_coords</a></span><span class="op">(</span><span class="va">gse_roi2</span>, unit <span class="op">=</span> <span class="st">"um"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -930,7 +930,7 @@ reflect nearby receivers and senders.</p>
 <span><span class="co">#&gt; [13] IRanges_2.48.0              S4Vectors_0.52.0           </span></span>
 <span><span class="co">#&gt; [15] BiocGenerics_0.60.0         generics_0.1.4             </span></span>
 <span><span class="co">#&gt; [17] MatrixGenerics_1.26.0       matrixStats_1.5.0          </span></span>
-<span><span class="co">#&gt; [19] RGraphSpaceExperiment_0.1.2 RGraphSpace_1.5.8.1        </span></span>
+<span><span class="co">#&gt; [19] RGraphSpaceExperiment_0.1.2 RGraphSpace_1.5.8.2        </span></span>
 <span><span class="co">#&gt; [21] ggplot2_4.0.4              </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>

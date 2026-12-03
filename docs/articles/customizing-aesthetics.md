@@ -2,7 +2,7 @@
 
 \
 
-**Package**: RGraphSpace 1.5.8.1
+**Package**: RGraphSpace 1.5.8.2
 
 ``` r
 
@@ -98,7 +98,7 @@ gs <- GraphSpace(gtoy2)
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH cbc89c4 UN-- 90 329 -- 
+#> IGRAPH 0fc1939 UN-- 90 329 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | arrowType (e/c), edge_var (e/n)
@@ -218,7 +218,7 @@ ggplot(data = gs) +
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] ggnewscale_0.5.2    igraph_2.3.4        RGraphSpace_1.5.8.1
+    #> [1] ggnewscale_0.5.2    igraph_2.3.4        RGraphSpace_1.5.8.2
     #> [4] ggplot2_4.0.4      
     #> 
     #> loaded via a namespace (and not attached):

@@ -2,7 +2,7 @@
 
 \
 
-**Package**: RGraphSpace 1.5.8.1
+**Package**: RGraphSpace 1.5.8.2
 
 ``` r
 
@@ -217,7 +217,7 @@ plotGraphSpace(gtoy2_2, node.labels = FALSE)
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] igraph_2.3.4        RedeR_3.8.1         RGraphSpace_1.5.8.1
+    #> [1] igraph_2.3.4        RedeR_3.8.1         RGraphSpace_1.5.8.2
     #> [4] ggplot2_4.0.4      
     #> 
     #> loaded via a namespace (and not attached):

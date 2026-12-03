@@ -1,7 +1,7 @@
 # Getting Started with RGraphSpace
 
 \
-**Package**: RGraphSpace 1.5.8.1
+**Package**: RGraphSpace 1.5.8.2
 
 ## Introductory vignettes
 

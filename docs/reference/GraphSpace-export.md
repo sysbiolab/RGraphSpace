@@ -148,34 +148,25 @@ feats <- matrix(as.numeric(seq_len(gs_vcount(gs) * 3)), ncol = 3,
   dimnames = list(rownames(gs), c("geneA", "geneB", "geneC")))
 gs <- gs_add_features(gs, feats)
 
-if (requireNamespace("SpatialExperiment", quietly = TRUE)) {
-  spe <- gs_to_spe(gs)
-}
-#> Coercing 'GraphSpace' to 'SpatialExperiment'...
-#> ℹ Feature data are assumed to hold counts.
-#> • Use `fdata.type` to set what they hold, e.g. "logcounts".
-
-if (requireNamespace("SingleCellExperiment", quietly = TRUE)) {
-  sce <- gs_to_sce(gs)
-}
-#> Coercing 'GraphSpace' to 'SingleCellExperiment'...
-#> ℹ Feature data are assumed to hold counts.
-#> • Use `fdata.type` to set what they hold, e.g. "logcounts".
+if (FALSE) { # \dontrun{
 
 if (requireNamespace("SeuratObject", quietly = TRUE)) {
   seu <- gs_to_seurat(gs)
 }
-#> Coercing 'GraphSpace' to 'Seurat'...
-#> ℹ Feature data are assumed to hold counts.
-#> • Use `fdata.type` to set what they hold, e.g. "logcounts".
+
+if (requireNamespace("SingleCellExperiment", quietly = TRUE)) {
+  sce <- gs_to_sce(gs)
+}
+
+if (requireNamespace("SpatialExperiment", quietly = TRUE)) {
+  spe <- gs_to_spe(gs)
+}
 
 # Coordinates in micrometers, with one coordinate unit = 0.5 um
 gs_coords_unit(gs) <- c(um = 0.5)
-if (requireNamespace("SpatialExperiment", quietly = TRUE)) {
-  spe <- gs_to_spe(gs, unit = "um")
-}
-#> Coercing 'GraphSpace' to 'SpatialExperiment'...
-#> Coordinates exported in 'um'.
-#> ℹ Feature data are assumed to hold counts.
-#> • Use `fdata.type` to set what they hold, e.g. "logcounts".
+seu <- gs_to_seurat(gs, unit = "um")
+sce <- gs_to_sce(gs, unit = "um")
+spe <- gs_to_spe(gs, unit = "um")
+
+} # }
 ```

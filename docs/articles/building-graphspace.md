@@ -2,7 +2,7 @@
 
 \
 
-**Package**: RGraphSpace 1.5.8.1
+**Package**: RGraphSpace 1.5.8.2
 
 ``` r
 
@@ -128,7 +128,7 @@ which assigns coordinates internally.
 set.seed(42)
 GraphSpace(gtoy1, layout = igraph::layout_with_fr(gtoy1))
 #> A GraphSpace-class object for:
-#> IGRAPH 36f1fef DN-- 5 4 -- 
+#> IGRAPH 0e127f5 DN-- 5 4 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c)
 #> + node spatial boundaries: raw graph
@@ -415,7 +415,7 @@ sources define the same aesthetic, the following priority applies
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] tidygraph_1.3.1     igraph_2.3.4        RGraphSpace_1.5.8.1
+    #> [1] tidygraph_1.3.1     igraph_2.3.4        RGraphSpace_1.5.8.2
     #> [4] ggplot2_4.0.4      
     #> 
     #> loaded via a namespace (and not attached):
