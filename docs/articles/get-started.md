@@ -108,7 +108,8 @@ view.
 
 ## Advanced workflows
 
-These tutorials showcase *RGraphSpace* applied to real-world scenarios:
+These tutorials showcase *RGraphSpace* and *RGraphSpaceExperiment*
+applied to real-world scenarios:
 
 [](https://sysbiolab.github.io/RGraphSpace/articles/high-dimensional.md)
 
@@ -129,7 +130,7 @@ How to overlay a graph on a tissue image and map features to aesthetics.
 
 [](https://sysbiolab.github.io/RGraphSpace/articles/spatial-segmentation1.md)
 
-###### Spatial Segmentation1
+###### Geometries with Seurat
 
 [![](cards/segmentation1.png)](https://sysbiolab.github.io/RGraphSpace/articles/spatial-segmentation1.md)
 
@@ -138,7 +139,7 @@ geometries.
 
 [](https://sysbiolab.github.io/RGraphSpace/articles/spatial-segmentation2.md)
 
-###### Spatial Segmentation2
+###### Geometries with SpatialExperiment
 
 [![](cards/segmentation2.png)](https://sysbiolab.github.io/RGraphSpace/articles/spatial-segmentation2.md)
 

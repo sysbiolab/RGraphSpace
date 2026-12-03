@@ -1,12 +1,15 @@
 # Working with nested geometries and high-resolution images
 
-**Package**: RGraphSpace 1.5.8.1\
+**Packages**: RGraphSpace 1.5.8.1; RGraphSpaceExperiment 0.1.2
+
+\
 
 ## Overview
 
-This tutorial demonstrates how *RGraphSpace* works with nested
-geometries and high-resolution images. We will use data from the same
-study on human colorectal cancer (CRC) tissue featured in our
+This tutorial demonstrates how *RGraphSpaceExperiment* and *RGraphSpace*
+work with nested geometries and high-resolution images. We will use data
+from the same study on human colorectal cancer (CRC) tissue featured in
+our
 [*spatial-segmentation2*](https://sysbiolab.github.io/RGraphSpace/articles/spatial-segmentation2.md)
 vignette, but from the Xenium In Situ dataset (Oliveira et al. 2025).
 Although this dataset targets a focused panel of ~420 genes (541 total
@@ -14,7 +17,9 @@ features, including controls), it provides higher-resolution single-cell
 boundaries for mapping subcellular localization. To handle the large
 tissue image, *RGraphSpace* stores it as a lazy `SpatRaster` object and
 renders only the region under view, keeping memory manageable even for
-multi-gigapixel images.
+multi-gigapixel images. The analysis uses a `GraphSpaceExperiment`, an
+extension of the `SingleCellExperiment` class whose cells are the nodes
+of a graph in space.
 
 ## Before you start
 
@@ -54,6 +59,9 @@ if (packageVersion("RGraphSpace") < "1.5.8"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
+if (!requireNamespace("RGraphSpaceExperiment", quietly = TRUE)){
+  remotes::install_github("sysbiolab/RGraphSpaceExperiment")
+}
 ```
 
 ## Setting input data
@@ -61,7 +69,7 @@ if (packageVersion("RGraphSpace") < "1.5.8"){
 ``` r
 
 # Load packages
-library("RGraphSpace")
+library("RGraphSpaceExperiment")
 library("SpatialFeatureExperiment")
 library("sf")
 library("terra")
@@ -158,14 +166,20 @@ in red, ‘cell boundaries’ in green, and ‘nuclei’ in blue.
 
 ![](figs_dev/spe2_main.png)
 
-## Creating a GraphSpace object
+## Creating a *GraphSpaceExperiment* object
 
-Convert the `SpatialFeatureExperiment` object into a `GraphSpace`.
+Create a `GraphSpaceExperiment` from the `SpatialFeatureExperiment`. The
+object keeps the Bioconductor data (assays,
+[`colData()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html))
+and adds the spatial graph used by *RGraphSpace*: each cell becomes a
+node, and the cell and nucleus outlines become part of the graph. The
+tissue image of a `SpatialFeatureExperiment` is not imported, so it is
+attached next.
 
 ``` r
 
-# Coerce 'SpatialFeatureExperiment' to 'GraphSpace'
-gs <- as.GraphSpace(sfe, assay = "counts")
+# Create a GraphSpaceExperiment from the SpatialFeatureExperiment
+gse <- GraphSpaceExperiment(sfe)
 ```
 
 ### Attach tissue image
@@ -173,7 +187,7 @@ gs <- as.GraphSpace(sfe, assay = "counts")
 ``` r
 
 # Add tissue image
-gs_image(gs) <- r_spat
+gs_image(gse) <- r_spat
 ```
 
 ### Set the scale factor
@@ -198,7 +212,7 @@ px_per_um
 #> [1] 0.5882353
 
 # Scale factor: image pixels per coordinate unit
-gs_scale_factor(gs) <- px_per_um
+gs_scale_factor(gse) <- px_per_um
 ```
 
 ### Set the physical unit
@@ -210,10 +224,7 @@ documentation](https://www.10xgenomics.com/support/software/xenium-onboard-analy
 ``` r
 
 # For this dataset, one coordinate unit is one micrometer
-gs_coords_unit(gs) <- c(um = 1) 
-
-# Equivalent shorthand:
-# gs_coords_unit(gs) <- "um"
+gs_coords_unit(gse) <- c(um = 1)
 ```
 
 See [defining coordinate
@@ -227,17 +238,22 @@ image. The node coordinates fall within the image dimensions.
 
 ``` r
 
-gs
-#> A GraphSpace-class object for:
-#> IGRAPH fec0602 UN-- 340837 0 -- 
-#> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
-#> | transcript_counts (v/n), control_probe_counts (v/n), control_codeword_counts
-#> | (v/n), unassigned_codeword_counts (v/n), deprecated_codeword_counts (v/n),
-#> | total_counts (v/n), cell_area (v/n), nucleus_area (v/n), sample_id (v/c),
-#> | arrowType (e/n)
-#> + geometry: 2 (cellSeg, nucSeg)
-#> + features: 541 (ABCC8, ACP5, ACTA2, ...) from counts
-#> + samples: 340837 (aaaadaba-1, aaaadgga-1, ...)
+gse
+#> class: GraphSpaceExperiment 
+#> dim: 541 340837 
+#> metadata(1): Samples
+#> assays(1): counts
+#> rownames(541): ABCC8 ACP5 ... UnassignedCodeword_0330 UnassignedCodeword_0338
+#> rowData names(3): ID Symbol Type
+#> colnames(340837): aaaadaba-1 aaaadgga-1 ... oikdmkkf-1 oikeebja-1
+#> colData names(9): transcript_counts control_probe_counts ... nucleus_area sample_id
+#> reducedDimNames(0):
+#> mainExpName: NULL
+#> altExpNames(0):
+#> + graph: 340837 nodes, 0 edges
+#> + node attributes(4): x y nodeLabel nodeSize
+#> + geometries(2): cellSeg nucSeg
+#> + feature source: counts
 #> + node spatial boundaries: raw graph
 #> | x: [12, 3915] (cols)
 #> | y: [11, 4277] (rows)
@@ -257,10 +273,10 @@ of the tissue image shown above.
 
 # Normalize node coordinates to the image space
 # -- this may take a few secs due to the large number of geometries!
-gs <- normalizeGraphSpace(gs, mar = 0, norm.geometry = TRUE)
+gse <- normalizeGraphSpace(gse, mar = 0, norm.geometry = TRUE)
 
 # Rotate to match the tissue image orientation shown above
-gs <- rotateGraphSpace(gs, clockwise = TRUE)
+gse <- rotateGraphSpace(gse, clockwise = TRUE)
 ```
 
 ## Spatial feature visualization
@@ -268,7 +284,7 @@ gs <- rotateGraphSpace(gs, clockwise = TRUE)
 ``` r
 
 # Inspect the data range
-# log2(range(gs_fdata(gs)) + 1)
+# log2(range(gs_fdata(gse)) + 1)
 
 # Set color palette and data range for use across plots
 cpal <- hcl.colors(100, palette = "Spectral", rev = T)
@@ -289,8 +305,8 @@ in blue.
 
 # Plot node-level PIGR expression over the tissue image; 
 # a box marks the region of interest
-p <- ggplot(gs) + 
-  annotation_gspace_image(gs, rgb_channels = c(NA, NA, 3)) + 
+p <- ggplot(gse) + 
+  annotation_gspace_image(gse, rgb_channels = c(NA, NA, 3)) + 
   geom_nodespace(mapping = aes(colour = log2(PIGR + 1), 
     alpha = as.numeric(PIGR > 0)  ), size = 0.3, pch = 19) +
   scale_colour_continuous(palette = cpal, limits = data_range) +
@@ -315,16 +331,16 @@ yields progressively finer detail. The default works well in most cases.
 ``` r
 
 # Current pixel budget for the display canvas (adjustable if needed)
-gs_image_maxpixels(gs)
+gs_image_maxpixels(gse)
 #> 4e+06
 
 # Crop to the marked region and re-normalize coordinates to the new space
-gs_crop1 <- cropGraphSpace(gs, 
+gse_crop1 <- cropGraphSpace(gse, 
   xmin = 0.5, xmax = 0.8, 
   ymin = 0.3, ymax = 0.65)
-gs_crop1 <- normalizeGraphSpace(gs_crop1, 
+gse_crop1 <- normalizeGraphSpace(gse_crop1, 
   mar = 0, norm.geometry = TRUE)
-gs_crop1 <- rotateGraphSpace(gs_crop1, 
+gse_crop1 <- rotateGraphSpace(gse_crop1, 
   clockwise = TRUE)
 ```
 
@@ -334,8 +350,8 @@ view.
 ``` r
 
 # Plot the cropped region; a second box marks the next crop
-p <- ggplot(gs_crop1) + 
-  annotation_gspace_image(gs_crop1, rgb_channels = c(NA, NA, 3)) + 
+p <- ggplot(gse_crop1) + 
+  annotation_gspace_image(gse_crop1, rgb_channels = c(NA, NA, 3)) + 
   geom_nodespace(mapping = aes(colour = log2(PIGR + 1), 
     alpha = as.numeric(PIGR > 0)), size = 0.7, pch = 19) +
   scale_colour_continuous(palette = cpal, limits = data_range) +
@@ -358,12 +374,12 @@ Crop to this smaller region.
 ``` r
 
 # Crop to the smaller region and re-normalize coordinates
-gs_crop2 <- cropGraphSpace(gs_crop1, 
+gse_crop2 <- cropGraphSpace(gse_crop1, 
   xmin = 0.2, xmax = 0.5, 
   ymin = 0.6, ymax = 0.9)
-gs_crop2 <- normalizeGraphSpace(gs_crop2, 
+gse_crop2 <- normalizeGraphSpace(gse_crop2, 
   mar = 0, norm.geometry = TRUE)
-gs_crop2 <- rotateGraphSpace(gs_crop2, 
+gse_crop2 <- rotateGraphSpace(gse_crop2, 
   clockwise = TRUE)
 ```
 
@@ -376,12 +392,12 @@ green, and ‘nuclei’ in blue.
 
 ``` r
 
-p1 <- ggplot(gs_crop2) + 
-  annotation_gspace_image(gs_crop2, rgb_channels = c(3, 2, 1)) + 
+p1 <- ggplot(gse_crop2) + 
+  annotation_gspace_image(gse_crop2, rgb_channels = c(3, 2, 1)) + 
     annotation_gspace_scalebar(box = TRUE, 
     position = "topright") + my_theme
 
-p2 <- ggplot(gs_crop2) + 
+p2 <- ggplot(gse_crop2) + 
   geom_sf( aes(geometry = cellSeg, fill = log2(PIGR + 1) ), 
     colour = adjustcolor("white", 1)) +
   geom_nodespace(colour = "black", size = 0.1, pch = 19) +
@@ -402,11 +418,13 @@ p1 + p2
 ``` r
 
 # Crop to the smaller region and re-normalize coordinates
-gs_crop3 <- cropGraphSpace(gs_crop2, 
+gse_crop3 <- cropGraphSpace(gse_crop2, 
   xmin = 0.2, xmax = 0.7, 
   ymin = 0.2, ymax = 0.7)
-gs_crop3 <- normalizeGraphSpace(gs_crop3, mar = 0, norm.geometry = TRUE)
-gs_crop3 <- rotateGraphSpace(gs_crop3, clockwise = TRUE)
+gse_crop3 <- normalizeGraphSpace(gse_crop3, 
+  mar = 0, norm.geometry = TRUE)
+gse_crop3 <- rotateGraphSpace(gse_crop3, 
+  clockwise = TRUE)
 ```
 
 Finally, we reach a zoom level that allows us to examine subcellular
@@ -417,12 +435,12 @@ semi-transparent black.
 
 ``` r
 
-p1 <- ggplot(gs_crop3) + 
-  annotation_gspace_image(gs_crop3, rgb_channels = c(3, 2, 1)) + 
+p1 <- ggplot(gse_crop3) + 
+  annotation_gspace_image(gse_crop3, rgb_channels = c(3, 2, 1)) + 
   annotation_gspace_scalebar(box = TRUE, 
     position = "topright") + my_theme
 
-p2 <- ggplot(gs_crop3) + 
+p2 <- ggplot(gse_crop3) + 
   geom_sf( aes(geometry = cellSeg, 
     fill = log2(PIGR + 1) ), colour = "white") +
   geom_sf( aes(geometry = nucSeg), 
@@ -446,31 +464,32 @@ original visualization.
 ``` r
 
 # Subgraph containing the 5 cells with the highest PIGR expression
-subgs_crop3 <- gs_crop3 |> 
-  gs_subset_nodes(rank(-PIGR) <= 5)
+subg_crop3 <- gse_crop3 |> 
+  gs_subset_nodes(order(-PIGR)[1:5]) 
 ```
 
 ``` r
 
 # Create directed edges from the highest-ranked cell to all others
 edges <- data.frame(
-  from = subgs_crop3$name[1], 
-  to = subgs_crop3$name[-1], 
+  from = gs_nodes(subg_crop3)$name[1], 
+  to = gs_nodes(subg_crop3)$name[-1], 
   arrowType = 1)
 
 # Add the edges to GraphSpace
-subgs_crop3 <- gs_add_edges(subgs_crop3, value = edges)
+subg_crop3 <- gs_set_edges(subg_crop3, value = edges, 
+  directed = TRUE)
 ```
 
 ``` r
 
 # Add the subgraph as a new layer with its own graphical representation
-p <- ggplot(gs_crop3) + 
+p <- ggplot(gse_crop3) + 
   geom_sf(aes(geometry = cellSeg,
     fill = log2(PIGR + 1) ), colour = "white") +
   geom_sf(aes(geometry = nucSeg), alpha = 0.1,
     fill = adjustcolor("black", 0.5), colour = NA) +
-  geom_edgespace(data = subgs_crop3, colour = "black", 
+  geom_edgespace(data = subg_crop3, colour = "black", 
     curve = 0.3, lwd = 0.8, lty = "21", arrow_size = 1) +
   scale_fill_continuous(palette = adjustcolor(cpal, 0.5), 
     limits = data_range) +
@@ -570,7 +589,8 @@ px_per_um
     #> other attached packages:
     #> [1] patchwork_1.3.2                 terra_1.9-60                   
     #> [3] sf_1.1-3                        SpatialFeatureExperiment_1.14.0
-    #> [5] RGraphSpace_1.5.8.1             ggplot2_4.0.4                  
+    #> [5] RGraphSpaceExperiment_0.1.2     RGraphSpace_1.5.8.1            
+    #> [7] ggplot2_4.0.4                  
     #> 
     #> loaded via a namespace (and not attached):
     #>   [1] RColorBrewer_1.1-3          rstudioapi_0.19.0          

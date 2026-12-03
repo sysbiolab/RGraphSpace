@@ -40,5 +40,5 @@
   interest](https://sysbiolab.github.io/RGraphSpace/articles/spatial-roi-analysis.md):
 - [Spatial-segmented data with Seurat and
   RGraphSpace](https://sysbiolab.github.io/RGraphSpace/articles/spatial-segmentation1.md):
-- [Spatial-segmented data with SpatialExperiment and
-  RGraphSpace](https://sysbiolab.github.io/RGraphSpace/articles/spatial-segmentation2.md):
+- [Spatial-segmented data with
+  RGraphSpaceExperiment](https://sysbiolab.github.io/RGraphSpace/articles/spatial-segmentation2.md):

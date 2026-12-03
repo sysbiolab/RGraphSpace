@@ -102,11 +102,11 @@ ps_cards2 %>%
 
 # Advanced workflows
 
-These tutorials showcase *RGraphSpace* applied to real-world scenarios:
+These tutorials showcase *RGraphSpace* and *RGraphSpaceExperiment* applied to real-world scenarios:
 
 ```{r, include=FALSE}
 title <- c("High-Dimensional Data", "Spatial Feature Data", 
-  "Spatial Segmentation1", "Spatial Segmentation2", 
+  "Geometries with Seurat", "Geometries with SpatialExperiment", 
   "Nested Geometries", "Spatial ROI")
 footer <- c(
   "High-dimensional feature data, kept aligned to nodes for aesthetic mapping.",

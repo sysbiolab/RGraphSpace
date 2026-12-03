@@ -187,20 +187,23 @@ For objects built with `simplify = TRUE` (the default), loop edges (`from == to`
 
 The `gs_set_edges()` function replaces all edges at once, and can also change whether the graph is directed or simplified. As with `gs_add_edges()`, the nodes and coordinates are not affected.
 
-```{r , eval=FALSE}
+```{r , eval=TRUE}
 # Replace all edges, allowing parallel edges
 gs2 <- gs_set_edges(gs, 
   data.frame(from = c("n1", "n1"), to = c("n2", "n2")),
   simplify = FALSE)
+
 gs_graph(gs2)
 
 # Replace all edges, as a directed graph
 gs_set_edges(gs2, directed = TRUE) <- data.frame(
   from = c("n1", "n2"), to = c("n2", "n1"))
+
 gs_graph(gs2)
 
 # Remove all edges
 gs_set_edges(gs2) <- NULL
+
 gs_graph(gs2)
 ```
 
