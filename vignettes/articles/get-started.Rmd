@@ -110,7 +110,7 @@ ps_cards2 %>%
 
 # Spatial references
 
-These tutorials place graphs in a spatial reference, from images to physical units and large images kept on disk:
+These tutorials place graphs in a spatial context, from images to physical units and large images kept on disk:
 
 ```{r, include=FALSE}
 title <- c(
