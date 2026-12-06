@@ -16,6 +16,8 @@
 \item A \strong{character} vector of node names.
 \item An \strong{integer} vector of positional indices into \code{@nodes}.
 \item A \strong{logical} vector whose length matches the number of nodes.
+\item A predicate wrapped in \code{quote()}, such as
+\code{quote(nodeSize > 5)}.
 }
 If omitted, all nodes are retained.}
 
@@ -23,14 +25,10 @@ If omitted, all nodes are retained.}
 \itemize{
 \item An \strong{integer} vector of positional indices into \code{@edges}.
 \item A \strong{logical} vector whose length matches the number of edges.
+\item A predicate wrapped in \code{quote()}, such as
+\code{quote(name1 == "n1")}.
 }
-Because \code{'['} evaluates its arguments in the calling environment before
-dispatch, unquoted column names such as \code{name1 == "n1"} cannot be
-used directly. Pre-evaluate the expression against the edge table first
-(e.g. \code{gs_edges(gs)$name1 == "n1"}), or use
-\code{\link{gs_subset_edges}} which supports unquoted predicates via data
-masking. If omitted, all edges are retained (subject to node-filter
-cascade).}
+If omitted, all edges are retained (subject to node-filter cascade).}
 
 \item{...}{Currently unused.}
 
@@ -53,18 +51,21 @@ entities.
 
 \strong{Synchronization rules:}
 \itemize{
-\item \code{x[i, ]} — node-induced subgraph. After selecting nodes,
-edges are automatically pruned to those whose both endpoints survived.
+\item \code{x[i, ]} — node-induced subgraph, as
+\code{gs_subset_nodes(x, i)}. After selecting nodes, edges are
+automatically pruned to those whose both endpoints survived.
 Normalized coordinates are preserved.
 
-\item \code{x[, j]} — edge selection. The node set is not modified;
-no node pruning occurs.
+\item \code{x[, j]} — edge selection, as \code{gs_subset_edges(x, j)}.
+The node set is not modified; no node pruning occurs.
 
-\item \code{x[i, j]} — combined selection. Node filtering is applied
-first. Edge index \code{j} is resolved against the \strong{original}
-edge table; an edge survives only if it appears in \code{j} \emph{and}
-both its endpoints survived node filtering (silent intersection).
+\item \code{x[i, j]} — combined selection. Edges are selected first,
+against the edge table of \code{x}; nodes are then selected, and edges
+that lose an endpoint are removed.
 }
+
+Predicates are evaluated as in \code{\link{gs_subset_nodes}} and
+\code{\link{gs_subset_edges}}, which also accept them unquoted.
 }
 \examples{
 library(RGraphSpace)
@@ -82,23 +83,21 @@ gs[c("n1", "n2", "n3"), ]
 # Node-induced subgraph by integer position
 gs[1:4, ]
 
-# Node-induced subgraph by pre-evaluated logical mask
+# Node-induced subgraph by logical mask or quoted predicate
 gs[gs$nodeSize > 5, ]
+gs[quote(nodeSize > 5), ]
 
 # Edge selection only: keep all nodes
 gs[, 1:3]
 gs[, gs_edges(gs)$weight > 0.5]
 
-# Edge selection by endpoint: 'name1' and 'name2' must be pre-evaluated
-# when using '[', because '[' evaluates 'j' in the calling environment.
-# Use gs_subset_edges() for unquoted predicate expressions instead.
+# Edge selection by endpoint, pre-evaluated or quoted
 gs[, gs_edges(gs)$name1 == "n1"]
-gs[, gs_edges(gs)$name1 == "n1" & gs_edges(gs)$name2 == "n2"]
 gs[, quote(name1 == "n1" & name2 == "n2")]
 
-# Combined: node filter first, then edge intersection
+# Combined: edges first, then nodes
 gs[c("n1", "n2", "n3"), gs_edges(gs)$weight > 0.5]
-gs[c("n1", "n2", "n3"), gs_edges(gs)$name1 == "n1"]
+gs[c("n1", "n2", "n3"), quote(name1 == "n1")]
 
 }
 \seealso{

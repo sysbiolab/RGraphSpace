@@ -273,6 +273,11 @@ test_that("removing parallel edges", {
   expect_equal(nrow(e), 2L)
   expect_true(all(e$name1 == "new1"))
   expect_true(all(e$edge_var > 10))
+  # '[' selects edges before nodes, by identity among parallel edges
+  gs_edge_attr(gs, "eid") <- seq_len(gs_ecount(gs))
+  expect_equal(gs_edges(gs[c("n1", "n2"), 1])$eid, 1)
+  expect_equal(gs_edges(gs[c("new2", "new1", "n1"), 
+    quote(edge_var > 10)])$eid, c(8, 9))
 })
 
 test_that("reordered node subsets keep @nodes, @edges and @graph aligned", {
@@ -306,6 +311,14 @@ test_that("gs_subset_nodes() for node ordering and feature subsetting", {
   expect_identical(gs_subset_nodes(gs, c("a", "b", "c", "d")), gs)
   gs <- gs_add_features(gs, matrix(1:4, 4, 1, dimnames = list(letters[1:4], "F1")))
   expect_identical(colnames(gs_subset_nodes(gs, F1 > 1)@nodes), colnames(gs@nodes))
+  # '[' evaluates quoted predicates as gs_subset_nodes()
+  expect_identical(gs[quote(F1 > 1), ]@nodes$name, 
+    gs_subset_nodes(gs, F1 > 1)@nodes$name)
+  # '[' indices are not masked by fields named 'i' or 'j'
+  gs$i <- 4:1
+  gs_edge_attr(gs, "j") <- 3:1
+  expect_identical(gs[1:2, ]@nodes$name, c("a", "b"))
+  expect_equal(gs_ecount(gs[, 1:2]), 2L)
 })
 
 test_that("gs_set_edges replaces all edges and can set the graph type", {

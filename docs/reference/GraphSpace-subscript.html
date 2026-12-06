@@ -116,19 +116,17 @@ second (<code>j</code>) selects edges.</p>
 <dd><p>A node selection. Accepted forms:</p><ul><li><p>A <strong>character</strong> vector of node names.</p></li>
 <li><p>An <strong>integer</strong> vector of positional indices into <code>@nodes</code>.</p></li>
 <li><p>A <strong>logical</strong> vector whose length matches the number of nodes.</p></li>
+<li><p>A predicate wrapped in <code><a href="https://rdrr.io/r/base/substitute.html" class="external-link">quote()</a></code>, such as
+<code>quote(nodeSize &gt; 5)</code>.</p></li>
 </ul><p>If omitted, all nodes are retained.</p></dd>
 
 
 <dt id="arg-j">j<a class="anchor" aria-label="anchor" href="#arg-j"></a></dt>
 <dd><p>An edge selection. Accepted forms:</p><ul><li><p>An <strong>integer</strong> vector of positional indices into <code>@edges</code>.</p></li>
 <li><p>A <strong>logical</strong> vector whose length matches the number of edges.</p></li>
-</ul><p>Because <code>'['</code> evaluates its arguments in the calling environment before
-dispatch, unquoted column names such as <code>name1 == "n1"</code> cannot be
-used directly. Pre-evaluate the expression against the edge table first
-(e.g. <code>gs_edges(gs)$name1 == "n1"</code>), or use
-<code><a href="gs_subset.html">gs_subset_edges</a></code> which supports unquoted predicates via data
-masking. If omitted, all edges are retained (subject to node-filter
-cascade).</p></dd>
+<li><p>A predicate wrapped in <code><a href="https://rdrr.io/r/base/substitute.html" class="external-link">quote()</a></code>, such as
+<code>quote(name1 == "n1")</code>.</p></li>
+</ul><p>If omitted, all edges are retained (subject to node-filter cascade).</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -150,16 +148,18 @@ and columns of the same table, for <code>GraphSpace</code> the two indices
 address the two primary components of the graph: nodes (<code>i</code>) and
 edges (<code>j</code>). Neither index subsets columns, they select graph
 entities.</p>
-<p><strong>Synchronization rules:</strong></p><ul><li><p><code>x[i, ]</code> — node-induced subgraph. After selecting nodes,
-edges are automatically pruned to those whose both endpoints survived.
+<p><strong>Synchronization rules:</strong></p><ul><li><p><code>x[i, ]</code> — node-induced subgraph, as
+<code>gs_subset_nodes(x, i)</code>. After selecting nodes, edges are
+automatically pruned to those whose both endpoints survived.
 Normalized coordinates are preserved.</p></li>
-<li><p><code>x[, j]</code> — edge selection. The node set is not modified;
-no node pruning occurs.</p></li>
-<li><p><code>x[i, j]</code> — combined selection. Node filtering is applied
-first. Edge index <code>j</code> is resolved against the <strong>original</strong>
-edge table; an edge survives only if it appears in <code>j</code> <em>and</em>
-both its endpoints survived node filtering (silent intersection).</p></li>
-</ul></div>
+<li><p><code>x[, j]</code> — edge selection, as <code>gs_subset_edges(x, j)</code>.
+The node set is not modified; no node pruning occurs.</p></li>
+<li><p><code>x[i, j]</code> — combined selection. Edges are selected first,
+against the edge table of <code>x</code>; nodes are then selected, and edges
+that lose an endpoint are removed.</p></li>
+</ul><p>Predicates are evaluated as in <code><a href="gs_subset.html">gs_subset_nodes</a></code> and
+<code><a href="gs_subset.html">gs_subset_edges</a></code>, which also accept them unquoted.</p>
+    </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="gs_subset.html">gs_subset_nodes</a></code>, <code><a href="gs_subset.html">gs_subset_edges</a></code>,
@@ -186,7 +186,7 @@ both its endpoints survived node filtering (silent intersection).</p></li>
 <span class="r-in"><span><span class="co"># Node-induced subgraph: keep named nodes, prune dangling edges</span></span></span>
 <span class="r-in"><span><span class="va">gs</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"n1"</span>, <span class="st">"n2"</span>, <span class="st">"n3"</span><span class="op">)</span>, <span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> A GraphSpace-class object for:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH 866dbf7 DNW- 3 2 -- </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH b2ced29 DNW- 3 2 -- </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | arrowType (e/c), weight (e/n)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + node spatial boundaries: normalized to graph space</span>
@@ -196,17 +196,25 @@ both its endpoints survived node filtering (silent intersection).</p></li>
 <span class="r-in"><span><span class="co"># Node-induced subgraph by integer position</span></span></span>
 <span class="r-in"><span><span class="va">gs</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, <span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> A GraphSpace-class object for:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH ab06198 DNW- 4 3 -- </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH 1874010 DNW- 4 3 -- </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | arrowType (e/c), weight (e/n)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + node spatial boundaries: normalized to graph space</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | x: [-2, 2] -&gt; [0, 1] (cols)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | y: [-1, 1] -&gt; [0, 1] (rows)</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Node-induced subgraph by pre-evaluated logical mask</span></span></span>
+<span class="r-in"><span><span class="co"># Node-induced subgraph by logical mask or quoted predicate</span></span></span>
 <span class="r-in"><span><span class="va">gs</span><span class="op">[</span><span class="va">gs</span><span class="op">$</span><span class="va">nodeSize</span> <span class="op">&gt;</span> <span class="fl">5</span>, <span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> A GraphSpace-class object for:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH b5a0bc9 DNW- 5 4 -- </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH 6b48130 DNW- 5 4 -- </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> | arrowType (e/c), weight (e/n)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> + node spatial boundaries: normalized to graph space</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> | x: [-2, 2] -&gt; [0, 1] (cols)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> | y: [-1, 2] -&gt; [0, 1] (rows)</span>
+<span class="r-in"><span><span class="va">gs</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/substitute.html" class="external-link">quote</a></span><span class="op">(</span><span class="va">nodeSize</span> <span class="op">&gt;</span> <span class="fl">5</span><span class="op">)</span>, <span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A GraphSpace-class object for:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH 79f1b52 DNW- 5 4 -- </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | arrowType (e/c), weight (e/n)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + node spatial boundaries: normalized to graph space</span>
@@ -216,7 +224,7 @@ both its endpoints survived node filtering (silent intersection).</p></li>
 <span class="r-in"><span><span class="co"># Edge selection only: keep all nodes</span></span></span>
 <span class="r-in"><span><span class="va">gs</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> A GraphSpace-class object for:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH a737dd1 DNW- 10 3 -- </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH 79ed479 DNW- 10 3 -- </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | arrowType (e/c), weight (e/n)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + node spatial boundaries: normalized to graph space</span>
@@ -224,27 +232,17 @@ both its endpoints survived node filtering (silent intersection).</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | y: [-3, 3] -&gt; [0, 1] (rows)</span>
 <span class="r-in"><span><span class="va">gs</span><span class="op">[</span>, <span class="fu"><a href="GraphSpace-accessors.html">gs_edges</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span><span class="op">$</span><span class="va">weight</span> <span class="op">&gt;</span> <span class="fl">0.5</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> A GraphSpace-class object for:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH 1597f32 DNW- 10 4 -- </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH 397c6c0 DNW- 10 4 -- </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | arrowType (e/c), weight (e/n)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + node spatial boundaries: normalized to graph space</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | x: [-5, 3] -&gt; [0, 1] (cols)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | y: [-3, 3] -&gt; [0, 1] (rows)</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Edge selection by endpoint: 'name1' and 'name2' must be pre-evaluated</span></span></span>
-<span class="r-in"><span><span class="co"># when using '[', because '[' evaluates 'j' in the calling environment.</span></span></span>
-<span class="r-in"><span><span class="co"># Use gs_subset_edges() for unquoted predicate expressions instead.</span></span></span>
+<span class="r-in"><span><span class="co"># Edge selection by endpoint, pre-evaluated or quoted</span></span></span>
 <span class="r-in"><span><span class="va">gs</span><span class="op">[</span>, <span class="fu"><a href="GraphSpace-accessors.html">gs_edges</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span><span class="op">$</span><span class="va">name1</span> <span class="op">==</span> <span class="st">"n1"</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> A GraphSpace-class object for:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH 818b9a9 DNW- 10 9 -- </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> | arrowType (e/c), weight (e/n)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> + node spatial boundaries: normalized to graph space</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> | x: [-5, 3] -&gt; [0, 1] (cols)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> | y: [-3, 3] -&gt; [0, 1] (rows)</span>
-<span class="r-in"><span><span class="va">gs</span><span class="op">[</span>, <span class="fu"><a href="GraphSpace-accessors.html">gs_edges</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span><span class="op">$</span><span class="va">name1</span> <span class="op">==</span> <span class="st">"n1"</span> <span class="op">&amp;</span> <span class="fu"><a href="GraphSpace-accessors.html">gs_edges</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span><span class="op">$</span><span class="va">name2</span> <span class="op">==</span> <span class="st">"n2"</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> A GraphSpace-class object for:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH 0e57fc6 DNW- 10 1 -- </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH 0941b5a DNW- 10 9 -- </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | arrowType (e/c), weight (e/n)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + node spatial boundaries: normalized to graph space</span>
@@ -252,25 +250,25 @@ both its endpoints survived node filtering (silent intersection).</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | y: [-3, 3] -&gt; [0, 1] (rows)</span>
 <span class="r-in"><span><span class="va">gs</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/substitute.html" class="external-link">quote</a></span><span class="op">(</span><span class="va">name1</span> <span class="op">==</span> <span class="st">"n1"</span> <span class="op">&amp;</span> <span class="va">name2</span> <span class="op">==</span> <span class="st">"n2"</span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> A GraphSpace-class object for:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH 05e1cc7 DNW- 10 1 -- </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH c5e5750 DNW- 10 1 -- </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | arrowType (e/c), weight (e/n)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + node spatial boundaries: normalized to graph space</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | x: [-5, 3] -&gt; [0, 1] (cols)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | y: [-3, 3] -&gt; [0, 1] (rows)</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Combined: node filter first, then edge intersection</span></span></span>
+<span class="r-in"><span><span class="co"># Combined: edges first, then nodes</span></span></span>
 <span class="r-in"><span><span class="va">gs</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"n1"</span>, <span class="st">"n2"</span>, <span class="st">"n3"</span><span class="op">)</span>, <span class="fu"><a href="GraphSpace-accessors.html">gs_edges</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span><span class="op">$</span><span class="va">weight</span> <span class="op">&gt;</span> <span class="fl">0.5</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> A GraphSpace-class object for:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH 3d7469b DNW- 3 2 -- </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH a68eee8 DNW- 3 2 -- </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | arrowType (e/c), weight (e/n)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + node spatial boundaries: normalized to graph space</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | x: [-2, 2] -&gt; [0, 1] (cols)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | y: [-1, 1] -&gt; [0, 1] (rows)</span>
-<span class="r-in"><span><span class="va">gs</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"n1"</span>, <span class="st">"n2"</span>, <span class="st">"n3"</span><span class="op">)</span>, <span class="fu"><a href="GraphSpace-accessors.html">gs_edges</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span><span class="op">$</span><span class="va">name1</span> <span class="op">==</span> <span class="st">"n1"</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="va">gs</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"n1"</span>, <span class="st">"n2"</span>, <span class="st">"n3"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/substitute.html" class="external-link">quote</a></span><span class="op">(</span><span class="va">name1</span> <span class="op">==</span> <span class="st">"n1"</span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> A GraphSpace-class object for:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH 1ca531e DNW- 3 2 -- </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH 38bc5e6 DNW- 3 2 -- </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | arrowType (e/c), weight (e/n)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + node spatial boundaries: normalized to graph space</span>

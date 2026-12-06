@@ -30,6 +30,10 @@ x[i, j, ..., drop = TRUE]
 
   - A **logical** vector whose length matches the number of nodes.
 
+  - A predicate wrapped in
+    [`quote()`](https://rdrr.io/r/base/substitute.html), such as
+    `quote(nodeSize > 5)`.
+
   If omitted, all nodes are retained.
 
 - j:
@@ -40,13 +44,11 @@ x[i, j, ..., drop = TRUE]
 
   - A **logical** vector whose length matches the number of edges.
 
-  Because `'['` evaluates its arguments in the calling environment
-  before dispatch, unquoted column names such as `name1 == "n1"` cannot
-  be used directly. Pre-evaluate the expression against the edge table
-  first (e.g. `gs_edges(gs)$name1 == "n1"`), or use
-  [`gs_subset_edges`](https://sysbiolab.github.io/RGraphSpace/reference/gs_subset.md)
-  which supports unquoted predicates via data masking. If omitted, all
-  edges are retained (subject to node-filter cascade).
+  - A predicate wrapped in
+    [`quote()`](https://rdrr.io/r/base/substitute.html), such as
+    `quote(name1 == "n1")`.
+
+  If omitted, all edges are retained (subject to node-filter cascade).
 
 - ...:
 
@@ -71,17 +73,22 @@ Neither index subsets columns, they select graph entities.
 
 **Synchronization rules:**
 
-- `x[i, ]` — node-induced subgraph. After selecting nodes, edges are
-  automatically pruned to those whose both endpoints survived.
-  Normalized coordinates are preserved.
+- `x[i, ]` — node-induced subgraph, as `gs_subset_nodes(x, i)`. After
+  selecting nodes, edges are automatically pruned to those whose both
+  endpoints survived. Normalized coordinates are preserved.
 
-- `x[, j]` — edge selection. The node set is not modified; no node
-  pruning occurs.
+- `x[, j]` — edge selection, as `gs_subset_edges(x, j)`. The node set is
+  not modified; no node pruning occurs.
 
-- `x[i, j]` — combined selection. Node filtering is applied first. Edge
-  index `j` is resolved against the **original** edge table; an edge
-  survives only if it appears in `j` *and* both its endpoints survived
-  node filtering (silent intersection).
+- `x[i, j]` — combined selection. Edges are selected first, against the
+  edge table of `x`; nodes are then selected, and edges that lose an
+  endpoint are removed.
+
+Predicates are evaluated as in
+[`gs_subset_nodes`](https://sysbiolab.github.io/RGraphSpace/reference/gs_subset.md)
+and
+[`gs_subset_edges`](https://sysbiolab.github.io/RGraphSpace/reference/gs_subset.md),
+which also accept them unquoted.
 
 ## See also
 
@@ -111,7 +118,7 @@ gs <- normalizeGraphSpace(gs)
 # Node-induced subgraph: keep named nodes, prune dangling edges
 gs[c("n1", "n2", "n3"), ]
 #> A GraphSpace-class object for:
-#> IGRAPH 866dbf7 DNW- 3 2 -- 
+#> IGRAPH b2ced29 DNW- 3 2 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), weight (e/n)
 #> + node spatial boundaries: normalized to graph space
@@ -121,17 +128,25 @@ gs[c("n1", "n2", "n3"), ]
 # Node-induced subgraph by integer position
 gs[1:4, ]
 #> A GraphSpace-class object for:
-#> IGRAPH ab06198 DNW- 4 3 -- 
+#> IGRAPH 1874010 DNW- 4 3 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), weight (e/n)
 #> + node spatial boundaries: normalized to graph space
 #> | x: [-2, 2] -> [0, 1] (cols)
 #> | y: [-1, 1] -> [0, 1] (rows)
 
-# Node-induced subgraph by pre-evaluated logical mask
+# Node-induced subgraph by logical mask or quoted predicate
 gs[gs$nodeSize > 5, ]
 #> A GraphSpace-class object for:
-#> IGRAPH b5a0bc9 DNW- 5 4 -- 
+#> IGRAPH 6b48130 DNW- 5 4 -- 
+#> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
+#> | arrowType (e/c), weight (e/n)
+#> + node spatial boundaries: normalized to graph space
+#> | x: [-2, 2] -> [0, 1] (cols)
+#> | y: [-1, 2] -> [0, 1] (rows)
+gs[quote(nodeSize > 5), ]
+#> A GraphSpace-class object for:
+#> IGRAPH 79f1b52 DNW- 5 4 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), weight (e/n)
 #> + node spatial boundaries: normalized to graph space
@@ -141,7 +156,7 @@ gs[gs$nodeSize > 5, ]
 # Edge selection only: keep all nodes
 gs[, 1:3]
 #> A GraphSpace-class object for:
-#> IGRAPH a737dd1 DNW- 10 3 -- 
+#> IGRAPH 79ed479 DNW- 10 3 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), weight (e/n)
 #> + node spatial boundaries: normalized to graph space
@@ -149,27 +164,17 @@ gs[, 1:3]
 #> | y: [-3, 3] -> [0, 1] (rows)
 gs[, gs_edges(gs)$weight > 0.5]
 #> A GraphSpace-class object for:
-#> IGRAPH 1597f32 DNW- 10 4 -- 
+#> IGRAPH 397c6c0 DNW- 10 4 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), weight (e/n)
 #> + node spatial boundaries: normalized to graph space
 #> | x: [-5, 3] -> [0, 1] (cols)
 #> | y: [-3, 3] -> [0, 1] (rows)
 
-# Edge selection by endpoint: 'name1' and 'name2' must be pre-evaluated
-# when using '[', because '[' evaluates 'j' in the calling environment.
-# Use gs_subset_edges() for unquoted predicate expressions instead.
+# Edge selection by endpoint, pre-evaluated or quoted
 gs[, gs_edges(gs)$name1 == "n1"]
 #> A GraphSpace-class object for:
-#> IGRAPH 818b9a9 DNW- 10 9 -- 
-#> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
-#> | arrowType (e/c), weight (e/n)
-#> + node spatial boundaries: normalized to graph space
-#> | x: [-5, 3] -> [0, 1] (cols)
-#> | y: [-3, 3] -> [0, 1] (rows)
-gs[, gs_edges(gs)$name1 == "n1" & gs_edges(gs)$name2 == "n2"]
-#> A GraphSpace-class object for:
-#> IGRAPH 0e57fc6 DNW- 10 1 -- 
+#> IGRAPH 0941b5a DNW- 10 9 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), weight (e/n)
 #> + node spatial boundaries: normalized to graph space
@@ -177,25 +182,25 @@ gs[, gs_edges(gs)$name1 == "n1" & gs_edges(gs)$name2 == "n2"]
 #> | y: [-3, 3] -> [0, 1] (rows)
 gs[, quote(name1 == "n1" & name2 == "n2")]
 #> A GraphSpace-class object for:
-#> IGRAPH 05e1cc7 DNW- 10 1 -- 
+#> IGRAPH c5e5750 DNW- 10 1 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), weight (e/n)
 #> + node spatial boundaries: normalized to graph space
 #> | x: [-5, 3] -> [0, 1] (cols)
 #> | y: [-3, 3] -> [0, 1] (rows)
 
-# Combined: node filter first, then edge intersection
+# Combined: edges first, then nodes
 gs[c("n1", "n2", "n3"), gs_edges(gs)$weight > 0.5]
 #> A GraphSpace-class object for:
-#> IGRAPH 3d7469b DNW- 3 2 -- 
+#> IGRAPH a68eee8 DNW- 3 2 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), weight (e/n)
 #> + node spatial boundaries: normalized to graph space
 #> | x: [-2, 2] -> [0, 1] (cols)
 #> | y: [-1, 1] -> [0, 1] (rows)
-gs[c("n1", "n2", "n3"), gs_edges(gs)$name1 == "n1"]
+gs[c("n1", "n2", "n3"), quote(name1 == "n1")]
 #> A GraphSpace-class object for:
-#> IGRAPH 1ca531e DNW- 3 2 -- 
+#> IGRAPH 38bc5e6 DNW- 3 2 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), weight (e/n)
 #> + node spatial boundaries: normalized to graph space

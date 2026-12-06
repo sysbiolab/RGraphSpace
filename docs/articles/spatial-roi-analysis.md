@@ -1,6 +1,6 @@
 # Downstream Analysis of a Spatial Region of Interest
 
-**Packages**: RGraphSpace 1.5.9; RGraphSpaceExperiment 0.1.2\
+**Packages**: RGraphSpace 1.5.9; RGraphSpaceExperiment 0.1.3\
 
 ## Overview
 
@@ -900,7 +900,7 @@ nearby receivers and senders.
     #> [13] IRanges_2.48.0              S4Vectors_0.52.1           
     #> [15] BiocGenerics_0.60.1         generics_0.1.4             
     #> [17] MatrixGenerics_1.26.0       matrixStats_1.5.0          
-    #> [19] RGraphSpaceExperiment_0.1.2 RGraphSpace_1.5.9          
+    #> [19] RGraphSpaceExperiment_0.1.3 RGraphSpace_1.5.9          
     #> [21] ggplot2_4.0.5              
     #> 
     #> loaded via a namespace (and not attached):

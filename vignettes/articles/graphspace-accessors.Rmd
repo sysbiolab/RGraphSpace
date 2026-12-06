@@ -261,7 +261,9 @@ The `[` operator subsets a `GraphSpace` object along two independent dimensions:
 
 - `x[i, ]` **Node-induced subgraph.** Nodes are selected by `i`, then edges are automatically pruned to those whose endpoints both survived. Normalized coordinates are preserved.
 - `x[, j]` **Edge selection.** Edges are selected by `j`; the node set is untouched and no node pruning occurs.
-- `x[i, j]` **Combined selection.** Node filtering is applied first, then `j` is evaluated against the **original**, unfiltered edge table; an edge survives only if it satisfies `j` **and** both its endpoints survived node filtering.
+- `x[i, j]` **Combined selection.** Edges are selected first, against the original edge table; nodes are then selected, and edges that lose an endpoint are removed.
+
+**Note:** in a `GraphSpaceExperiment`, `[` follows the Bioconductor layout (genes × cells); the same node and edge selections are made with `gs_subset_nodes()` and `gs_subset_edges()`.
 
 ```{r , eval=TRUE, message=FALSE}
 # Node-induced subgraph: keep named nodes, prune dangling edges
@@ -276,13 +278,13 @@ gs[gs$node_var > 0, ]
 # Edge selection only: keep all nodes
 gs[, gs_edges(gs)$edge_var > 0]
 
-# Edge selection by endpoint: predicates must be pre-evaluated
+# Edge selection by endpoint, pre-evaluated
 gs[, gs_edges(gs)$name1 == "n1"]
 
 # Alternatively, wrap the predicate in quote()
 gs[, quote(name1 == "n1" & edge_var > 0)]
 
-# Combined: node filter first, then edge intersection
+# Combined: edges are filtered first, then nodes
 gs[quote(node_group == "A"), gs_edges(gs)$edge_var > 0]
 ```
 

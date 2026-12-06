@@ -1,6 +1,6 @@
 # Working with Nested Geometries and High-Resolution Images
 
-**Packages**: RGraphSpace 1.5.9; RGraphSpaceExperiment 0.1.2
+**Packages**: RGraphSpace 1.5.9; RGraphSpaceExperiment 0.1.3
 
 \
 
@@ -593,7 +593,7 @@ px_per_um
     #> other attached packages:
     #> [1] patchwork_1.3.2                 terra_1.9-60                   
     #> [3] sf_1.1-4                        SpatialFeatureExperiment_1.15.1
-    #> [5] RGraphSpaceExperiment_0.1.2     RGraphSpace_1.5.9              
+    #> [5] RGraphSpaceExperiment_0.1.3     RGraphSpace_1.5.9              
     #> [7] ggplot2_4.0.5                  
     #> 
     #> loaded via a namespace (and not attached):

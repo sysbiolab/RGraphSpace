@@ -3,6 +3,7 @@
 
 * Faster edge building and validation for large graphs
 * Faster large-image handling, with fixes to single-node and crop windows
+* '[' selects edges before nodes, fixing combined selections with parallel edges
 * New glyph annotation function
 
 # RGraphSpace 1.5.8

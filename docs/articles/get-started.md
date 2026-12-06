@@ -91,7 +91,7 @@ view.
 
 ## Spatial references
 
-These tutorials place graphs in a spatial reference, from images to
+These tutorials place graphs in a spatial context, from images to
 physical units and large images kept on disk:
 
 [](https://sysbiolab.github.io/RGraphSpace/articles/mapping-images.md)

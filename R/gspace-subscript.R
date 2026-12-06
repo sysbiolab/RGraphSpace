@@ -5,37 +5,35 @@
 
 #-------------------------------------------------------------------------------
 #' @title Subscript operator for GraphSpace objects
-#' 
+#'
 #' @description
 #' The \code{'['} operator subsets a \code{\link{GraphSpace}} object along two
 #' independent dimensions: the first index (\code{i}) selects nodes; the
 #' second (\code{j}) selects edges.
-#' 
+#'
 #' @param x A \code{\link{GraphSpace}} object.
 #' @param i A node selection. Accepted forms:
 #' \itemize{
 #'   \item A \strong{character} vector of node names.
 #'   \item An \strong{integer} vector of positional indices into \code{@nodes}.
 #'   \item A \strong{logical} vector whose length matches the number of nodes.
+#'   \item A predicate wrapped in \code{quote()}, such as
+#'   \code{quote(nodeSize > 5)}.
 #' }
 #' If omitted, all nodes are retained.
-#' 
+#'
 #' @param j An edge selection. Accepted forms:
 #' \itemize{
 #'   \item An \strong{integer} vector of positional indices into \code{@edges}.
 #'   \item A \strong{logical} vector whose length matches the number of edges.
+#'   \item A predicate wrapped in \code{quote()}, such as
+#'   \code{quote(name1 == "n1")}.
 #' }
-#' Because \code{'['} evaluates its arguments in the calling environment before
-#' dispatch, unquoted column names such as \code{name1 == "n1"} cannot be
-#' used directly. Pre-evaluate the expression against the edge table first
-#' (e.g. \code{gs_edges(gs)$name1 == "n1"}), or use
-#' \code{\link{gs_subset_edges}} which supports unquoted predicates via data
-#' masking. If omitted, all edges are retained (subject to node-filter
-#' cascade).
-#' 
+#' If omitted, all edges are retained (subject to node-filter cascade).
+#'
 #' @param ... Currently unused.
 #' @param drop Ignored; accepted for S4 method compatibility only.
-#' 
+#'
 #' @details
 #' \strong{Mental model:} unlike a data frame, where \code{[i, j]} means rows
 #' and columns of the same table, for \code{GraphSpace} the two indices
@@ -45,18 +43,21 @@
 #'
 #' \strong{Synchronization rules:}
 #' \itemize{
-#'   \item \code{x[i, ]} — node-induced subgraph. After selecting nodes,
-#'   edges are automatically pruned to those whose both endpoints survived.
+#'   \item \code{x[i, ]} — node-induced subgraph, as
+#'   \code{gs_subset_nodes(x, i)}. After selecting nodes, edges are
+#'   automatically pruned to those whose both endpoints survived.
 #'   Normalized coordinates are preserved.
 #'
-#'   \item \code{x[, j]} — edge selection. The node set is not modified;
-#'   no node pruning occurs.
+#'   \item \code{x[, j]} — edge selection, as \code{gs_subset_edges(x, j)}.
+#'   The node set is not modified; no node pruning occurs.
 #'
-#'   \item \code{x[i, j]} — combined selection. Node filtering is applied
-#'   first. Edge index \code{j} is resolved against the \strong{original}
-#'   edge table; an edge survives only if it appears in \code{j} \emph{and}
-#'   both its endpoints survived node filtering (silent intersection).
+#'   \item \code{x[i, j]} — combined selection. Edges are selected first,
+#'   against the edge table of \code{x}; nodes are then selected, and edges
+#'   that lose an endpoint are removed.
 #' }
+#'
+#' Predicates are evaluated as in \code{\link{gs_subset_nodes}} and
+#' \code{\link{gs_subset_edges}}, which also accept them unquoted.
 #'
 #' @return
 #' The \code{'['} operator returns a \code{\link{GraphSpace}} object.
@@ -81,23 +82,21 @@
 #' # Node-induced subgraph by integer position
 #' gs[1:4, ]
 #'
-#' # Node-induced subgraph by pre-evaluated logical mask
+#' # Node-induced subgraph by logical mask or quoted predicate
 #' gs[gs$nodeSize > 5, ]
+#' gs[quote(nodeSize > 5), ]
 #'
 #' # Edge selection only: keep all nodes
 #' gs[, 1:3]
 #' gs[, gs_edges(gs)$weight > 0.5]
-#' 
-#' # Edge selection by endpoint: 'name1' and 'name2' must be pre-evaluated
-#' # when using '[', because '[' evaluates 'j' in the calling environment.
-#' # Use gs_subset_edges() for unquoted predicate expressions instead.
+#'
+#' # Edge selection by endpoint, pre-evaluated or quoted
 #' gs[, gs_edges(gs)$name1 == "n1"]
-#' gs[, gs_edges(gs)$name1 == "n1" & gs_edges(gs)$name2 == "n2"]
 #' gs[, quote(name1 == "n1" & name2 == "n2")]
 #'
-#' # Combined: node filter first, then edge intersection
+#' # Combined: edges first, then nodes
 #' gs[c("n1", "n2", "n3"), gs_edges(gs)$weight > 0.5]
-#' gs[c("n1", "n2", "n3"), gs_edges(gs)$name1 == "n1"]
+#' gs[c("n1", "n2", "n3"), quote(name1 == "n1")]
 #'
 #' @name GraphSpace-subscript
 #' @aliases [,GraphSpace-method
@@ -107,157 +106,11 @@ NULL
 #' @rdname GraphSpace-subscript
 #' @export
 setMethod("[", "GraphSpace", function(x, i, j, ..., drop = TRUE) {
-
-  i_missing <- missing(i)
-  j_missing <- missing(j)
-
-  if (i_missing && j_missing) {
-    return(x)
-  }
-
-  nodes <- x@nodes
-  edges <- x@edges
-
-  # ---- Combined [i, j] ------------------------------------------------------
-  # j must be resolved against the ORIGINAL @edges before node filtering,
-  # because .trim_graph_space() may remove rows and shift positions.
-  # After node filtering, surviving edges are intersected with the j set
-  # by matching (name1, name2) pairs, which serve as the stable edge
-  # identifier throughout the GraphSpace API.
-  if (!i_missing && !j_missing) {
-
-    j_idx <- .resolve_gs_index_direct(j, data = edges, what = "edge")
-
-    # Capture the j-selected pairs from the original table
-    is_dir <- igraph::is_directed(x@graph)
-    j_keys <- .gs_edge_keys(edges$name1[j_idx], edges$name2[j_idx], is_dir)
-
-    x <- gs_subset_nodes(x, i)
-
-    if (nrow(x@edges) > 0L) {
-      cur_keys  <- .gs_edge_keys(x@edges$name1, x@edges$name2, is_dir)
-      keep_mask <- cur_keys %in% j_keys
-      if (!all(keep_mask)) {
-        x <- gs_subset_edges(x, keep_mask)
-      }
-    }
-
-  # ---- Node-only [i, ] ------------------------------------------------------
-  } else if (!i_missing) {
-
-    x <- gs_subset_nodes(x, i)
-
-  # ---- Edge-only [, j] ------------------------------------------------------
-  } else {
-
-    x <- gs_subset_edges(x, j)
-
-  }
-
+  # Edges first: 'j' refers to the edges of 'x', before node pruning;
+  # nodes then prune edges that lost an endpoint. Indices are injected
+  # (!!) as values, so that fields named 'i' or 'j' can't mask them, and
+  # quoted predicates are evaluated as in gs_subset_nodes/edges()
+  if (!missing(j)) x <- gs_subset_edges(x, !!j)
+  if (!missing(i)) x <- gs_subset_nodes(x, !!i)
   x
-
 })
-
-################################################################################
-### Internal helpers
-################################################################################
-
-#-------------------------------------------------------------------------------
-# Resolve a pre-evaluated index value (as produced by [ argument evaluation)
-# against a node or edge data frame.
-# Returns an integer vector of row positions to KEEP.
-# Mirrors the logic of .resolve_gs_index() but accepts a plain R value
-# rather than a quosure, avoiding any NSE overhead in the [ context.
-#
-.resolve_gs_index_direct <- function(val, data, what = "node") {
-
-  n <- nrow(data)
-  # --- language: a quoted call (e.g. quote(name1 == "n1")) -------------------
-  # Re-evaluate against the data frame to obtain the actual result.
-  if (is.language(val)) {
-    val <- tryCatch(
-      rlang::eval_tidy(val, data = data),
-      error = function(e) {
-        rlang::abort(c(
-          x = sprintf(
-            "Failed to evaluate the quoted %s expression.", what),
-          i = conditionMessage(e)
-        ))
-      }
-    )
-  }
-
-  if (is.character(val)) {
-
-    if (what != "node") {
-      rlang::abort(c(
-        x = "Character indexing is not supported for edges.",
-        i = "Use a logical or integer vector instead."
-      ))
-    }
-
-    id_col <- data[["name"]]
-    val_unique <- unique(val)
-    idx <- match(val_unique, id_col)
-    
-    missing_ids <- setdiff(val, id_col)
-    if (length(missing_ids) > 0L) {
-      rlang::warn(c(
-        sprintf(
-          "%d node name(s) not found and will be ignored.",
-          length(missing_ids)
-        ),
-        "i" = .gs_preview(missing_ids)
-      ))
-    }
-    idx <- idx[!is.na(idx)]
-    
-  } else if (is.logical(val)) {
-
-    if (length(val) != n) {
-      rlang::abort(sprintf(
-        "Logical index length (%d) must equal the number of %ss (%d).",
-        length(val), what, n
-      ))
-    }
-    val[is.na(val)] <- FALSE
-    idx <- which(val)
-
-  } else if (is.numeric(val) || is.integer(val)) {
-
-    val    <- as.integer(val)
-    na_pos <- is.na(val)
-    if (any(na_pos)) {
-      rlang::warn(sprintf("%d NA index value(s) removed.", sum(na_pos)))
-      val <- val[!na_pos]
-    }
-    if (length(val) > 0L && (any(val < 1L) || any(val > n))) {
-      rlang::abort(sprintf(
-        "Integer index out of range: valid positions for %ss are [1, %d].",
-        what, n
-      ))
-    }
-    idx <- unique(val)
-
-  } else {
-    rlang::abort(c(
-      x = "Index must be a character, logical, or integer vector.",
-      i = sprintf("Got: '%s'.", class(val)[1])
-    ))
-  }
-
-  idx
-
-}
-
-#-------------------------------------------------------------------------------
-.gs_edge_keys <- function(name1, name2, directed = TRUE) {
-  # Undirected edges have no stable orientation (igraph lists them by vertex
-  # index), so their key must not depend on endpoint order
-  if (!directed) {
-    lo <- pmin(name1, name2); hi <- pmax(name1, name2)
-    name1 <- lo; name2 <- hi
-  }
-  paste0(nchar(name1), ".", nchar(name2), ".", name1, name2)
-}
-

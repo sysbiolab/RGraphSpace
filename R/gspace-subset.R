@@ -272,7 +272,7 @@ gs_subset_edges <- function(x, i) {
     }
   )
 
-  #--- language: a quoted call (e.g. quote(name1 == "n1")) passed via [
+  #--- language: a quoted call held in a variable (e.g. q <- quote(w > 1));
   # eval_tidy returns the call object itself without further evaluation;
   # re-evaluate it against the data frame to resolve the actual result.
   if (is.language(val)) {
