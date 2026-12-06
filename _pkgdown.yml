@@ -53,7 +53,7 @@ navbar:
       - text: -------
       - text: "Interoperability"
         header: true
-      - text: "Using sf geometries"
+      - text: "Geometries and nodes"
         href: articles/geometries.html
       - text: "Graph packages"
         href: articles/graph-packages.html
@@ -62,11 +62,11 @@ navbar:
       - text: -------
       - text: "Spatial references"
         header: true
-      - text: "Mapping graphs to images"
+      - text: "Graphs to images"
         href: articles/mapping-images.html
-      - text: "Physical scales and scale bars"
+      - text: "Physical scales"
         href: articles/physical-scales.html
-      - text: "Working with large images on disk"
+      - text: "Images on disk"
         href: articles/images-disk.html
       - text: -------
       - text: "Advanced workflows with Seurat"
@@ -82,9 +82,9 @@ navbar:
         header: true
       - text: "Spatial segmentation"
         href: articles/spatial-segmentation2.html
-      - text: "Nested geometries and high-resolution images"
+      - text: "Nested geometries"
         href: articles/nested-geometries.html
-      - text: "Downstream analysis of a spatial region of interest"
+      - text: "Spatial region of interest"
         href: articles/spatial-roi-analysis.html
     - text: Index
       href: reference/index.html
