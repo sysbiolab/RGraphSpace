@@ -104,7 +104,7 @@ gs_vertex_attr(gs, "new_node_var") <- NULL
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH d71757f UN-- 90 329 -- 
+#> IGRAPH d94947b UN-- 90 329 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | arrowType (e/c), edge_var (e/n)
@@ -132,7 +132,7 @@ gs_edge_attr(gs, "new_edge_var") <- NULL
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH d71757f UN-- 90 329 -- 
+#> IGRAPH d94947b UN-- 90 329 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -253,11 +253,11 @@ gs2 <- gs_set_edges(gs,
   simplify = FALSE)
 
 gs_graph(gs2)
-#> IGRAPH a589d8a UN-- 96 2 -- 
+#> IGRAPH 290bfc4 UN-- 96 2 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | arrowType (e/c)
-#> + edges from a589d8a (vertex names):
+#> + edges from 290bfc4 (vertex names):
 #> [1] n1--n2 n1--n2
 
 # Replace all edges, as a directed graph
@@ -265,22 +265,22 @@ gs_set_edges(gs2, directed = TRUE) <- data.frame(
   from = c("n1", "n2"), to = c("n2", "n1"))
 
 gs_graph(gs2)
-#> IGRAPH 9c16c6a DN-- 96 2 -- 
+#> IGRAPH fb6d6a9 DN-- 96 2 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | arrowType (e/c)
-#> + edges from 9c16c6a (vertex names):
+#> + edges from fb6d6a9 (vertex names):
 #> [1] n1->n2 n2->n1
 
 # Remove all edges
 gs_set_edges(gs2) <- NULL
 
 gs_graph(gs2)
-#> IGRAPH 990641e DN-- 96 0 -- 
+#> IGRAPH d2ce9a0 DN-- 96 0 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | arrowType (e/c)
-#> + edges from 990641e (vertex names):
+#> + edges from d2ce9a0 (vertex names):
 ```
 
 ## Subsetting nodes
@@ -311,7 +311,7 @@ gs |>
   gs_subset_nodes(node_group == "C") |>
   gs_subset_edges(edge_var > 0)
 #> A GraphSpace-class object for:
-#> IGRAPH 7c225ea UN-- 30 53 -- 
+#> IGRAPH 18f6fb1 UN-- 30 53 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -372,7 +372,7 @@ dimension.
 # Node-induced subgraph: keep named nodes, prune dangling edges
 gs[c("n1", "n2", "n3"), ]
 #> A GraphSpace-class object for:
-#> IGRAPH fd86d2e UN-- 3 1 -- 
+#> IGRAPH b088e20 UN-- 3 1 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -383,7 +383,7 @@ gs[c("n1", "n2", "n3"), ]
 # Node-induced subgraph by integer position
 gs[1:4, ]
 #> A GraphSpace-class object for:
-#> IGRAPH 8d3191e UN-- 4 3 -- 
+#> IGRAPH 76904e6 UN-- 4 3 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -394,7 +394,7 @@ gs[1:4, ]
 # Node-induced subgraph by pre-evaluated logical mask
 gs[gs$node_var > 0, ]
 #> A GraphSpace-class object for:
-#> IGRAPH fc74dae UN-- 39 70 -- 
+#> IGRAPH 9ef70d6 UN-- 39 70 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -405,7 +405,7 @@ gs[gs$node_var > 0, ]
 # Edge selection only: keep all nodes
 gs[, gs_edges(gs)$edge_var > 0]
 #> A GraphSpace-class object for:
-#> IGRAPH af3cd09 UN-- 96 161 -- 
+#> IGRAPH 942f2f2 UN-- 96 161 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -416,7 +416,7 @@ gs[, gs_edges(gs)$edge_var > 0]
 # Edge selection by endpoint: predicates must be pre-evaluated
 gs[, gs_edges(gs)$name1 == "n1"]
 #> A GraphSpace-class object for:
-#> IGRAPH e057056 UN-- 96 10 -- 
+#> IGRAPH 9a33c9f UN-- 96 10 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -427,7 +427,7 @@ gs[, gs_edges(gs)$name1 == "n1"]
 # Alternatively, wrap the predicate in quote()
 gs[, quote(name1 == "n1" & edge_var > 0)]
 #> A GraphSpace-class object for:
-#> IGRAPH 1a0b3e8 UN-- 96 3 -- 
+#> IGRAPH f96f5b0 UN-- 96 3 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -438,7 +438,7 @@ gs[, quote(name1 == "n1" & edge_var > 0)]
 # Combined: node filter first, then edge intersection
 gs[quote(node_group == "A"), gs_edges(gs)$edge_var > 0]
 #> A GraphSpace-class object for:
-#> IGRAPH a36b441 UN-- 30 49 -- 
+#> IGRAPH 2c26911 UN-- 30 49 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -541,7 +541,7 @@ as payload, or as a nested table.
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH 23c2bbc UN-- 96 333 -- 
+#> IGRAPH ac4eb7d UN-- 96 333 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), nodeLineColor (v/c), module (v/n), node_group
 #> | (v/c), node_var (v/n), edgeColor (e/c), arrowType (e/c), edge_var
@@ -562,7 +562,7 @@ gs[["tab"]] <- NULL
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH 23c2bbc UN-- 96 333 -- 
+#> IGRAPH ac4eb7d UN-- 96 333 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | edgeColor (e/c), arrowType (e/c), edge_var (e/n)
@@ -763,7 +763,7 @@ if (requireNamespace("sf", quietly = TRUE)) {
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH 1f67db7 UN-- 30 435 -- 
+#> IGRAPH 9fec86e UN-- 30 435 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c)
 #> + geometry: 1 (geometry)

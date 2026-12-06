@@ -1,8 +1,8 @@
 # Get or set the image of a GraphSpace object
 
 `gs_image()` returns the image shown behind the graph, and `gs_image<-`
-sets the source image. `gs_image_maxpixels()` gets or sets a pixel
-budget for `SpatRaster` images.
+sets the image. `gs_image_maxpixels()` gets or sets a pixel budget for
+large `SpatRaster` images.
 
 ## Usage
 
@@ -44,22 +44,28 @@ object.
 
 ## Details
 
-A
+`gs_image<-` accepts a `raster` or a numeric matrix; numeric matrices
+are rescaled to \\\[0, 1\]\\ when needed and converted to a `raster`.
+When the object is normalized to image space (see
+[`normalizeGraphSpace`](https://sysbiolab.github.io/RGraphSpace/reference/normalizeGraphSpace-methods.md)),
+`gs_image()` returns the region around the nodes, aligned with their
+positions. Setting a new image on an object normalized to image space
+denormalizes it, since its node positions derive from the previous
+image.
+
+For large images, `gs_image<-` also accepts a `SpatRaster`, which is
+stored as it is, so an image read from a file stays on disk. A
 [GraphSpace](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-class.md)
 object keeps its image in two forms:
 
-- **Source image**, as set by `gs_image<-`. Numeric matrices are
-  rescaled to \\\[0, 1\]\\ when needed and converted to a `raster`;
-  `SpatRaster` objects are stored as they are.
+- **Source image**, as set by `gs_image<-`.
 
-- **Display image**, built from the source image when the object is
-  normalized to image space (`normalizeGraphSpace(image.space = TRUE)`):
-  the region around the nodes, aligned with their positions.
+- **Canvas image**, built from the source image for display when the
+  object is normalized to image space: the region around the nodes,
+  aligned with their positions.
 
-`gs_image()` returns the display image when available, otherwise the
-source image. Setting a new image on an object normalized to image space
-denormalizes it, since its display image and node positions derive from
-the previous image.
+`gs_image()` returns the canvas image when available, otherwise the
+source image.
 
 `gs_image_maxpixels()` limits the size of `SpatRaster` images: when an
 image is normalized or plotted, it is downsampled to about that many
@@ -83,7 +89,7 @@ gs <- gs_image_toy
 dim(gs_image(gs))
 #> [1] 640 680
 
-# Normalized to image space, gs_image() returns the display image
+# Normalized to image space, gs_image() returns the canvas image
 gs <- normalizeGraphSpace(gs, image.space = TRUE)
 #> Normalizing node coordinates to image space...
 #> Flipping y-coordinates over image center...

@@ -4,15 +4,13 @@
 \alias{GraphSpace-extraction}
 \alias{[[,GraphSpace-method}
 \alias{[[<-,GraphSpace-method}
-\alias{[[,GraphSpace,ANY,ANY-method}
-\alias{[[<-,GraphSpace,ANY,ANY-method}
 \alias{$,GraphSpace-method}
 \alias{$<-,GraphSpace-method}
 \title{Extraction operators for node attributes and payloads}
 \usage{
-\S4method{[[}{GraphSpace,ANY,ANY}(x, i, j, ...)
+\S4method{[[}{GraphSpace}(x, i, j, ...)
 
-\S4method{[[}{GraphSpace,ANY,ANY}(x, i, j, ...) <- value
+\S4method{[[}{GraphSpace}(x, i, j, ...) <- value
 
 \S4method{$}{GraphSpace}(x, name)
 

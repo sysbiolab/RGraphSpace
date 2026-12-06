@@ -143,13 +143,14 @@ them by keeping an image in two forms (see <code><a href="../reference/GraphSpac
 <em>terra</em> package is stored as it is, so an image read from a file
 stays on disk.</li>
 <li>
-<strong>Display image</strong>: built from the source image by
-<code><a href="../reference/normalizeGraphSpace-methods.html">normalizeGraphSpace()</a></code>. It covers the region around the
-nodes and is downsampled to a pixel budget, ready to plot.</li>
+<strong>Canvas image</strong>: built from the source image by
+<code><a href="../reference/normalizeGraphSpace-methods.html">normalizeGraphSpace()</a></code> for display. It covers the region
+around the nodes and is downsampled to a pixel budget, ready to
+plot.</li>
 </ul>
 <p><code><a href="../reference/normalizeGraphSpace-methods.html">normalizeGraphSpace()</a></code> reads from the source image, and
 only the window it needs. Plotting and the transformations of a
-normalized graph work on the display image.</p>
+normalized graph work on the canvas image.</p>
 </div>
 <div class="section level2">
 <h2 id="a-large-image-on-disk">A large image on disk<a class="anchor" aria-label="anchor" href="#a-large-image-on-disk"></a>
@@ -207,7 +208,7 @@ description, not its pixels.</p>
 <span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="source-and-display-images">Source and display images<a class="anchor" aria-label="anchor" href="#source-and-display-images"></a>
+<h2 id="source-and-canvas-images">Source and canvas images<a class="anchor" aria-label="anchor" href="#source-and-canvas-images"></a>
 </h2>
 <p>As in the introductory tutorial (see <a href="mapping-images.html"><em>mapping images</em></a>), nodes are
 placed at pixels of a given elevation, here at the centers of the
@@ -225,10 +226,10 @@ placed at pixels of a given elevation, here at the centers of the
 <span><span class="co">#&gt; Vertex attribute 'name' missing; assigning names... </span></span>
 <span><span class="co">#&gt; Creating a 'GraphSpace' object...</span></span>
 <span><span class="fu"><a href="../reference/GraphSpace-image.html">gs_image</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">img</span></span></code></pre></div>
-<p><code><a href="../reference/normalizeGraphSpace-methods.html">normalizeGraphSpace()</a></code> builds the display image from the
+<p><code><a href="../reference/normalizeGraphSpace-methods.html">normalizeGraphSpace()</a></code> builds the canvas image from the
 window around the nodes. With about 8.5 million pixels in that window,
 it is downsampled to the default budget of 4 million pixels. The source
-image is kept in the <code>@image</code> slot, and the display image in
+image is kept in the <code>@image</code> slot, and the canvas image in
 <code>@canvas</code>.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Normalize graph to the image space</span></span>
@@ -242,17 +243,17 @@ image is kept in the <code>@image</code> slot, and the display image in
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">gs_norm</span><span class="op">@</span><span class="va">image</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 3480 2440    3</span></span>
 <span></span>
-<span><span class="co"># The display image is in memory, ready to plot</span></span>
+<span><span class="co"># The canvas image is in memory, ready to plot</span></span>
 <span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/sources.html" class="external-link">inMemory</a></span><span class="op">(</span><span class="va">gs_norm</span><span class="op">@</span><span class="va">canvas</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">gs_norm</span><span class="op">@</span><span class="va">canvas</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 2000 2000    3</span></span>
 <span></span>
-<span><span class="co"># gs_image() returns the display image after normalization</span></span>
+<span><span class="co"># gs_image() returns the canvas image after normalization</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="fu"><a href="../reference/GraphSpace-image.html">gs_image</a></span><span class="op">(</span><span class="va">gs_norm</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 2000 2000    3</span></span>
 <span></span>
-<span><span class="co"># Default pixel budget, which caps the display image size</span></span>
+<span><span class="co"># Default pixel budget, which caps the canvas image size</span></span>
 <span><span class="fu"><a href="../reference/GraphSpace-image.html">gs_image_maxpixels</a></span><span class="op">(</span><span class="va">gs_norm</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 4e+06</span></span></code></pre></div>
 <p>By default, <code><a href="../reference/annotation_gspace_image.html">annotation_gspace_image()</a></code> stretches each
@@ -271,9 +272,9 @@ below keep them with <code>stretch = NULL</code> (see
 <h2 id="the-pixel-budget">The pixel budget<a class="anchor" aria-label="anchor" href="#the-pixel-budget"></a>
 </h2>
 <p>The <code><a href="../reference/GraphSpace-image.html">gs_image_maxpixels()</a></code> function also sets the budget
-for the display image. A smaller budget makes lighter objects at the
-cost of detail; <code>Inf</code> disables downsampling, so the whole
-window is read into memory.</p>
+for the canvas image. A smaller budget makes lighter objects at the cost
+of detail; <code>Inf</code> disables downsampling, so the whole window
+is read into memory.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Set a smaller pixel budget</span></span>
 <span><span class="va">gs_small</span> <span class="op">&lt;-</span> <span class="va">gs</span></span>
@@ -298,7 +299,7 @@ window is read into memory.</p>
 <span></span>
 <span><span class="va">p1</span> <span class="op">+</span> <span class="va">p2</span></span></code></pre></div>
 <p><img src="images-disk_files/figure-html/Large-image-7-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
-<p>The budget limits the display image only; the source image keeps its
+<p>The budget limits the canvas image only; the source image keeps its
 full resolution on disk. Note that a figure has its own resolution,
 typically 600 to 700 pixels across: budgets beyond what the figure can
 show make no visible difference; the default budget leaves room for
@@ -307,13 +308,13 @@ larger figures and exports.</p>
 <div class="section level2">
 <h2 id="zooming-in">Zooming in<a class="anchor" aria-label="anchor" href="#zooming-in"></a>
 </h2>
-<p><code><a href="../reference/GraphSpace-transform.html">cropGraphSpace()</a></code> works on the display image: it is fast,
-but zooming enlarges the display pixels. Normalizing the cropped graph
-again rebuilds the display image from the source image, now over the
+<p><code><a href="../reference/GraphSpace-transform.html">cropGraphSpace()</a></code> works on the canvas image: it is fast,
+but zooming enlarges the displayed pixels. Normalizing the cropped graph
+again rebuilds the canvas image from the source image, now over the
 smaller window around the remaining nodes, and within the same
 budget.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Crop the display image, with the default pixel budget</span></span>
+<code class="sourceCode R"><span><span class="co"># Crop the canvas image, with the default pixel budget</span></span>
 <span><span class="va">gs_norm_crop</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/GraphSpace-transform.html">cropGraphSpace</a></span><span class="op">(</span><span class="va">gs_norm</span>, </span>
 <span>  xmin <span class="op">=</span> <span class="fl">0.3</span>, xmax <span class="op">=</span> <span class="fl">0.7</span>,</span>
 <span>  ymin <span class="op">=</span> <span class="fl">0.4</span>, ymax <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span>
@@ -321,7 +322,7 @@ budget.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="fu"><a href="../reference/GraphSpace-image.html">gs_image</a></span><span class="op">(</span><span class="va">gs_norm_crop</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 801 801   3</span></span>
 <span></span>
-<span><span class="co"># Crop the display image, with the small pixel budget</span></span>
+<span><span class="co"># Crop the canvas image, with the small pixel budget</span></span>
 <span><span class="va">gs_small_crop</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/GraphSpace-transform.html">cropGraphSpace</a></span><span class="op">(</span><span class="va">gs_small</span>, </span>
 <span>  xmin <span class="op">=</span> <span class="fl">0.3</span>, xmax <span class="op">=</span> <span class="fl">0.7</span>,</span>
 <span>  ymin <span class="op">=</span> <span class="fl">0.4</span>, ymax <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span>
@@ -344,13 +345,16 @@ budget.</p>
 <span><span class="va">p1</span> <span class="op">+</span> <span class="va">p2</span></span></code></pre></div>
 <p><img src="images-disk_files/figure-html/Large-image-9-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Normalize again: the display image is rebuilt from the source image</span></span>
+<code class="sourceCode R"><span><span class="co"># Normalize again: the canvas image is rebuilt from the source image</span></span>
+<span></span>
+<span><span class="co"># With the default pixel budget</span></span>
 <span><span class="va">gs_norm_crop</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/normalizeGraphSpace-methods.html">normalizeGraphSpace</a></span><span class="op">(</span><span class="va">gs_norm_crop</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Normalizing node coordinates to image space...</span></span>
 <span><span class="co">#&gt; Flipping y-coordinates over image center...</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="fu"><a href="../reference/GraphSpace-image.html">gs_image</a></span><span class="op">(</span><span class="va">gs_norm_crop</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 602 602   3</span></span>
 <span></span>
+<span><span class="co"># With the small pixel budget</span></span>
 <span><span class="va">gs_small_crop</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/normalizeGraphSpace-methods.html">normalizeGraphSpace</a></span><span class="op">(</span><span class="va">gs_small_crop</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Normalizing node coordinates to image space...</span></span>
 <span><span class="co">#&gt; Flipping y-coordinates over image center...</span></span>
@@ -371,7 +375,7 @@ budget.</p>
 <span></span>
 <span><span class="va">p1</span> <span class="op">+</span> <span class="va">p2</span></span></code></pre></div>
 <p><img src="images-disk_files/figure-html/Large-image-11-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
-<p>The rebuilt display images cover only the cropped region, so the same
+<p>The rebuilt canvas images cover only the cropped region, so the same
 budget now gives finer detail, most visibly with the small budget.</p>
 </div>
 <div class="section level2">
@@ -379,7 +383,7 @@ budget now gives finer detail, most visibly with the small budget.</p>
 </h2>
 <p>After normalization, <code><a href="../reference/GraphSpace-transform.html">rotateGraphSpace()</a></code>,
 <code><a href="../reference/GraphSpace-transform.html">flipGraphSpace()</a></code> and <code><a href="../reference/GraphSpace-transform.html">transposeGraphSpace()</a></code> act
-on the display image, so they stay fast for any source image. Before
+on the canvas image, so they stay fast for any source image. Before
 normalization, or with <code>persist = TRUE</code>, they act on the
 source image itself and persist through re-normalization; for large
 images, this rewrites the whole image, so it is best kept for
@@ -404,7 +408,7 @@ applied to the window only, so the source image is never rewritten.</p>
 selects the channels shown as red, green and blue with
 <code>rgb_channels</code>. By default, it also stretches the values of
 each channel to increase contrast (<code>stretch = "lin"</code>); the
-stretch is computed on the display image, so colors can vary with the
+stretch is computed on the canvas image, so colors can vary with the
 budget and the window.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gs_norm</span><span class="op">)</span> <span class="op">+</span></span>

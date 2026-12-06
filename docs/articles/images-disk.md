@@ -24,14 +24,14 @@ an image in two forms (see
 - **Source image**: the image as set by `gs_image<-`. A `SpatRaster`
   from the *terra* package is stored as it is, so an image read from a
   file stays on disk.
-- **Display image**: built from the source image by
-  [`normalizeGraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/normalizeGraphSpace-methods.md).
-  It covers the region around the nodes and is downsampled to a pixel
-  budget, ready to plot.
+- **Canvas image**: built from the source image by
+  [`normalizeGraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/normalizeGraphSpace-methods.md)
+  for display. It covers the region around the nodes and is downsampled
+  to a pixel budget, ready to plot.
 
 [`normalizeGraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/normalizeGraphSpace-methods.md)
 reads from the source image, and only the window it needs. Plotting and
-the transformations of a normalized graph work on the display image.
+the transformations of a normalized graph work on the canvas image.
 
 ## A large image on disk
 
@@ -95,7 +95,7 @@ terra::inMemory(img)
 #> [1] FALSE
 ```
 
-## Source and display images
+## Source and canvas images
 
 As in the introductory tutorial (see [*mapping
 images*](https://sysbiolab.github.io/RGraphSpace/articles/mapping-images.md)),
@@ -119,10 +119,10 @@ gs_image(gs) <- img
 ```
 
 [`normalizeGraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/normalizeGraphSpace-methods.md)
-builds the display image from the window around the nodes. With about
-8.5 million pixels in that window, it is downsampled to the default
-budget of 4 million pixels. The source image is kept in the `@image`
-slot, and the display image in `@canvas`.
+builds the canvas image from the window around the nodes. With about 8.5
+million pixels in that window, it is downsampled to the default budget
+of 4 million pixels. The source image is kept in the `@image` slot, and
+the canvas image in `@canvas`.
 
 ``` r
 
@@ -137,17 +137,17 @@ terra::inMemory(gs_norm@image)
 dim(gs_norm@image)
 #> [1] 3480 2440    3
 
-# The display image is in memory, ready to plot
+# The canvas image is in memory, ready to plot
 terra::inMemory(gs_norm@canvas)
 #> [1] TRUE
 dim(gs_norm@canvas)
 #> [1] 2000 2000    3
 
-# gs_image() returns the display image after normalization
+# gs_image() returns the canvas image after normalization
 dim(gs_image(gs_norm))
 #> [1] 2000 2000    3
 
-# Default pixel budget, which caps the display image size
+# Default pixel budget, which caps the canvas image size
 gs_image_maxpixels(gs_norm)
 #> [1] 4e+06
 ```
@@ -173,7 +173,7 @@ ggplot(gs_norm) +
 
 The
 [`gs_image_maxpixels()`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-image.md)
-function also sets the budget for the display image. A smaller budget
+function also sets the budget for the canvas image. A smaller budget
 makes lighter objects at the cost of detail; `Inf` disables
 downsampling, so the whole window is read into memory.
 
@@ -208,23 +208,23 @@ p1 + p2
 
 ![](images-disk_files/figure-html/Large-image-7-1.png)
 
-The budget limits the display image only; the source image keeps its
-full resolution on disk. Note that a figure has its own resolution,
-typically 600 to 700 pixels across: budgets beyond what the figure can
-show make no visible difference; the default budget leaves room for
-larger figures and exports.
+The budget limits the canvas image only; the source image keeps its full
+resolution on disk. Note that a figure has its own resolution, typically
+600 to 700 pixels across: budgets beyond what the figure can show make
+no visible difference; the default budget leaves room for larger figures
+and exports.
 
 ## Zooming in
 
 [`cropGraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-transform.md)
-works on the display image: it is fast, but zooming enlarges the display
-pixels. Normalizing the cropped graph again rebuilds the display image
-from the source image, now over the smaller window around the remaining
-nodes, and within the same budget.
+works on the canvas image: it is fast, but zooming enlarges the
+displayed pixels. Normalizing the cropped graph again rebuilds the
+canvas image from the source image, now over the smaller window around
+the remaining nodes, and within the same budget.
 
 ``` r
 
-# Crop the display image, with the default pixel budget
+# Crop the canvas image, with the default pixel budget
 gs_norm_crop <- cropGraphSpace(gs_norm, 
   xmin = 0.3, xmax = 0.7,
   ymin = 0.4, ymax = 0.8)
@@ -232,7 +232,7 @@ gs_norm_crop <- cropGraphSpace(gs_norm,
 dim(gs_image(gs_norm_crop))
 #> [1] 801 801   3
 
-# Crop the display image, with the small pixel budget
+# Crop the canvas image, with the small pixel budget
 gs_small_crop <- cropGraphSpace(gs_small, 
   xmin = 0.3, xmax = 0.7,
   ymin = 0.4, ymax = 0.8)
@@ -262,13 +262,16 @@ p1 + p2
 
 ``` r
 
-# Normalize again: the display image is rebuilt from the source image
+# Normalize again: the canvas image is rebuilt from the source image
+
+# With the default pixel budget
 gs_norm_crop <- normalizeGraphSpace(gs_norm_crop)
 #> Normalizing node coordinates to image space...
 #> Flipping y-coordinates over image center...
 dim(gs_image(gs_norm_crop))
 #> [1] 602 602   3
 
+# With the small pixel budget
 gs_small_crop <- normalizeGraphSpace(gs_small_crop)
 #> Normalizing node coordinates to image space...
 #> Flipping y-coordinates over image center...
@@ -295,7 +298,7 @@ p1 + p2
 
 ![](images-disk_files/figure-html/Large-image-11-1.png)
 
-The rebuilt display images cover only the cropped region, so the same
+The rebuilt canvas images cover only the cropped region, so the same
 budget now gives finer detail, most visibly with the small budget.
 
 ## Transformations
@@ -305,7 +308,7 @@ After normalization,
 [`flipGraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-transform.md)
 and
 [`transposeGraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-transform.md)
-act on the display image, so they stay fast for any source image. Before
+act on the canvas image, so they stay fast for any source image. Before
 normalization, or with `persist = TRUE`, they act on the source image
 itself and persist through re-normalization; for large images, this
 rewrites the whole image, so it is best kept for corrections the source
@@ -338,7 +341,7 @@ For multichannel images,
 [`annotation_gspace_image()`](https://sysbiolab.github.io/RGraphSpace/reference/annotation_gspace_image.md)
 selects the channels shown as red, green and blue with `rgb_channels`.
 By default, it also stretches the values of each channel to increase
-contrast (`stretch = "lin"`); the stretch is computed on the display
+contrast (`stretch = "lin"`); the stretch is computed on the canvas
 image, so colors can vary with the budget and the window.
 
 ``` r

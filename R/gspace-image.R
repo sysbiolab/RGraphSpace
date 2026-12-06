@@ -4,8 +4,8 @@
 #'
 #' @description
 #' \code{gs_image()} returns the image shown behind the graph, and
-#' \code{gs_image<-} sets the source image. \code{gs_image_maxpixels()} gets
-#' or sets a pixel budget for \code{SpatRaster} images.
+#' \code{gs_image<-} sets the image. \code{gs_image_maxpixels()} gets or
+#' sets a pixel budget for large \code{SpatRaster} images.
 #'
 #' @param x A \linkS4class{GraphSpace} object.
 #' @param value For \code{gs_image<-}: a \code{raster}, a numeric matrix, or
@@ -14,22 +14,27 @@
 #' disables downsampling.
 #' 
 #' @details
+#' \code{gs_image<-} accepts a \code{raster} or a numeric matrix; numeric
+#' matrices are rescaled to \eqn{[0, 1]} when needed and converted to a
+#' \code{raster}. When the object is normalized to image space
+#' (see \code{\link{normalizeGraphSpace}}), \code{gs_image()}
+#' returns the region around the nodes, aligned with their positions.
+#' Setting a new image on an object normalized to image space denormalizes
+#' it, since its node positions derive from the previous image.
+#' 
+#' For large images, \code{gs_image<-} also accepts a \code{SpatRaster},
+#' which is stored as it is, so an image read from a file stays on disk.
 #' A \linkS4class{GraphSpace} object keeps its image in two forms:
 #' \itemize{
-#'   \item \strong{Source image}, as set by \code{gs_image<-}. Numeric
-#'   matrices are rescaled to \eqn{[0, 1]} when needed and converted to a
-#'   \code{raster}; \code{SpatRaster} objects are stored as they are.
-#'   \item \strong{Display image}, built from the source image when the
-#'   object is normalized to image space
-#'   (\code{normalizeGraphSpace(image.space = TRUE)}): the region around
-#'   the nodes, aligned with their positions.
+#'   \item \strong{Source image}, as set by \code{gs_image<-}.
+#'   \item \strong{Canvas image}, built from the source image for display
+#'   when the object is normalized to image space: the region around the
+#'   nodes, aligned with their positions.
 #' }
 #' 
-#' \code{gs_image()} returns the display image when available, otherwise
-#' the source image. Setting a new image on an object normalized to image
-#' space denormalizes it, since its display image and node positions derive
-#' from the previous image.
-#'
+#' \code{gs_image()} returns the canvas image when available, otherwise
+#' the source image.
+#' 
 #' \code{gs_image_maxpixels()} limits the size of \code{SpatRaster} images:
 #' when an image is normalized or plotted, it is downsampled to about that
 #' many pixels. Other images are used at full resolution. The default is
@@ -52,7 +57,7 @@
 #' gs <- gs_image_toy
 #' dim(gs_image(gs))
 #'
-#' # Normalized to image space, gs_image() returns the display image
+#' # Normalized to image space, gs_image() returns the canvas image
 #' gs <- normalizeGraphSpace(gs, image.space = TRUE)
 #' dim(gs_image(gs))
 #'
@@ -81,7 +86,7 @@ setMethod("gs_image", "GraphSpaceInterface", function(x) {
   
   .check_outdated_gs(x, c("image", "canvas"), type = "abort")
   
-  # NOTE: returns the display CANVAS (materialized window via .get_canvas),
+  # NOTE: returns the CANVAS (materialized window via .get_canvas),
   # not @image. The `gs_image<-` setter writes @image -- getter/setter are
   # intentionally asymmetric: the "image" a caller sees is the rendered canvas
   .get_canvas(x)
@@ -95,7 +100,7 @@ setReplaceMethod("gs_image", "GraphSpaceInterface", function(x, value) {
   .check_outdated_gs(x, c("image", "canvas"), type = "abort")
   
   # Lazy image: a terra SpatRaster is stored as-is;
-  # The display canvas is built from it during normalizeGraphSpace().
+  # The canvas is built from it during normalizeGraphSpace().
   if (is.raster(value) || inherits(value, "SpatRaster")) {
     x@image <- value
   } else if(is.matrix(value)){

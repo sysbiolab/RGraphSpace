@@ -6,10 +6,10 @@
     }
   };
 </script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><script src="../extra.js"></script><meta property="og:title" content="Get or set the image of a GraphSpace object — GraphSpace-image"><meta name="description" content="gs_image() returns the image shown behind the graph, and
-gs_image&amp;lt;- sets the source image. gs_image_maxpixels() gets
-or sets a pixel budget for SpatRaster images."><meta property="og:description" content="gs_image() returns the image shown behind the graph, and
-gs_image&amp;lt;- sets the source image. gs_image_maxpixels() gets
-or sets a pixel budget for SpatRaster images."><style>
+gs_image&amp;lt;- sets the image. gs_image_maxpixels() gets or
+sets a pixel budget for large SpatRaster images."><meta property="og:description" content="gs_image() returns the image shown behind the graph, and
+gs_image&amp;lt;- sets the image. gs_image_maxpixels() gets or
+sets a pixel budget for large SpatRaster images."><style>
   .contents h1, .page-header h1 {
     font-size: 2.2rem !important;
     font-weight: 700 !important;
@@ -94,8 +94,8 @@ or sets a pixel budget for SpatRaster images."><style>
 
     <div class="ref-description section level2">
     <p><code>gs_image()</code> returns the image shown behind the graph, and
-<code>gs_image&lt;-</code> sets the source image. <code>gs_image_maxpixels()</code> gets
-or sets a pixel budget for <code>SpatRaster</code> images.</p>
+<code>gs_image&lt;-</code> sets the image. <code>gs_image_maxpixels()</code> gets or
+sets a pixel budget for large <code>SpatRaster</code> images.</p>
     </div>
 
     <div class="section level2">
@@ -136,17 +136,21 @@ the updated <a href="GraphSpace-class.html">GraphSpace</a> object.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>A <a href="GraphSpace-class.html">GraphSpace</a> object keeps its image in two forms:</p><ul><li><p><strong>Source image</strong>, as set by <code>gs_image&lt;-</code>. Numeric
+    <p><code>gs_image&lt;-</code> accepts a <code>raster</code> or a numeric matrix; numeric
 matrices are rescaled to \([0, 1]\) when needed and converted to a
-<code>raster</code>; <code>SpatRaster</code> objects are stored as they are.</p></li>
-<li><p><strong>Display image</strong>, built from the source image when the
-object is normalized to image space
-(<code>normalizeGraphSpace(image.space = TRUE)</code>): the region around
-the nodes, aligned with their positions.</p></li>
-</ul><p><code>gs_image()</code> returns the display image when available, otherwise
-the source image. Setting a new image on an object normalized to image
-space denormalizes it, since its display image and node positions derive
-from the previous image.</p>
+<code>raster</code>. When the object is normalized to image space
+(see <code><a href="normalizeGraphSpace-methods.html">normalizeGraphSpace</a></code>), <code>gs_image()</code>
+returns the region around the nodes, aligned with their positions.
+Setting a new image on an object normalized to image space denormalizes
+it, since its node positions derive from the previous image.</p>
+<p>For large images, <code>gs_image&lt;-</code> also accepts a <code>SpatRaster</code>,
+which is stored as it is, so an image read from a file stays on disk.
+A <a href="GraphSpace-class.html">GraphSpace</a> object keeps its image in two forms:</p><ul><li><p><strong>Source image</strong>, as set by <code>gs_image&lt;-</code>.</p></li>
+<li><p><strong>Canvas image</strong>, built from the source image for display
+when the object is normalized to image space: the region around the
+nodes, aligned with their positions.</p></li>
+</ul><p><code>gs_image()</code> returns the canvas image when available, otherwise
+the source image.</p>
 <p><code>gs_image_maxpixels()</code> limits the size of <code>SpatRaster</code> images:
 when an image is normalized or plotted, it is downsampled to about that
 many pixels. Other images are used at full resolution. The default is
@@ -168,7 +172,7 @@ many pixels. Other images are used at full resolution. The default is
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="fu">gs_image</span><span class="op">(</span><span class="va">gs</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 640 680</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Normalized to image space, gs_image() returns the display image</span></span></span>
+<span class="r-in"><span><span class="co"># Normalized to image space, gs_image() returns the canvas image</span></span></span>
 <span class="r-in"><span><span class="va">gs</span> <span class="op">&lt;-</span> <span class="fu"><a href="normalizeGraphSpace-methods.html">normalizeGraphSpace</a></span><span class="op">(</span><span class="va">gs</span>, image.space <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Normalizing node coordinates to image space...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Flipping y-coordinates over image center...</span>

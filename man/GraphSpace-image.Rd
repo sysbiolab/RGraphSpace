@@ -35,25 +35,30 @@ the updated \linkS4class{GraphSpace} object.
 }
 \description{
 \code{gs_image()} returns the image shown behind the graph, and
-\code{gs_image<-} sets the source image. \code{gs_image_maxpixels()} gets
-or sets a pixel budget for \code{SpatRaster} images.
+\code{gs_image<-} sets the image. \code{gs_image_maxpixels()} gets or
+sets a pixel budget for large \code{SpatRaster} images.
 }
 \details{
+\code{gs_image<-} accepts a \code{raster} or a numeric matrix; numeric
+matrices are rescaled to \eqn{[0, 1]} when needed and converted to a
+\code{raster}. When the object is normalized to image space
+(see \code{\link{normalizeGraphSpace}}), \code{gs_image()}
+returns the region around the nodes, aligned with their positions.
+Setting a new image on an object normalized to image space denormalizes
+it, since its node positions derive from the previous image.
+
+For large images, \code{gs_image<-} also accepts a \code{SpatRaster},
+which is stored as it is, so an image read from a file stays on disk.
 A \linkS4class{GraphSpace} object keeps its image in two forms:
 \itemize{
-\item \strong{Source image}, as set by \code{gs_image<-}. Numeric
-matrices are rescaled to \eqn{[0, 1]} when needed and converted to a
-\code{raster}; \code{SpatRaster} objects are stored as they are.
-\item \strong{Display image}, built from the source image when the
-object is normalized to image space
-(\code{normalizeGraphSpace(image.space = TRUE)}): the region around
-the nodes, aligned with their positions.
+\item \strong{Source image}, as set by \code{gs_image<-}.
+\item \strong{Canvas image}, built from the source image for display
+when the object is normalized to image space: the region around the
+nodes, aligned with their positions.
 }
 
-\code{gs_image()} returns the display image when available, otherwise
-the source image. Setting a new image on an object normalized to image
-space denormalizes it, since its display image and node positions derive
-from the previous image.
+\code{gs_image()} returns the canvas image when available, otherwise
+the source image.
 
 \code{gs_image_maxpixels()} limits the size of \code{SpatRaster} images:
 when an image is normalized or plotted, it is downsampled to about that
@@ -68,7 +73,7 @@ data("gs_image_toy", package = "RGraphSpace")
 gs <- gs_image_toy
 dim(gs_image(gs))
 
-# Normalized to image space, gs_image() returns the display image
+# Normalized to image space, gs_image() returns the canvas image
 gs <- normalizeGraphSpace(gs, image.space = TRUE)
 dim(gs_image(gs))
 

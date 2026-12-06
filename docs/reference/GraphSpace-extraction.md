@@ -9,10 +9,10 @@ accessor works with payloads only.
 ## Usage
 
 ``` r
-# S4 method for class 'GraphSpace,ANY,ANY'
+# S4 method for class 'GraphSpace'
 x[[i, j, ...]]
 
-# S4 method for class 'GraphSpace,ANY,ANY'
+# S4 method for class 'GraphSpace'
 x[[i, j, ...]] <- value
 
 # S4 method for class 'GraphSpace'
