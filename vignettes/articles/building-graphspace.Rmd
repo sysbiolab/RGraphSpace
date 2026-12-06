@@ -28,7 +28,7 @@ knitr::opts_chunk$set(
 
 ```{r Check required version, eval=TRUE, message=FALSE}
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.8"){
+if (packageVersion("RGraphSpace") < "1.5.9"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -46,7 +46,7 @@ library("ggplot2")
 library("tidygraph")
 ```
 
-```{r Quick start - 1, eval=TRUE, message=TRUE}
+```{r Quick-start-1, eval=TRUE, message=TRUE}
 # Load the bundled toy igraph object
 data("gtoy1", package = "RGraphSpace")
 
@@ -56,7 +56,7 @@ plotGraphSpace(gtoy1, node.labels = TRUE)
 
 Next, we build this toy `igraph` from scratch to demonstrate the vertex and edge attributes that *RGraphSpace* parses automatically. This shows exactly what the package expects as input. We use `igraph`'s `make_star()` function with `V()` and `E()` to assign attributes. *RGraphSpace* requires that every vertex carries `x`, `y`, and `name` attributes.
 
-```{r Toy igraph - 1, eval=TRUE, message=TRUE}
+```{r Toy-igraph-1, eval=TRUE, message=TRUE}
 # Make a 'toy' igraph with 5 nodes and 4 edges;
 # ..either a directed or undirected graph
 gtoy1 <- make_star(5, mode = "out")
@@ -78,20 +78,20 @@ V(gtoy1)$y <- c(0, 0,  2, -4,  0)
 V(gtoy1)$name <- paste0("n", 1:5)
 ```
 
-```{r Toy igraph - 2, eval=TRUE, message=FALSE}
+```{r Toy-igraph-2, eval=TRUE, message=FALSE}
 # Plot the reconstructed 'gtoy1' using RGraphSpace
 plotGraphSpace(gtoy1, node.labels = TRUE)
 ```
 
 The same graph can be supplied as a *tidygraph* object; every *RGraphSpace* entry point accepts it through the same interface.
 
-```{r Toy igraph - 3, eval=TRUE, message=FALSE}
+```{r Toy-igraph-3, eval=TRUE, message=FALSE}
 # Same toy graph, as tidygraph
 gr <- as_tbl_graph(gtoy1)
 gr
 ```
 
-```{r Toy igraph - 4, eval=TRUE, message=FALSE}
+```{r Toy-igraph-4, eval=TRUE, message=FALSE}
 plotGraphSpace(gr, node.labels = TRUE)
 ```
 
@@ -111,7 +111,7 @@ Next, we list all vertex and edge attributes that can be passed to *RGraphSpace*
 
 ## Vertex attributes
 
-```{r Node attributes, eval=TRUE, message=FALSE}
+```{r Node-attributes, eval=TRUE, message=FALSE}
 # Node fill color (Hexadecimal or color name)
 V(gtoy1)$nodeFillColor <- c("red", "#00ad39", "grey80", "lightblue", "cyan")
 
@@ -145,7 +145,7 @@ V(gtoy1)$nodeLabelColor <- "black"
 
 ## Edge attributes
 
-```{r Edge attributes - 1, eval=TRUE, message=FALSE}
+```{r Edge-attributes-1, eval=TRUE, message=FALSE}
 # Edge color (Hexadecimal or color name)
 E(gtoy1)$edgeColor <- c("red","green","blue","black")
 
@@ -165,7 +165,7 @@ Note: `edgeLineColor` is deprecated as of version 1.4.3 and replaced by `edgeCol
 
 **Arrowhead in directed graphs**: By default, an arrow will be drawn for each edge according to its left-to-right orientation in the edge list (*e.g.* `A -> B`).
 
-```{r Edge attributes - 2, eval=TRUE, message=FALSE}
+```{r Edge-attributes-2, eval=TRUE, message=FALSE}
 # Arrowhead types in directed graphs
 ## Integer or character code:
 ## 0 = "---", 1 = "-->", -1 = "--|"
@@ -174,7 +174,7 @@ E(gtoy1)$arrowType <- 1
 
 **Arrowhead in undirected graphs**: By default, no arrow will be drawn for undirected graphs. However, arrowheads may be assigned according to the coding below.
 
-```{r Edge attributes - 3, eval=TRUE, message=FALSE}
+```{r Edge-attributes-3, eval=TRUE, message=FALSE}
 # Arrowhead types in undirected graphs
 ## Integer or character code:
 ##  0 = "---"
@@ -189,7 +189,7 @@ E(gtoy1_undir)$arrowType <- 1
 
 ... and plot the fully attributed `gtoy1` object.
  
-```{r A shortcut for RGraphSpace, eval=TRUE, message=FALSE}
+```{r A-shortcut-for-RGraphSpace, eval=TRUE, message=FALSE}
 # Plot the fully attributed 'gtoy1'
 plotGraphSpace(gtoy1, node.labels = TRUE)
 ```
@@ -204,7 +204,7 @@ plotGraphSpace(gtoy1, node.labels = TRUE)
 
 Alternatively, an `igraph` can be converted to a `GraphSpace` object and passed directly to *ggplot2* geoms. This gives full access to the *ggplot2* layer system for combining graph elements with other plot types.
 
-```{r Using geoms - 1, eval=TRUE, message=TRUE}
+```{r Using-geoms-1, eval=TRUE, message=TRUE}
 # Load the toy graph used in the previous example
 data("gtoy1", package = "RGraphSpace")
 
@@ -219,7 +219,7 @@ gs
 
 `normalizeGraphSpace()` maps all vertex coordinates to a `[0, 1]` unit interval. This step is handled automatically when passing an `igraph` to `plotGraphSpace()`; when building a plot layer by layer, it must be called explicitly.
 
-```{r Using geoms - 2, eval=TRUE, message=FALSE}
+```{r Using-geoms-2, eval=TRUE, message=FALSE}
 # Build a layered ggplot2 graph
 # geom_edgespace() draws edges; geom_nodespace() draws nodes
 # aes(label = nodeLabel) maps the 'nodeLabel' vertex attribute to node labels
@@ -237,14 +237,14 @@ For detailed integration with the *ggplot2* ecosystem and other spatial packages
 
 **Level 1 — Direct plot from an `igraph`**: The simplest call requires no intermediate objects. Use this for quick inspection or when no *ggplot2* customization is needed.
 
-```{r Entry point 1, eval=FALSE}
+```{r Entry-point-1, eval=FALSE}
 # The simplest call
 plotGraphSpace(gtoy1, node.labels = TRUE)
 ```
 
 **Level 2 — Layered plot via `geom_graphspace()`**: Convert the `igraph` to a `GraphSpace` object first, then pass it to *ggplot2*. `geom_graphspace()` adds node and edge layers in a single call and gives full access to *ggplot2* themes, scales, and annotations.
 
-```{r Entry point 2, eval=FALSE}
+```{r Entry-point-2, eval=FALSE}
 # Adds node and edge layers in a single call
 gs <- GraphSpace(gtoy1)
 ggplot(gs) +
@@ -253,7 +253,7 @@ ggplot(gs) +
 
 **Level 3 — Independent node and edge layers**: Use `geom_nodespace()` and `geom_edgespace()` directly when node and edge layers require separate aesthetic mappings or independent scale control.
 
-```{r Entry point 3, eval=FALSE}
+```{r Entry-point-3, eval=FALSE}
 # Set some variables
 V(gtoy1)$node_var <- runif(vcount(gtoy1))
 E(gtoy1)$edge_var <- runif(ecount(gtoy1))

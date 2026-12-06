@@ -1,6 +1,6 @@
 # Working with nested geometries and high-resolution images
 
-**Packages**: RGraphSpace 1.5.8.2; RGraphSpaceExperiment 0.1.2
+**Packages**: RGraphSpace 1.5.9; RGraphSpaceExperiment 0.1.2
 
 \
 
@@ -55,11 +55,15 @@ are installed.
 ``` r
 
 # Check versions
-if (packageVersion("RGraphSpace") < "1.5.8"){
+if (packageVersion("RGraphSpace") < "1.5.9"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
 if (!requireNamespace("RGraphSpaceExperiment", quietly = TRUE)){
+  remotes::install_github("sysbiolab/RGraphSpaceExperiment")
+}
+if (packageVersion("RGraphSpaceExperiment") < "0.1.2"){
+  message("Need to update 'RGraphSpaceExperiment' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpaceExperiment")
 }
 ```
@@ -588,9 +592,9 @@ px_per_um
     #> 
     #> other attached packages:
     #> [1] patchwork_1.3.2                 terra_1.9-60                   
-    #> [3] sf_1.1-3                        SpatialFeatureExperiment_1.14.0
-    #> [5] RGraphSpaceExperiment_0.1.2     RGraphSpace_1.5.8.2            
-    #> [7] ggplot2_4.0.4                  
+    #> [3] sf_1.1-4                        SpatialFeatureExperiment_1.15.1
+    #> [5] RGraphSpaceExperiment_0.1.2     RGraphSpace_1.5.9              
+    #> [7] ggplot2_4.0.5                  
     #> 
     #> loaded via a namespace (and not attached):
     #>   [1] RColorBrewer_1.1-3          rstudioapi_0.19.0          
@@ -600,11 +604,11 @@ px_per_um
     #>   [9] farver_2.1.2                rmarkdown_2.32             
     #>  [11] fs_2.1.0                    ragg_1.5.2                 
     #>  [13] vctrs_0.7.3                 spdep_1.4-3                
-    #>  [15] DelayedMatrixStats_1.34.0   RCurl_1.98-1.20            
+    #>  [15] DelayedMatrixStats_1.36.0   RCurl_1.98-1.20            
     #>  [17] htmltools_0.5.9             S4Arrays_1.14.0            
-    #>  [19] BiocNeighbors_2.6.0         Rhdf5lib_2.0.0             
+    #>  [19] BiocNeighbors_2.8.0         Rhdf5lib_2.2.0             
     #>  [21] s2_1.1.13                   SparseArray_1.13.5         
-    #>  [23] rhdf5_2.56.1                LearnBayes_2.15.2          
+    #>  [23] rhdf5_2.58.0                LearnBayes_2.15.2          
     #>  [25] sass_0.5.0                  spData_2.3.5               
     #>  [27] KernSmooth_2.23-27          bslib_0.12.0               
     #>  [29] htmlwidgets_1.6.4           desc_1.4.3                 
@@ -614,49 +618,49 @@ px_per_um
     #>  [37] pkgconfig_2.0.3             Matrix_1.7-6               
     #>  [39] R6_2.6.1                    fastmap_1.2.0              
     #>  [41] MatrixGenerics_1.26.0       digest_0.6.39              
-    #>  [43] S4Vectors_0.52.0            dqrng_0.4.1                
+    #>  [43] S4Vectors_0.52.1            dqrng_0.4.1                
     #>  [45] textshaping_1.1.0           GenomicRanges_1.66.0       
-    #>  [47] beachmat_2.28.0             spatialreg_1.4-3           
+    #>  [47] beachmat_2.30.0             spatialreg_1.4-3           
     #>  [49] abind_1.4-8                 compiler_4.6.2             
     #>  [51] proxy_0.4-29                withr_3.0.3                
-    #>  [53] backports_1.5.1             S7_1.0.0                   
-    #>  [55] tiff_0.1-12                 BiocParallel_1.46.0        
-    #>  [57] DBI_1.3.0                   HDF5Array_1.40.0           
+    #>  [53] backports_1.5.1             S7_1.0.1                   
+    #>  [55] tiff_0.1-12                 BiocParallel_1.48.0        
+    #>  [57] DBI_1.4.0                   HDF5Array_1.41.6           
     #>  [59] R.utils_2.13.0              MASS_7.3-66                
     #>  [61] DelayedArray_0.40.0         rjson_0.2.23               
     #>  [63] classInt_0.4-11             tools_4.6.2                
     #>  [65] units_1.0-1                 vipor_0.4.7                
     #>  [67] otel_0.3.0                  beeswarm_0.4.0             
     #>  [69] R.oo_1.27.1                 glue_1.8.1                 
-    #>  [71] h5mread_1.4.1               nlme_3.1-172               
-    #>  [73] EBImage_4.54.0              rhdf5filters_1.24.1        
+    #>  [71] h5mread_1.5.7               nlme_3.1-172               
+    #>  [73] EBImage_4.56.0              rhdf5filters_1.26.0        
     #>  [75] grid_4.6.2                  generics_0.1.4             
     #>  [77] gtable_0.3.6                R.methodsS3_1.8.2          
     #>  [79] class_7.3-24                tidyr_1.3.2                
     #>  [81] data.table_1.18.6.1         tidygraph_1.3.1            
     #>  [83] sp_2.2-4                    XVector_0.54.0             
-    #>  [85] BiocGenerics_0.60.0         pillar_1.11.1              
-    #>  [87] limma_3.68.5                splines_4.6.2              
+    #>  [85] BiocGenerics_0.60.1         pillar_1.11.1              
+    #>  [87] limma_4.0.0                 splines_4.6.2              
     #>  [89] dplyr_1.2.1                 lattice_0.23-1             
     #>  [91] survival_3.8-13             deldir_2.0-4               
     #>  [93] tidyselect_1.2.1            SingleCellExperiment_1.36.0
-    #>  [95] locfit_1.5-9.12             scuttle_1.22.0             
+    #>  [95] locfit_1.5-9.12             scuttle_1.24.0             
     #>  [97] sfheaders_0.4.5             knitr_1.52                 
     #>  [99] IRanges_2.48.0              Seqinfo_1.4.0              
-    #> [101] edgeR_4.10.7                SummarizedExperiment_1.44.0
-    #> [103] stats4_4.6.2                xfun_0.62                  
-    #> [105] Biobase_2.74.0              statmod_1.5.2              
-    #> [107] DropletUtils_1.32.1         matrixStats_1.5.0          
+    #> [101] edgeR_5.0.0                 SummarizedExperiment_1.44.0
+    #> [103] stats4_4.6.2                xfun_0.63                  
+    #> [105] Biobase_2.74.1              statmod_1.5.2              
+    #> [107] DropletUtils_1.34.0         matrixStats_1.5.0          
     #> [109] fftwtools_0.9-11            yaml_2.3.12                
     #> [111] boot_1.3-32                 evaluate_1.0.5             
     #> [113] codetools_0.2-20            tibble_3.3.1               
-    #> [115] cli_3.6.6                   systemfonts_1.3.4          
+    #> [115] cli_3.6.6                   systemfonts_1.3.5          
     #> [117] jquerylib_0.1.4             dichromat_2.0-1            
     #> [119] Rcpp_1.1.2                  zeallot_0.2.0              
     #> [121] coda_0.19-4.1               png_0.1-9                  
     #> [123] ggrastr_1.0.3               parallel_4.6.2             
     #> [125] pkgdown_2.2.1               jpeg_0.1-11                
-    #> [127] marginaleffects_1.0.0       sparseMatrixStats_1.24.0   
+    #> [127] marginaleffects_1.0.0       sparseMatrixStats_1.26.0   
     #> [129] bitops_1.1-0                SpatialExperiment_1.24.0   
     #> [131] mvtnorm_1.5-0               scales_1.4.0               
     #> [133] e1071_1.7-17                purrr_1.2.2                

@@ -1,7 +1,7 @@
 # Getting started with RGraphSpace
 
 \
-**Package**: RGraphSpace 1.5.8.2
+**Package**: RGraphSpace 1.5.9
 
 ## Overview
 
@@ -127,7 +127,7 @@ which assigns coordinates internally.
 set.seed(42)
 GraphSpace(gtoy1, layout = igraph::layout_with_fr(gtoy1))
 #> A GraphSpace-class object for:
-#> IGRAPH 5a06432 DN-- 5 4 -- 
+#> IGRAPH f626854 DN-- 5 4 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c)
 #> + node spatial boundaries: raw graph
@@ -385,15 +385,14 @@ Vignettes illustrating how *RGraphSpace* can be used in combination with
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] tidygraph_1.3.1     igraph_2.3.4        RGraphSpace_1.5.8.2
-    #> [4] ggplot2_4.0.4      
+    #> [1] tidygraph_1.3.1   igraph_2.3.4      RGraphSpace_1.5.9 ggplot2_4.0.5    
     #> 
     #> loaded via a namespace (and not attached):
     #>  [1] utf8_1.2.6         sass_0.5.0         generics_0.1.4     tidyr_1.3.2       
     #>  [5] class_7.3-24       KernSmooth_2.23-27 lattice_0.23-1     digest_0.6.39     
     #>  [9] magrittr_2.0.5     evaluate_1.0.5     grid_4.6.2         RColorBrewer_1.1-3
     #> [13] fastmap_1.2.0      jsonlite_2.0.0     Matrix_1.7-6       e1071_1.7-17      
-    #> [17] ggrastr_1.0.3      DBI_1.3.0          purrr_1.2.2        scales_1.4.0      
+    #> [17] ggrastr_1.0.3      DBI_1.4.0          purrr_1.2.2        scales_1.4.0      
     #> [21] textshaping_1.1.0  jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0       
     #> [25] units_1.0-1        withr_3.0.3        cachem_1.1.0       yaml_2.3.12       
     #> [29] otel_0.3.0         ggbeeswarm_0.7.3   tools_4.6.2        dplyr_1.2.1       
@@ -401,10 +400,10 @@ Vignettes illustrating how *RGraphSpace* can be used in combination with
     #> [37] lifecycle_1.0.5    fs_2.1.0           htmlwidgets_1.6.4  vipor_0.4.7       
     #> [41] ragg_1.5.2         pkgconfig_2.0.3    beeswarm_0.4.0     desc_1.4.3        
     #> [45] pkgdown_2.2.1      pillar_1.11.1      bslib_0.12.0       gtable_0.3.6      
-    #> [49] Rcpp_1.1.2         glue_1.8.1         sf_1.1-3           systemfonts_1.3.4 
-    #> [53] xfun_0.62          tibble_3.3.1       tidyselect_1.2.1   rstudioapi_0.19.0 
+    #> [49] Rcpp_1.1.2         glue_1.8.1         sf_1.1-4           systemfonts_1.3.5 
+    #> [53] xfun_0.63          tibble_3.3.1       tidyselect_1.2.1   rstudioapi_0.19.0 
     #> [57] knitr_1.52         dichromat_2.0-1    farver_2.1.2       htmltools_0.5.9   
-    #> [61] rmarkdown_2.32     compiler_4.6.2     S7_1.0.0
+    #> [61] rmarkdown_2.32     compiler_4.6.2     S7_1.0.1
 
 ## References
 

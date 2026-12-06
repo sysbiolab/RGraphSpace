@@ -761,16 +761,10 @@ setReplaceMethod("gs_set_edges", "GraphSpaceInterface",
   if (nrow(value) == 0L) return(value)
   
   #--- parallel edges (against existing graph)
-  is_parallel <- vapply(seq_len(nrow(value)), function(i) {
-    n1 <- value$from[i]
-    n2 <- value$to[i]
-    if (is_dir) {
-      igraph::get_edge_ids(g, vp = c(n1, n2), error = FALSE) > 0L
-    } else {
-      igraph::get_edge_ids(
-        g, vp = c(n1, n2), directed = FALSE, error = FALSE) > 0L
-    }
-  }, logical(1L))
+  # get_edge_ids() returns the id of each existing edge, or 0 if none
+  vp <- as.vector(rbind(value$from, value$to))
+  is_parallel <- igraph::get_edge_ids(g, vp = vp,
+    directed = is_dir, error = FALSE) > 0L
   
   if (any(is_parallel)) {
     ms <- .gs_preview(paste0(value$from[is_parallel], " -> ", value$to[is_parallel]))

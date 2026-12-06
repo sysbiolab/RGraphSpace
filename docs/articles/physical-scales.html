@@ -45,7 +45,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.8.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,12 +65,13 @@
     <li><a class="dropdown-item" href="../articles/scales-and-offsets.html">Scales and offsets</a></li>
     <li><a class="dropdown-item" href="../articles/curved-edges.html">Curved edges and loops</a></li>
     <li><a class="dropdown-item" href="../articles/geometries.html">Using sf geometries</a></li>
-    <li><a class="dropdown-item" href="../articles/graphspace-accessors.html">GraphSpace accessors</a></li>
     <li><a class="dropdown-item" href="../articles/edge-glyphs.html">Edge glyphs</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
     <li><a class="dropdown-item" href="../articles/mapping-images.html">Mapping graphs to images</a></li>
     <li><a class="dropdown-item" href="../articles/physical-scales.html">Metric scales and scale bars</a></li>
+    <li><a class="dropdown-item" href="../articles/graphspace-accessors.html">GraphSpace accessors</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
+    <li><a class="dropdown-item" href="../articles/large-images.html">Working with Large Images</a></li>
     <li><a class="dropdown-item" href="../articles/interoperability.html">Interoperability: ggraph &amp; sf</a></li>
     <li><a class="dropdown-item" href="../articles/interactive.html">Interactive visualization</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -108,7 +109,7 @@
                         <h4 data-toc-skip class="author">Sysbiolab
 Team</h4>
             
-            <h4 data-toc-skip class="date">2026-12-03</h4>
+            <h4 data-toc-skip class="date">2026-12-05</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sysbiolab/RGraphSpace/blob/HEAD/vignettes/articles/physical-scales.Rmd" class="external-link"><code>vignettes/articles/physical-scales.Rmd</code></a></small>
       <div class="d-none name"><code>physical-scales.Rmd</code></div>
@@ -117,10 +118,10 @@ Team</h4>
     
     
 <p><br></p>
-<p><strong>Package</strong>: RGraphSpace 1.5.8.2</p>
+<p><strong>Package</strong>: RGraphSpace 1.5.9</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Check required version</span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"RGraphSpace"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="st">"1.5.8"</span><span class="op">)</span><span class="op">{</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"RGraphSpace"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="st">"1.5.9"</span><span class="op">)</span><span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"Need to update 'RGraphSpace' for this vignette"</span><span class="op">)</span></span>
 <span>  <span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"sysbiolab/RGraphSpace"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
@@ -296,7 +297,7 @@ with the cropped region.</p>
 <span><span class="co"># shrinks to the cropped area</span></span>
 <span><span class="fu"><a href="../reference/GraphSpace-unit.html">gs_coords_extent</a></span><span class="op">(</span><span class="va">gs_crop</span>, unit <span class="op">=</span> <span class="st">"um"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  width height </span></span>
-<span><span class="co">#&gt;     94     94</span></span>
+<span><span class="co">#&gt;   94.5   94.5</span></span>
 <span></span>
 <span><span class="co"># Raw width and height in micrometers,</span></span>
 <span><span class="co"># the span of the remaining nodes</span></span>
@@ -321,7 +322,7 @@ in a readable unit.</p>
 <span>  <span class="fu"><a href="../reference/geom_edgespace.html">geom_edgespace</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/geom_nodespace.html">geom_nodespace</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/annotation_gspace_scalebar.html">annotation_gspace_scalebar</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_gspace.html">theme_gspace_coords</a></span><span class="op">(</span>is_norm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="physical-scales_files/figure-html/Displaying%20a%20scale%20bar%20-%201-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
+<p><img src="physical-scales_files/figure-html/Displaying-a-scale-bar-1-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
 <p>The bar follows the plotted object. After cropping, the plot covers a
 smaller physical area, and the automatic scale bar adapts by choosing a
 shorter round length:</p>
@@ -341,7 +342,7 @@ shorter round length:</p>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Cropped"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">p1</span> <span class="op">+</span> <span class="va">p2</span></span></code></pre></div>
-<p><img src="physical-scales_files/figure-html/Displaying%20a%20scale%20bar%20-%202-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
+<p><img src="physical-scales_files/figure-html/Displaying-a-scale-bar-2-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
 <p>Both bars span a similar part of their plots, but represent different
 lengths: the cropped plot spans <code>94</code> micrometers, against
 <code>188</code> before cropping.</p>
@@ -364,7 +365,7 @@ conventions.</p>
 <span>    position <span class="op">=</span> <span class="st">"bottomright"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_gspace.html">theme_gspace_coords</a></span><span class="op">(</span>is_norm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">p</span></span></code></pre></div>
-<p><img src="physical-scales_files/figure-html/Displaying%20a%20scale%20bar%20-%203-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
+<p><img src="physical-scales_files/figure-html/Displaying-a-scale-bar-3-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
 </div>
 </div>
 <div class="section level2">
@@ -429,15 +430,15 @@ for an example, including when to use
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] patchwork_1.3.2     units_1.0-1         igraph_2.3.4       </span></span>
-<span><span class="co">#&gt; [4] RGraphSpace_1.5.8.2 ggplot2_4.0.4      </span></span>
+<span><span class="co">#&gt; [1] patchwork_1.3.2   units_1.0-1       igraph_2.3.4      RGraphSpace_1.5.9</span></span>
+<span><span class="co">#&gt; [5] ggplot2_4.0.5    </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] sass_0.5.0         generics_0.1.4     tidyr_1.3.2        class_7.3-24      </span></span>
 <span><span class="co">#&gt;  [5] KernSmooth_2.23-27 lattice_0.23-1     digest_0.6.39      magrittr_2.0.5    </span></span>
 <span><span class="co">#&gt;  [9] evaluate_1.0.5     grid_4.6.2         RColorBrewer_1.1-3 fastmap_1.2.0     </span></span>
 <span><span class="co">#&gt; [13] jsonlite_2.0.0     Matrix_1.7-6       e1071_1.7-17       ggrastr_1.0.3     </span></span>
-<span><span class="co">#&gt; [17] DBI_1.3.0          purrr_1.2.2        scales_1.4.0       textshaping_1.1.0 </span></span>
+<span><span class="co">#&gt; [17] DBI_1.4.0          purrr_1.2.2        scales_1.4.0       textshaping_1.1.0 </span></span>
 <span><span class="co">#&gt; [21] jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0        tidygraph_1.3.1   </span></span>
 <span><span class="co">#&gt; [25] withr_3.0.3        cachem_1.1.0       yaml_2.3.12        otel_0.3.0        </span></span>
 <span><span class="co">#&gt; [29] ggbeeswarm_0.7.3   tools_4.6.2        dplyr_1.2.1        vctrs_0.7.3       </span></span>
@@ -445,10 +446,10 @@ for an example, including when to use
 <span><span class="co">#&gt; [37] fs_2.1.0           htmlwidgets_1.6.4  vipor_0.4.7        ragg_1.5.2        </span></span>
 <span><span class="co">#&gt; [41] pkgconfig_2.0.3    beeswarm_0.4.0     desc_1.4.3         pkgdown_2.2.1     </span></span>
 <span><span class="co">#&gt; [45] pillar_1.11.1      bslib_0.12.0       gtable_0.3.6       glue_1.8.1        </span></span>
-<span><span class="co">#&gt; [49] Rcpp_1.1.2         sf_1.1-3           systemfonts_1.3.4  xfun_0.62         </span></span>
+<span><span class="co">#&gt; [49] Rcpp_1.1.2         sf_1.1-4           systemfonts_1.3.5  xfun_0.63         </span></span>
 <span><span class="co">#&gt; [53] tibble_3.3.1       tidyselect_1.2.1   rstudioapi_0.19.0  knitr_1.52        </span></span>
 <span><span class="co">#&gt; [57] dichromat_2.0-1    farver_2.1.2       htmltools_0.5.9    rmarkdown_2.32    </span></span>
-<span><span class="co">#&gt; [61] compiler_4.6.2     S7_1.0.0</span></span></code></pre>
+<span><span class="co">#&gt; [61] compiler_4.6.2     S7_1.0.1</span></span></code></pre>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

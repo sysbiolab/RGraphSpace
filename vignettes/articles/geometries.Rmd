@@ -28,7 +28,7 @@ knitr::opts_chunk$set(
 
 ```{r Check required version, eval=TRUE, message=FALSE}
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.8"){
+if (packageVersion("RGraphSpace") < "1.5.9"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -54,7 +54,7 @@ library("sf")
 library("patchwork")
 ```
 
-```{r Geometry - 1, eval=TRUE, message=FALSE}
+```{r Geometry-1, eval=TRUE, message=FALSE}
 # Make a toy graph
 gtoy_star <- make_star(20, mode="out")
 
@@ -69,7 +69,7 @@ gs_star$nodeSize <- seq(1, gs_vcount(gs_star) )
 gs_star <- normalizeGraphSpace(gs_star)
 ```
 
-```{r Geometry - 2, eval=TRUE, message=FALSE}
+```{r Geometry-2, eval=TRUE, message=FALSE}
 # Plot with ggplot2 and RGraphSpace geoms
 ggplot(gs_star) + 
   geom_edgespace() +
@@ -81,7 +81,7 @@ ggplot(gs_star) +
 
 Next, we build a set of decorative `sf` shapes, unrelated to the graph, with no inherent size or position of their own.
 
-```{r Geometry - 3, eval=TRUE, message=FALSE}
+```{r Geometry-3, eval=TRUE, message=FALSE}
 # Make some decorative shapes
 shapes20 <- c( sfshape_ngons(n = 10, sides = 3:7), 
   sfshape_stars(n = 10, points = 3:7) )
@@ -97,7 +97,7 @@ ggplot(shapes20) + geom_sf() +
 
 We attach the geometries to the graph through the `gs_geometry()` accessor, and then use `fitGeometry()` to fit each shape to its corresponding node.
 
-```{r Geometry - 4, eval=TRUE, message=FALSE}
+```{r Geometry-4, eval=TRUE, message=FALSE}
 # Attach the decorative shapes to the graph nodes
 gs_geometry(gs_star, "geometry") <- shapes20
 
@@ -107,7 +107,7 @@ gs_star <- fitGeometry(gs_star)
 
 The geometries are now aligned with their nodes; positions follow the node coordinates, and sizes match the node sizes.
 
-```{r Geometry - 5, eval=TRUE, message=FALSE}
+```{r Geometry-5, eval=TRUE, message=FALSE}
 # Plot nodes and fitted geometries
 ggplot(gs_star) + 
   geom_edgespace() +
@@ -135,7 +135,7 @@ Consider a scenario in which a tissue sample is both imaged and sampled: the sam
 
 The following example illustrates this scenario: nodes and geometries correspond in relative position but differ in scale. Node sizes are reset to a flat value and a scale factor is applied to node coordinates, so nodes and shapes no longer match in size or position.
 
-```{r Geometry - 6, eval=TRUE, message=FALSE, out.width="100%"}
+```{r Geometry-6, eval=TRUE, message=FALSE, out.width="100%"}
 gs_star2 <- gs_star
 
 # Reset nodeSize to a flat value, 
@@ -168,7 +168,7 @@ p1 + p2
 
 Next, we try `fitGeometry(..., use_node_size = FALSE)`, fitting each shape to its node without resizing. Since we reset `nodeSize` to a flat value, sizing to it would be meaningless, so only position can be recovered.
 
-```{r Geometry - 7, eval=TRUE, message=FALSE}
+```{r Geometry-7, eval=TRUE, message=FALSE}
 # Fit shapes to node positions, not sizes
 gs_star2_fit <- fitGeometry(gs_star2, use_node_size = FALSE)
 
@@ -182,7 +182,7 @@ ggplot(gs_star2_fit) +
 
 Next, we use `normalizeGraphSpace(..., norm.geometry = TRUE)`, which normalizes the nodes and then calls `normalizeGeometry()` on the geometry. Unlike `fitGeometry()`, this recovers scale from the geometry itself: it fits a linear relationship between the geometry's centroids and the node coordinates, bringing both into one common space.
 
-```{r Geometry - 8, eval=TRUE, message=FALSE}
+```{r Geometry-8, eval=TRUE, message=FALSE}
 # Normalize node coordinates and geometries
 gs_star2_norm <- normalizeGraphSpace(gs_star2, norm.geometry = TRUE)
 

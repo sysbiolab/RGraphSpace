@@ -237,13 +237,17 @@ setMethod("transposeGraphSpace", "GraphSpaceInterface",
   nodes <- gs@nodes
   canvas <- gs@canvas
   
-  # Compute image crop indices
+  # Nodes are kept by the crop box as given, independent of the display size
+  keep <- nodes$x >= xmin & nodes$x <= xmax & nodes$y >= ymin & nodes$y <= ymax
+  
+  # Compute image crop indices, rounded outwards so the cut covers the box
   nrow_mat <- nrow(canvas)
   ncol_mat <- ncol(canvas)
-  col_s <- max(1L, ceiling(xmin * ncol_mat))
-  col_e <- min(ncol_mat, floor(xmax * ncol_mat))
-  row_s <- max(1L, ceiling((1 - ymax) * nrow_mat))
-  row_e <- min(nrow_mat, floor((1 - ymin) * nrow_mat))
+  col_s <- max(1L, floor(xmin * ncol_mat) + 1L)
+  col_e <- min(ncol_mat, ceiling(xmax * ncol_mat))
+  row_s <- max(1L, floor((1 - ymax) * nrow_mat) + 1L)
+  row_e <- min(nrow_mat, ceiling((1 - ymin) * nrow_mat))
+  
   d <- c(row_e - row_s + 1L, col_e - col_s + 1L)
   
   # Reverse pixel-center encoding to recover 1-based pixel indices, then 
@@ -263,9 +267,7 @@ setMethod("transposeGraphSpace", "GraphSpaceInterface",
     c(fx(0), fy(0)))
   
   # Crop nodes
-  cx <- nodes$x >= 0 & nodes$x <= 1
-  cy <- nodes$y >= 0 & nodes$y <= 1
-  nodes <- nodes[which(cx & cy), ]
+  nodes <- nodes[which(keep), ]
   
   # Crop image
   if (inherits(canvas, "SpatRaster")) {

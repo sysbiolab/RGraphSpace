@@ -1,7 +1,7 @@
 # Interoperability with 'ggraph' and 'sf'
 
 \
-**Package**: RGraphSpace 1.5.8.2
+**Package**: RGraphSpace 1.5.9
 
 ## Overview
 
@@ -28,7 +28,7 @@ are installed.
 ``` r
 
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.8"){
+if (packageVersion("RGraphSpace") < "1.5.9"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -220,7 +220,7 @@ p <- ggplot(gs_m) +
 p
 ```
 
-![](interoperability_files/figure-html/Projected%20coordinates-1.png)
+![](interoperability_files/figure-html/Projected-coordinates-1.png)
 
 The scale bar shows the nominal scale of the projection; since
 projections distort distances, it is approximate over large areas. For
@@ -254,19 +254,18 @@ computes the scale from the projection.
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #>  [1] units_1.0-1         geometry_0.5.2      maps_3.4.4         
-    #>  [4] sf_1.1-3            ggraph_2.2.2        dplyr_1.2.1        
-    #>  [7] tidygraph_1.3.1     igraph_2.3.4        RGraphSpace_1.5.8.2
-    #> [10] ggplot2_4.0.4      
+    #>  [1] units_1.0-1       geometry_0.5.2    maps_3.4.4        sf_1.1-4         
+    #>  [5] ggraph_2.2.2      dplyr_1.2.1       tidygraph_1.3.1   igraph_2.3.4     
+    #>  [9] RGraphSpace_1.5.9 ggplot2_4.0.5    
     #> 
     #> loaded via a namespace (and not attached):
-    #>  [1] gtable_0.3.6       beeswarm_0.4.0     xfun_0.62          bslib_0.12.0      
+    #>  [1] gtable_0.3.6       beeswarm_0.4.0     xfun_0.63          bslib_0.12.0      
     #>  [5] htmlwidgets_1.6.4  ggrepel_0.9.8      lattice_0.23-1     vctrs_0.7.3       
     #>  [9] tools_4.6.2        generics_0.1.4     tibble_3.3.1       proxy_0.4-29      
     #> [13] pkgconfig_2.0.3    Matrix_1.7-6       KernSmooth_2.23-27 RColorBrewer_1.1-3
-    #> [17] S7_1.0.0           desc_1.4.3         lifecycle_1.0.5    compiler_4.6.2    
+    #> [17] S7_1.0.1           desc_1.4.3         lifecycle_1.0.5    compiler_4.6.2    
     #> [21] farver_2.1.2       textshaping_1.1.0  ggforce_0.6.0      fontawesome_0.5.3 
-    #> [25] graphlayouts_1.2.5 vipor_0.4.7        htmltools_0.5.9    class_7.3-24      
+    #> [25] graphlayouts_1.3.0 vipor_0.4.7        htmltools_0.5.9    class_7.3-24      
     #> [29] sass_0.5.0         yaml_2.3.12        pillar_1.11.1      pkgdown_2.2.1     
     #> [33] jquerylib_0.1.4    tidyr_1.3.2        MASS_7.3-66        classInt_0.4-11   
     #> [37] cachem_1.1.0       viridis_0.6.5      abind_1.4-8        tidyselect_1.2.1  
@@ -276,8 +275,8 @@ computes the scale from the projection.
     #> [53] scales_1.4.0       ggbeeswarm_0.7.3   rmarkdown_2.32     otel_0.3.0        
     #> [57] gridExtra_2.3.1    ragg_1.5.2         memoise_2.0.1      evaluate_1.0.5    
     #> [61] knitr_1.52         ggrastr_1.0.3      viridisLite_0.4.3  rlang_1.3.0       
-    #> [65] Rcpp_1.1.2         glue_1.8.1         DBI_1.3.0          tweenr_2.0.3      
-    #> [69] rstudioapi_0.19.0  jsonlite_2.0.0     R6_2.6.1           systemfonts_1.3.4 
+    #> [65] Rcpp_1.1.2         glue_1.8.1         DBI_1.4.0          tweenr_2.0.3      
+    #> [69] rstudioapi_0.19.0  jsonlite_2.0.0     R6_2.6.1           systemfonts_1.3.5 
     #> [73] fs_2.1.0
 
 ## References

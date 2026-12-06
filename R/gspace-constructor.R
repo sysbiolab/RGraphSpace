@@ -298,9 +298,8 @@
 .get_is_multiple <- function(vertex1, vertex2){
   lo <- pmin(vertex1, vertex2)
   hi <- pmax(vertex1, vertex2)
-  key <- paste(lo, hi, sep = "_")
-  group_size <- table(key)
-  as.logical(group_size[key] > 1)
+  key <- lo * (max(hi, 0) + 1) + hi
+  duplicated(key) | duplicated(key, fromLast = TRUE)
 }
 
 #-------------------------------------------------------------------------------
@@ -312,17 +311,17 @@
 .get_curve_weight <- function(vertex1, vertex2, is_directed){
   
   n <- length(vertex1)
-  weight <- numeric(n)
+  weight <- rep(1, n)
   
   is_loop <- vertex1 == vertex2
   lo <- pmin(vertex1, vertex2)
   hi <- pmax(vertex1, vertex2)
-  key <- paste(lo, hi, sep = "_")
+  key <- lo * (max(hi, 0) + 1) + hi
   
-  # split() builds the full key -> row-index map in one pass (hash-based,
-  # O(e) average), avoiding the O(e^2) worst case of calling which(key == k)
-  # inside a loop over unique pairs. The loop body is otherwise unchanged.
-  idx_by_key <- split(seq_len(n), key)
+  # Single edges keep weight 1; only groups of parallel edges or loops
+  # sharing the same pair are fanned out
+  in_group <- duplicated(key) | duplicated(key, fromLast = TRUE)
+  idx_by_key <- split(which(in_group), key[in_group])
   
   for (idx in idx_by_key) {
     if (is_loop[idx[1]]) {

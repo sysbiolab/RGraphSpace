@@ -45,7 +45,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.8.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,12 +65,13 @@
     <li><a class="dropdown-item" href="../articles/scales-and-offsets.html">Scales and offsets</a></li>
     <li><a class="dropdown-item" href="../articles/curved-edges.html">Curved edges and loops</a></li>
     <li><a class="dropdown-item" href="../articles/geometries.html">Using sf geometries</a></li>
-    <li><a class="dropdown-item" href="../articles/graphspace-accessors.html">GraphSpace accessors</a></li>
     <li><a class="dropdown-item" href="../articles/edge-glyphs.html">Edge glyphs</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
     <li><a class="dropdown-item" href="../articles/mapping-images.html">Mapping graphs to images</a></li>
     <li><a class="dropdown-item" href="../articles/physical-scales.html">Metric scales and scale bars</a></li>
+    <li><a class="dropdown-item" href="../articles/graphspace-accessors.html">GraphSpace accessors</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
+    <li><a class="dropdown-item" href="../articles/large-images.html">Working with Large Images</a></li>
     <li><a class="dropdown-item" href="../articles/interoperability.html">Interoperability: ggraph &amp; sf</a></li>
     <li><a class="dropdown-item" href="../articles/interactive.html">Interactive visualization</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -108,7 +109,7 @@
                         <h4 data-toc-skip class="author">Sysbiolab
 Team</h4>
             
-            <h4 data-toc-skip class="date">2026-12-03</h4>
+            <h4 data-toc-skip class="date">2026-12-05</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sysbiolab/RGraphSpace/blob/HEAD/vignettes/articles/customizing-aesthetics.Rmd" class="external-link"><code>vignettes/articles/customizing-aesthetics.Rmd</code></a></small>
       <div class="d-none name"><code>customizing-aesthetics.Rmd</code></div>
@@ -117,10 +118,10 @@ Team</h4>
     
     
 <p><br></p>
-<p><strong>Package</strong>: RGraphSpace 1.5.8.2</p>
+<p><strong>Package</strong>: RGraphSpace 1.5.9</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Check required version</span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"RGraphSpace"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="st">"1.5.8"</span><span class="op">)</span><span class="op">{</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"RGraphSpace"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="st">"1.5.9"</span><span class="op">)</span><span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"Need to update 'RGraphSpace' for this vignette"</span><span class="op">)</span></span>
 <span>  <span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"sysbiolab/RGraphSpace"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
@@ -203,7 +204,7 @@ variables of different types to demonstrate how <em>RGraphSpace</em>
 <span></span>
 <span><span class="va">gs</span></span>
 <span><span class="co">#&gt; A GraphSpace-class object for:</span></span>
-<span><span class="co">#&gt; IGRAPH 0fc1939 UN-- 90 329 -- </span></span>
+<span><span class="co">#&gt; IGRAPH ae3ed26 UN-- 90 329 -- </span></span>
 <span><span class="co">#&gt; + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span></span>
 <span><span class="co">#&gt; | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),</span></span>
 <span><span class="co">#&gt; | arrowType (e/c), edge_var (e/n)</span></span>
@@ -224,7 +225,7 @@ mapping.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="../reference/geom_graphspace.html">geom_graphspace</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>aspect.ratio <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
-<p><img src="customizing-aesthetics_files/figure-html/Plot%20identity%20values-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
+<p><img src="customizing-aesthetics_files/figure-html/Plot-identity-values-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
 <p>The trade-off of this approach is that all attributes reflect the
 original data directly, but no legend is accessible. This is because
 identity scales bypass the legend-building process of <em>ggplot2</em>.
@@ -246,7 +247,7 @@ control of node and edge layers.</p>
 <span>  <span class="fu"><a href="../reference/geom_nodespace.html">geom_nodespace</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">node_group</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"grey"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_viridis.html" class="external-link">scale_fill_viridis_d</a></span><span class="op">(</span>option <span class="op">=</span> <span class="st">"viridis"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_gspace.html">theme_gspace_coords</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="customizing-aesthetics_files/figure-html/Map%20aesthetics%20to%20categorical%20variables-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
+<p><img src="customizing-aesthetics_files/figure-html/Map-aesthetics-to-categorical-variables-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="mapping-numeric-variables">Mapping numeric variables<a class="anchor" aria-label="anchor" href="#mapping-numeric-variables"></a>
@@ -261,7 +262,7 @@ control of node and edge layers.</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_colour_continuous.html" class="external-link">scale_colour_continuous</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cyan"</span>,<span class="st">"blue"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_colour_continuous.html" class="external-link">scale_fill_continuous</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"white"</span>,<span class="st">"purple"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_gspace.html">theme_gspace_coords</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="customizing-aesthetics_files/figure-html/Map%20aesthetics%20to%20numeric%20variables-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
+<p><img src="customizing-aesthetics_files/figure-html/Map-aesthetics-to-numeric-variables-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="using-separate-colour-scales">Using separate colour scales<a class="anchor" aria-label="anchor" href="#using-separate-colour-scales"></a>
@@ -284,7 +285,7 @@ example:</p>
 <span>    stroke <span class="op">=</span> <span class="fl">2</span>, fill <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_colour_continuous.html" class="external-link">scale_colour_continuous</a></span><span class="op">(</span>palette <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"white"</span>,<span class="st">"purple"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_gspace.html">theme_gspace_coords</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="customizing-aesthetics_files/figure-html/Map%20aesthetics%20to%20separate%20colour%20scales-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
+<p><img src="customizing-aesthetics_files/figure-html/Map-aesthetics-to-separate-colour-scales-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="session-information">Session information<a class="anchor" aria-label="anchor" href="#session-information"></a>
@@ -312,15 +313,14 @@ example:</p>
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] ggnewscale_0.5.2    igraph_2.3.4        RGraphSpace_1.5.8.2</span></span>
-<span><span class="co">#&gt; [4] ggplot2_4.0.4      </span></span>
+<span><span class="co">#&gt; [1] ggnewscale_0.5.2  igraph_2.3.4      RGraphSpace_1.5.9 ggplot2_4.0.5    </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] sass_0.5.0         generics_0.1.4     tidyr_1.3.2        class_7.3-24      </span></span>
 <span><span class="co">#&gt;  [5] KernSmooth_2.23-27 lattice_0.23-1     digest_0.6.39      magrittr_2.0.5    </span></span>
 <span><span class="co">#&gt;  [9] evaluate_1.0.5     grid_4.6.2         RColorBrewer_1.1-3 fastmap_1.2.0     </span></span>
 <span><span class="co">#&gt; [13] jsonlite_2.0.0     Matrix_1.7-6       e1071_1.7-17       ggrastr_1.0.3     </span></span>
-<span><span class="co">#&gt; [17] DBI_1.3.0          purrr_1.2.2        viridisLite_0.4.3  scales_1.4.0      </span></span>
+<span><span class="co">#&gt; [17] DBI_1.4.0          purrr_1.2.2        viridisLite_0.4.3  scales_1.4.0      </span></span>
 <span><span class="co">#&gt; [21] textshaping_1.1.0  jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0       </span></span>
 <span><span class="co">#&gt; [25] units_1.0-1        tidygraph_1.3.1    withr_3.0.3        cachem_1.1.0      </span></span>
 <span><span class="co">#&gt; [29] yaml_2.3.12        otel_0.3.0         ggbeeswarm_0.7.3   tools_4.6.2       </span></span>
@@ -328,11 +328,11 @@ example:</p>
 <span><span class="co">#&gt; [37] classInt_0.4-11    lifecycle_1.0.5    fs_2.1.0           htmlwidgets_1.6.4 </span></span>
 <span><span class="co">#&gt; [41] vipor_0.4.7        ragg_1.5.2         pkgconfig_2.0.3    beeswarm_0.4.0    </span></span>
 <span><span class="co">#&gt; [45] desc_1.4.3         pkgdown_2.2.1      pillar_1.11.1      bslib_0.12.0      </span></span>
-<span><span class="co">#&gt; [49] gtable_0.3.6       Rcpp_1.1.2         glue_1.8.1         sf_1.1-3          </span></span>
-<span><span class="co">#&gt; [53] systemfonts_1.3.4  xfun_0.62          tibble_3.3.1       tidyselect_1.2.1  </span></span>
+<span><span class="co">#&gt; [49] gtable_0.3.6       Rcpp_1.1.2         glue_1.8.1         sf_1.1-4          </span></span>
+<span><span class="co">#&gt; [53] systemfonts_1.3.5  xfun_0.63          tibble_3.3.1       tidyselect_1.2.1  </span></span>
 <span><span class="co">#&gt; [57] rstudioapi_0.19.0  knitr_1.52         dichromat_2.0-1    farver_2.1.2      </span></span>
 <span><span class="co">#&gt; [61] htmltools_0.5.9    labeling_0.4.3     rmarkdown_2.32     compiler_4.6.2    </span></span>
-<span><span class="co">#&gt; [65] S7_1.0.0</span></span></code></pre>
+<span><span class="co">#&gt; [65] S7_1.0.1</span></span></code></pre>
 </div>
 <div class="section level2">
 <h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

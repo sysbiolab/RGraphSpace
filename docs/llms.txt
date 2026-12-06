@@ -159,8 +159,8 @@ The *RGraphSpace* package is distributed under
 
 - [`` `[`( ``*`<GraphSpace>`*`,`*`<ANY>`*`,`*`<ANY>`*`,`*`<ANY>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-subscript.md)
   : Subscript operator for GraphSpace objects
-- [`` `[[`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
-  [`` `[[<-`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
+- [`` `[[`( ``*`<GraphSpace>`*`,`*`<ANY>`*`,`*`<ANY>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
+  [`` `[[<-`( ``*`<GraphSpace>`*`,`*`<ANY>`*`,`*`<ANY>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
   [`` `$`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
   [`` `$<-`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
   : Extraction operators for node attributes and payloads
@@ -369,6 +369,8 @@ The *RGraphSpace* package is distributed under
   visualization](https://sysbiolab.github.io/RGraphSpace/articles/interactive.md):
 - [Interoperability with 'ggraph' and
   'sf'](https://sysbiolab.github.io/RGraphSpace/articles/interoperability.md):
+- [Working with Large
+  Images](https://sysbiolab.github.io/RGraphSpace/articles/large-images.md):
 - [Mapping Graphs to
   Images](https://sysbiolab.github.io/RGraphSpace/articles/mapping-images.md):
 - [Working with nested geometries and high-resolution

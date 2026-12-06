@@ -111,7 +111,7 @@ gs <- normalizeGraphSpace(gs)
 # Node-induced subgraph: keep named nodes, prune dangling edges
 gs[c("n1", "n2", "n3"), ]
 #> A GraphSpace-class object for:
-#> IGRAPH 1c1d065 DNW- 3 2 -- 
+#> IGRAPH 98c1d1b DNW- 3 2 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), weight (e/n)
 #> + node spatial boundaries: normalized to graph space
@@ -121,7 +121,7 @@ gs[c("n1", "n2", "n3"), ]
 # Node-induced subgraph by integer position
 gs[1:4, ]
 #> A GraphSpace-class object for:
-#> IGRAPH 06c9634 DNW- 4 3 -- 
+#> IGRAPH 716db53 DNW- 4 3 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), weight (e/n)
 #> + node spatial boundaries: normalized to graph space
@@ -131,7 +131,7 @@ gs[1:4, ]
 # Node-induced subgraph by pre-evaluated logical mask
 gs[gs$nodeSize > 5, ]
 #> A GraphSpace-class object for:
-#> IGRAPH 30daefa DNW- 5 4 -- 
+#> IGRAPH 2bc6e6e DNW- 5 4 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), weight (e/n)
 #> + node spatial boundaries: normalized to graph space
@@ -141,7 +141,7 @@ gs[gs$nodeSize > 5, ]
 # Edge selection only: keep all nodes
 gs[, 1:3]
 #> A GraphSpace-class object for:
-#> IGRAPH 5560900 DNW- 10 3 -- 
+#> IGRAPH 7544951 DNW- 10 3 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), weight (e/n)
 #> + node spatial boundaries: normalized to graph space
@@ -149,7 +149,7 @@ gs[, 1:3]
 #> | y: [-3, 3] -> [0, 1] (rows)
 gs[, gs_edges(gs)$weight > 0.5]
 #> A GraphSpace-class object for:
-#> IGRAPH 8678e0a DNW- 10 4 -- 
+#> IGRAPH e456cc4 DNW- 10 4 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), weight (e/n)
 #> + node spatial boundaries: normalized to graph space
@@ -161,7 +161,7 @@ gs[, gs_edges(gs)$weight > 0.5]
 # Use gs_subset_edges() for unquoted predicate expressions instead.
 gs[, gs_edges(gs)$name1 == "n1"]
 #> A GraphSpace-class object for:
-#> IGRAPH cfba516 DNW- 10 9 -- 
+#> IGRAPH 9237309 DNW- 10 9 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), weight (e/n)
 #> + node spatial boundaries: normalized to graph space
@@ -169,7 +169,7 @@ gs[, gs_edges(gs)$name1 == "n1"]
 #> | y: [-3, 3] -> [0, 1] (rows)
 gs[, gs_edges(gs)$name1 == "n1" & gs_edges(gs)$name2 == "n2"]
 #> A GraphSpace-class object for:
-#> IGRAPH 491fe2b DNW- 10 1 -- 
+#> IGRAPH 3f46251 DNW- 10 1 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), weight (e/n)
 #> + node spatial boundaries: normalized to graph space
@@ -177,7 +177,7 @@ gs[, gs_edges(gs)$name1 == "n1" & gs_edges(gs)$name2 == "n2"]
 #> | y: [-3, 3] -> [0, 1] (rows)
 gs[, quote(name1 == "n1" & name2 == "n2")]
 #> A GraphSpace-class object for:
-#> IGRAPH 1671f72 DNW- 10 1 -- 
+#> IGRAPH 7e604ba DNW- 10 1 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), weight (e/n)
 #> + node spatial boundaries: normalized to graph space
@@ -187,7 +187,7 @@ gs[, quote(name1 == "n1" & name2 == "n2")]
 # Combined: node filter first, then edge intersection
 gs[c("n1", "n2", "n3"), gs_edges(gs)$weight > 0.5]
 #> A GraphSpace-class object for:
-#> IGRAPH e1de914 DNW- 3 2 -- 
+#> IGRAPH d7ab3db DNW- 3 2 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), weight (e/n)
 #> + node spatial boundaries: normalized to graph space
@@ -195,7 +195,7 @@ gs[c("n1", "n2", "n3"), gs_edges(gs)$weight > 0.5]
 #> | y: [-1, 1] -> [0, 1] (rows)
 gs[c("n1", "n2", "n3"), gs_edges(gs)$name1 == "n1"]
 #> A GraphSpace-class object for:
-#> IGRAPH 440f271 DNW- 3 2 -- 
+#> IGRAPH b054d90 DNW- 3 2 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), weight (e/n)
 #> + node spatial boundaries: normalized to graph space

@@ -28,7 +28,7 @@ knitr::opts_chunk$set(
 
 ```{r Check required version, eval=TRUE, message=FALSE}
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.8"){
+if (packageVersion("RGraphSpace") < "1.5.9"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -42,7 +42,7 @@ Images can be used as spatial references for graphs. When a raster image is prov
 
 We begin with a simple toy example that highlights how graphs and images follow different conventions and need to be transformed into the same coordinate space for layered visualization. This toy illustrates a scenario in which the image registration has already been performed (see *image registration* section), with graph nodes representing image features.
 
-```{r Coordinate conventions - 1, eval=TRUE, message=FALSE}
+```{r Coordinate-conventions-1, eval=TRUE, message=FALSE}
 library("RGraphSpace")
 library("igraph")
 library("ggplot2")
@@ -59,7 +59,7 @@ gs_image_toy
 
 Node coordinates fall within the image's spatial boundaries: nodes range `x:[194, 493]`(cols) and `y:[237, 412]`(rows), while the image spans `x:[1, 680]`(cols) and `y:[1, 640]`(rows), consistent with a common frame of reference. The image is composed of several amorphous shapes and a bluish feature region to which the graph nodes are registered. A red node is included to break visual symmetry, and a corresponding reddish mark in the feature region allows its position to be tracked against the image.
 
-```{r Coordinate conventions - 2, eval=TRUE, message=FALSE, fig.width=6, fig.height=3, out.width="100%"}
+```{r Coordinate-conventions-2, eval=TRUE, message=FALSE, fig.width=6, fig.height=3, out.width="100%"}
 # Plot the un-normalized image
 p1 <- ggplot() +
   annotation_gspace_image(gs_image_toy) +
@@ -81,7 +81,7 @@ When rendered as separate plots, the image spans `[0,1]`, while the graph spans 
 
 Next, `normalizeGraphSpace()` maps node coordinates to image space and converts the source image into a render-ready canvas. By default, it flips node y-coordinates over the image center to match the image's orientation, then crops the image to the graph's extent (plus a margin), so that the resulting canvas is centered on the graph.
 
-```{r Coordinate conventions - 3, eval=TRUE, message=TRUE}
+```{r Coordinate-conventions-3, eval=TRUE, message=TRUE}
 gs_image_toy <- normalizeGraphSpace(gs_image_toy, mar = 0.1)
 
 ggplot(gs_image_toy) +
@@ -94,7 +94,7 @@ The default `mar = 0.1` leaves a margin of `0.1` on each side, so the graph occu
 
 For reference, here is the result when **no** flip is applied to node coordinates:
 
-```{r Coordinate conventions - 4, eval=TRUE, message=TRUE}
+```{r Coordinate-conventions-4, eval=TRUE, message=TRUE}
 gs_image_toy <- normalizeGraphSpace(gs_image_toy, flip.y = FALSE)
 
 ggplot(gs_image_toy) +
@@ -114,7 +114,7 @@ Image registration is a broad field concerned with estimating a spatial transfor
 
 Next, we extract pixel coordinates at a specific intensity quantile from the `volcano` matrix and prepare an `igraph` for *RGraphSpace*.
 
-```{r Mapping images - 1, eval=TRUE, message=FALSE}
+```{r Mapping-images-1, eval=TRUE, message=FALSE}
 library("RGraphSpace")
 library("igraph")
 library("ggplot2")
@@ -143,7 +143,7 @@ igraph::V(gtoy3)$nodeFillColor[bottom_row] <- adjustcolor("red", 0.4)
 
 ## Initialize, normalize, and plot
 
-```{r Mapping images - 2, eval=TRUE, message=TRUE}
+```{r Mapping-images-2, eval=TRUE, message=TRUE}
 # Initialize a GraphSpace object
 gs <- GraphSpace(gtoy3)
 
@@ -159,12 +159,12 @@ gs
 
 Observe that the nodes (open circles) are precisely aligned with the pixels (dark squares) to which they were mapped. In this plot, nodes remain proportional to the viewport regardless of the final output resolution. This behavior is especially critical when the network elements represent image features at specific positions and must stay anchored to those features, avoiding overlap with adjacent, unrelated areas.
 
-```{r Mapping images - 3, eval=TRUE, message=FALSE}
+```{r Mapping-images-3, eval=TRUE, message=FALSE}
 # Render the graph with the raster as background
 plotGraphSpace(gs, add.image = TRUE)
 ```
 
-```{r Mapping images - 4, eval=TRUE, message=FALSE}
+```{r Mapping-images-4, eval=TRUE, message=FALSE}
 # Alternatively, passing to the underlying geoms
 ggplot(gs) +
   annotation_gspace_image(gs) +
@@ -184,7 +184,7 @@ The `normalizeGraphSpace()` function provides five arguments to adjust the align
 
 Note that `flip.y` defaults to `TRUE` when `image.space = TRUE`, since image matrices use a top-down row indexing that is the inverse of the standard graph coordinate system. The panel labelled `flip.y = FALSE` shows what happens when this default correction is suppressed.
 
-```{r Orientation reference, eval=TRUE, message=FALSE, fig.width=12, fig.height=8, out.width="100%"}
+```{r Orientation-reference, eval=TRUE, message=FALSE, fig.width=12, fig.height=8, out.width="100%"}
 library("patchwork")
 
 # Helper: build and render one panel

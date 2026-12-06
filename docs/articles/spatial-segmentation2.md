@@ -1,6 +1,6 @@
 # Spatial-segmented data with RGraphSpaceExperiment
 
-**Packages**: RGraphSpace 1.5.8.2; RGraphSpaceExperiment 0.1.2
+**Packages**: RGraphSpace 1.5.9; RGraphSpaceExperiment 0.1.2
 
 \
 
@@ -63,11 +63,15 @@ are installed.
 ``` r
 
 # Check versions
-if (packageVersion("RGraphSpace") < "1.5.8"){
+if (packageVersion("RGraphSpace") < "1.5.9"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
 if (!requireNamespace("RGraphSpaceExperiment", quietly = TRUE)){
+  remotes::install_github("sysbiolab/RGraphSpaceExperiment")
+}
+if (packageVersion("RGraphSpaceExperiment") < "0.1.2"){
+  message("Need to update 'RGraphSpaceExperiment' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpaceExperiment")
 }
 ```
@@ -653,42 +657,42 @@ gs_coords_unit(gs) <- c(um = metadata(spe)$scalefactors$microns_per_pixel)
     #> [8] base     
     #> 
     #> other attached packages:
-    #>  [1] sf_1.1-3                    SingleR_2.14.2             
-    #>  [3] scrapper_1.6.3              patchwork_1.3.2            
-    #>  [5] VisiumIO_1.8.0              TENxIO_1.14.0              
-    #>  [7] OSTA.data_1.4.0             SpatialExperiment_1.24.0   
+    #>  [1] sf_1.1-4                    SingleR_2.16.0             
+    #>  [3] scrapper_1.8.0              patchwork_1.3.2            
+    #>  [5] VisiumIO_1.10.0             TENxIO_1.16.0              
+    #>  [7] OSTA.data_1.6.0             SpatialExperiment_1.24.0   
     #>  [9] SingleCellExperiment_1.36.0 SummarizedExperiment_1.44.0
-    #> [11] Biobase_2.74.0              GenomicRanges_1.66.0       
+    #> [11] Biobase_2.74.1              GenomicRanges_1.66.0       
     #> [13] Seqinfo_1.4.0               IRanges_2.48.0             
-    #> [15] S4Vectors_0.52.0            BiocGenerics_0.60.0        
+    #> [15] S4Vectors_0.52.1            BiocGenerics_0.60.1        
     #> [17] generics_0.1.4              MatrixGenerics_1.26.0      
     #> [19] matrixStats_1.5.0           RGraphSpaceExperiment_0.1.2
-    #> [21] RGraphSpace_1.5.8.2         ggplot2_4.0.4              
+    #> [21] RGraphSpace_1.5.9           ggplot2_4.0.5              
     #> 
     #> loaded via a namespace (and not attached):
-    #>  [1] DBI_1.3.0            httr2_1.3.0          rlang_1.3.0         
+    #>  [1] DBI_1.4.0            httr2_1.3.0          rlang_1.3.0         
     #>  [4] magrittr_2.0.5       otel_0.3.0           e1071_1.7-17        
-    #>  [7] compiler_4.6.2       RSQLite_3.54.1       systemfonts_1.3.4   
+    #>  [7] compiler_4.6.2       RSQLite_3.54.1       systemfonts_1.3.5   
     #> [10] vctrs_0.7.3          httpcode_0.3.0       pkgconfig_2.0.3     
     #> [13] fastmap_1.2.0        dbplyr_2.6.0         magick_2.9.1        
     #> [16] XVector_0.54.0       fontawesome_0.5.3    rmarkdown_2.32      
     #> [19] tzdb_0.5.0           ggbeeswarm_0.7.3     ragg_1.5.2          
-    #> [22] purrr_1.2.2          bit_4.6.0            xfun_0.62           
-    #> [25] beachmat_2.28.0      cachem_1.1.0         jsonlite_2.0.0      
+    #> [22] purrr_1.2.2          bit_4.6.0            xfun_0.63           
+    #> [25] beachmat_2.30.0      cachem_1.1.0         jsonlite_2.0.0      
     #> [28] blob_1.3.0           DelayedArray_0.40.0  parallel_4.6.2      
     #> [31] R6_2.6.1             bslib_0.12.0         stringi_1.8.9       
     #> [34] RColorBrewer_1.1-3   jquerylib_0.1.4      Rcpp_1.1.2          
-    #> [37] knitr_1.52           readr_2.2.0          BiocBaseUtils_1.14.2
+    #> [37] knitr_1.52           readr_2.2.0          BiocBaseUtils_1.16.0
     #> [40] Matrix_1.7-6         igraph_2.3.4         tidyselect_1.2.1    
     #> [43] rstudioapi_0.19.0    dichromat_2.0-1      abind_1.4-8         
     #> [46] yaml_2.3.12          curl_8.2.0           lattice_0.23-1      
-    #> [49] tibble_3.3.1         withr_3.0.3          S7_1.0.0            
+    #> [49] tibble_3.3.1         withr_3.0.3          S7_1.0.1            
     #> [52] evaluate_1.0.5       ggrastr_1.0.3        desc_1.4.3          
     #> [55] units_1.0-1          proxy_0.4-29         BiocFileCache_3.4.0 
     #> [58] pillar_1.11.1        filelock_1.0.3       KernSmooth_2.23-27  
     #> [61] hms_1.1.4            scales_1.4.0         class_7.3-24        
-    #> [64] glue_1.8.1           tools_4.6.2          BiocIO_1.22.0       
-    #> [67] BiocNeighbors_2.6.0  fs_2.1.0             tidygraph_1.3.1     
+    #> [64] glue_1.8.1           tools_4.6.2          BiocIO_1.24.0       
+    #> [67] BiocNeighbors_2.8.0  fs_2.1.0             tidygraph_1.3.1     
     #> [70] grid_4.6.2           tidyr_1.3.2          beeswarm_0.4.0      
     #> [73] vipor_0.4.7          cli_3.6.6            textshaping_1.1.0   
     #> [76] S4Arrays_1.14.0      dplyr_1.2.1          gtable_0.3.6        

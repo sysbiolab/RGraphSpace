@@ -28,7 +28,7 @@ knitr::opts_chunk$set(
 
 ```{r Check required version, eval=TRUE, message=FALSE}
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.8"){
+if (packageVersion("RGraphSpace") < "1.5.9"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -42,7 +42,7 @@ Node coordinates often have a physical meaning: pixels of a microscopy image, mi
 
 We use the `gs_image_toy` dataset, a *GraphSpace* object whose node coordinates are pixel indices of an embedded image (see the [*Mapping Graphs to Images*](mapping-images.html) tutorial). For this example, we assume that one image pixel corresponds to `0.5` micrometers.
 
-```{r Setting a metric - 1, eval=TRUE, message=FALSE}
+```{r Setting-a-metric-1, eval=TRUE, message=FALSE}
 library("RGraphSpace")
 library("igraph")
 library("ggplot2")
@@ -61,7 +61,7 @@ gs_coords_unit(gs)
 
 The unit is given as a single named number, whose name is the unit symbol, such as `c(um = 1)`, or as a unit symbol alone, such as `"um"`, which is equivalent. Metric units are built in (`"nm"`, `"um"`, `"mm"`, `"cm"`, `"m"` and `"km"`); other length units, such as miles or feet, are handled by the optional *units* package, which also accepts `units` objects as input and output.
 
-```{r Setting a metric - 2, eval=requireNamespace("units", quietly = TRUE), message=FALSE}
+```{r Setting-a-metric-2, eval=requireNamespace("units", quietly = TRUE), message=FALSE}
 # The same unit, as a 'units' object
 gs_coords_unit(gs) <- units::set_units(0.5, "um")
 gs_coords_unit(gs, as_units = TRUE)
@@ -72,7 +72,7 @@ units::set_units(gs_coords_unit(gs, as_units = TRUE), "nm")
 
 With a unit set, `gs_coords_extent()` can also return the physical size of the plotted area: before normalization, the range of the node positions.
 
-```{r Setting a metric - 3, eval=TRUE, message=FALSE}
+```{r Setting-a-metric-3, eval=TRUE, message=FALSE}
 # Width and height in plot coordinate units
 gs_coords_extent(gs)
 
@@ -88,7 +88,7 @@ The nodes span `149.5 x 87.5` micrometers: `299 x 175` plot coordinate units at 
 
 Next, we normalize the graph to the image space. Node coordinates now fall in `[0, 1]`, so one coordinate unit spans the full plotted area rather than a single pixel.
 
-```{r Metric across transformations - 1, eval=TRUE, message=FALSE}
+```{r Metric-across-transformations-1, eval=TRUE, message=FALSE}
 gs <- normalizeGraphSpace(gs, mar = 0.1)
 
 # Normalized width and height in coordinate units
@@ -112,7 +112,7 @@ gs_coords_unit(gs)
 
 With the `unit` argument, `gs_coords()` returns the coordinates in a physical unit, current or raw.
 
-```{r Metric across transformations - 2, eval=TRUE, message=FALSE}
+```{r Metric-across-transformations-2, eval=TRUE, message=FALSE}
 # Extract current coordinates, in normalized units
 xy_norm <- gs_coords(gs)
 
@@ -136,7 +136,7 @@ Positions converted from the current coordinates are measured from the corner of
 
 Cropping zooms into a region of the graph space and rescales it to `[0, 1]`, so the physical size of the plotted area shrinks with the cropped region.
 
-```{r Metric across transformations - 3, eval=TRUE, message=FALSE}
+```{r Metric-across-transformations-3, eval=TRUE, message=FALSE}
 # Crop a region of the graph space around two of the nodes
 gs_crop <- cropGraphSpace(gs, xmin = 0.3, xmax = 0.8, 
   ymin = 0.3, ymax = 0.8)
@@ -160,7 +160,7 @@ gs_coords_extent(gs_crop, raw = TRUE, unit = "um")
 
 `annotation_gspace_scalebar()` adds a horizontal scale bar to a plot, using the unit of the *GraphSpace* object. By default, it chooses a round length of about a fifth of the plot width, labelled in a readable unit.
 
-```{r Displaying a scale bar - 1, eval=TRUE, message=FALSE}
+```{r Displaying-a-scale-bar-1, eval=TRUE, message=FALSE}
 ggplot(gs) +
   annotation_gspace_image(gs) +
   geom_edgespace() + geom_nodespace() +
@@ -170,7 +170,7 @@ ggplot(gs) +
 
 The bar follows the plotted object. After cropping, the plot covers a smaller physical area, and the automatic scale bar adapts by choosing a shorter round length:
 
-```{r Displaying a scale bar - 2, eval=TRUE, message=FALSE, fig.width=8, fig.height=4, out.width="100%"}
+```{r Displaying-a-scale-bar-2, eval=TRUE, message=FALSE, fig.width=8, fig.height=4, out.width="100%"}
 p1 <- ggplot(gs) +
     annotation_gspace_image(gs) +
     geom_edgespace() + geom_nodespace() +
@@ -194,7 +194,7 @@ Both bars span a similar part of their plots, but represent different lengths: t
 
 The bar length can be set explicitly, as a named number or a `units` object, and the label unit with the `unit` argument. Position, colour, and size follow the usual *ggplot2* conventions.
 
-```{r Displaying a scale bar - 3, eval=TRUE, message=FALSE}
+```{r Displaying-a-scale-bar-3, eval=TRUE, message=FALSE}
 p <- ggplot(gs) +
   annotation_gspace_image(gs) +
   geom_edgespace() + geom_nodespace() +

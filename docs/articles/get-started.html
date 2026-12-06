@@ -45,7 +45,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.8.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,12 +65,13 @@
     <li><a class="dropdown-item" href="../articles/scales-and-offsets.html">Scales and offsets</a></li>
     <li><a class="dropdown-item" href="../articles/curved-edges.html">Curved edges and loops</a></li>
     <li><a class="dropdown-item" href="../articles/geometries.html">Using sf geometries</a></li>
-    <li><a class="dropdown-item" href="../articles/graphspace-accessors.html">GraphSpace accessors</a></li>
     <li><a class="dropdown-item" href="../articles/edge-glyphs.html">Edge glyphs</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
     <li><a class="dropdown-item" href="../articles/mapping-images.html">Mapping graphs to images</a></li>
     <li><a class="dropdown-item" href="../articles/physical-scales.html">Metric scales and scale bars</a></li>
+    <li><a class="dropdown-item" href="../articles/graphspace-accessors.html">GraphSpace accessors</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
+    <li><a class="dropdown-item" href="../articles/large-images.html">Working with Large Images</a></li>
     <li><a class="dropdown-item" href="../articles/interoperability.html">Interoperability: ggraph &amp; sf</a></li>
     <li><a class="dropdown-item" href="../articles/interactive.html">Interactive visualization</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -108,7 +109,7 @@
                         <h4 data-toc-skip class="author">Sysbiolab
 Team</h4>
             
-            <h4 data-toc-skip class="date">2026-12-03</h4>
+            <h4 data-toc-skip class="date">2026-12-05</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sysbiolab/RGraphSpace/blob/HEAD/vignettes/articles/get-started.Rmd" class="external-link"><code>vignettes/articles/get-started.Rmd</code></a></small>
       <div class="d-none name"><code>get-started.Rmd</code></div>
@@ -121,7 +122,7 @@ Team</h4>
   text-align: center !important;
 }
 </style>
-<p><br><strong>Package</strong>: RGraphSpace 1.5.8.2</p>
+<p><br><strong>Package</strong>: RGraphSpace 1.5.9</p>
 <div class="section level2">
 <h2 id="introductory-vignettes">Introductory vignettes<a class="anchor" aria-label="anchor" href="#introductory-vignettes"></a>
 </h2>
@@ -191,30 +192,6 @@ examples:</p>
 </div>
 <div class="card bg-transparent m-0 border-0 collapse.show bs4cards-blahblahblah " style="padding: .2rem ; border-width: 0; border-radius: 1rem 1rem 1rem 1rem ;">
 <div class="card-body justify-content-end m-0 p-0" style="visibility: visible; background-color: inherits; border-style:solid; border-color:inherits; border-width:1px; border-radius: 1rem 1rem 0 0 ;">
-<a href="graphspace-accessors.html">
-<h6 class="card-title my-auto px-3 pt-3 pb-3">GraphSpace Accessors</h6>
-</a>
-</div>
-<a href="graphspace-accessors.html" style="color: inherit;">
-<img src="cards/accessors.png" class="card-img-bottom" style="border-style:solid; border-color:inherits; border-width:0 1px 1px 1px; border-radius: 0 0 0 0 ;"></a>
-<div class="card-footer small text-muted px-3 py-auto" style="border-style:solid; border-color:inherits; border-width:0 1px 1px 1px; border-radius: 0 0 1rem 1rem ;">Graph transformations, attribute manipulation and general accessors.</div>
-</div>
-</div>
-</div>
-<hr>
-<div class="mt-5 mb-4">
-
-</div>
-</div>
-<div class="section level2">
-<h2 id="general-applications">General applications<a class="anchor" aria-label="anchor" href="#general-applications"></a>
-</h2>
-<p>These tutorials showcase <em>RGraphSpace</em> for general
-applications:</p>
-<div>
-<div class="row p-0 row-cols-1 row-cols-md-2 row-cols-lg-3" style="margin-left: -.2rem; margin-right: -.2rem; margin-top: 1rem; margin-bottom: 1rem; ">
-<div class="card bg-transparent m-0 border-0 collapse.show bs4cards-blahblahblah " style="padding: .2rem ; border-width: 0; border-radius: 1rem 1rem 1rem 1rem ;">
-<div class="card-body justify-content-end m-0 p-0" style="visibility: visible; background-color: inherits; border-style:solid; border-color:inherits; border-width:1px; border-radius: 1rem 1rem 0 0 ;">
 <a href="mapping-images.html">
 <h6 class="card-title my-auto px-3 pt-3 pb-3">Graphs to Images</h6>
 </a>
@@ -232,6 +209,40 @@ applications:</p>
 <a href="physical-scales.html" style="color: inherit;">
 <img src="cards/physical_scales.png" class="card-img-bottom" style="border-style:solid; border-color:inherits; border-width:0 1px 1px 1px; border-radius: 0 0 0 0 ;"></a>
 <div class="card-footer small text-muted px-3 py-auto" style="border-style:solid; border-color:inherits; border-width:0 1px 1px 1px; border-radius: 0 0 1rem 1rem ;">Physical units, kept across normalization and cropping, and scale bars.</div>
+</div>
+<div class="card bg-transparent m-0 border-0 collapse.show bs4cards-blahblahblah " style="padding: .2rem ; border-width: 0; border-radius: 1rem 1rem 1rem 1rem ;">
+<div class="card-body justify-content-end m-0 p-0" style="visibility: visible; background-color: inherits; border-style:solid; border-color:inherits; border-width:1px; border-radius: 1rem 1rem 0 0 ;">
+<a href="graphspace-accessors.html">
+<h6 class="card-title my-auto px-3 pt-3 pb-3">GraphSpace Accessors</h6>
+</a>
+</div>
+<a href="graphspace-accessors.html" style="color: inherit;">
+<img src="cards/accessors.png" class="card-img-bottom" style="border-style:solid; border-color:inherits; border-width:0 1px 1px 1px; border-radius: 0 0 0 0 ;"></a>
+<div class="card-footer small text-muted px-3 py-auto" style="border-style:solid; border-color:inherits; border-width:0 1px 1px 1px; border-radius: 0 0 1rem 1rem ;">Graph transformations, attribute manipulation and general accessors.</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="mt-5 mb-4">
+
+</div>
+</div>
+<div class="section level2">
+<h2 id="additional-topics">Additional topics<a class="anchor" aria-label="anchor" href="#additional-topics"></a>
+</h2>
+<p>These tutorials cover additional aspects of <em>RGraphSpace</em>,
+useful in some workflows:</p>
+<div>
+<div class="row p-0 row-cols-1 row-cols-md-2 row-cols-lg-3" style="margin-left: -.2rem; margin-right: -.2rem; margin-top: 1rem; margin-bottom: 1rem; ">
+<div class="card bg-transparent m-0 border-0 collapse.show bs4cards-blahblahblah " style="padding: .2rem ; border-width: 0; border-radius: 1rem 1rem 1rem 1rem ;">
+<div class="card-body justify-content-end m-0 p-0" style="visibility: visible; background-color: inherits; border-style:solid; border-color:inherits; border-width:1px; border-radius: 1rem 1rem 0 0 ;">
+<a href="large-images.html">
+<h6 class="card-title my-auto px-3 pt-3 pb-3">Images on Disk</h6>
+</a>
+</div>
+<a href="large-images.html" style="color: inherit;">
+<img src="cards/large_images.png" class="card-img-bottom" style="border-style:solid; border-color:inherits; border-width:0 1px 1px 1px; border-radius: 0 0 0 0 ;"></a>
+<div class="card-footer small text-muted px-3 py-auto" style="border-style:solid; border-color:inherits; border-width:0 1px 1px 1px; border-radius: 0 0 1rem 1rem ;">How large images stay on disk, shown through a display image on a budget.</div>
 </div>
 <div class="card bg-transparent m-0 border-0 collapse.show bs4cards-blahblahblah " style="padding: .2rem ; border-width: 0; border-radius: 1rem 1rem 1rem 1rem ;">
 <div class="card-body justify-content-end m-0 p-0" style="visibility: visible; background-color: inherits; border-style:solid; border-color:inherits; border-width:1px; border-radius: 1rem 1rem 0 0 ;">
@@ -255,15 +266,16 @@ applications:</p>
 </div>
 </div>
 </div>
+<hr>
 <div class="mt-5 mb-4">
 
 </div>
 </div>
 <div class="section level2">
-<h2 id="advanced-workflows">Advanced workflows<a class="anchor" aria-label="anchor" href="#advanced-workflows"></a>
+<h2 id="advanced-workflows-with-seurat">Advanced workflows with Seurat<a class="anchor" aria-label="anchor" href="#advanced-workflows-with-seurat"></a>
 </h2>
-<p>These tutorials showcase <em>RGraphSpace</em> and
-<em>RGraphSpaceExperiment</em> applied to real-world scenarios:</p>
+<p>These tutorials apply <em>RGraphSpace</em> to real-world data stored
+in <em>Seurat</em> objects:</p>
 <div>
 <div class="row p-0 row-cols-1 row-cols-md-2 row-cols-lg-3" style="margin-left: -.2rem; margin-right: -.2rem; margin-top: 1rem; margin-bottom: 1rem; ">
 <div class="card bg-transparent m-0 border-0 collapse.show bs4cards-blahblahblah " style="padding: .2rem ; border-width: 0; border-radius: 1rem 1rem 1rem 1rem ;">
@@ -296,6 +308,21 @@ applications:</p>
 <img src="cards/segmentation1.png" class="card-img-bottom" style="border-style:solid; border-color:inherits; border-width:0 1px 1px 1px; border-radius: 0 0 0 0 ;"></a>
 <div class="card-footer small text-muted px-3 py-auto" style="border-style:solid; border-color:inherits; border-width:0 1px 1px 1px; border-radius: 0 0 1rem 1rem ;">Cell-segmentation boundaries from a Seurat object, drawn as sf geometries.</div>
 </div>
+</div>
+</div>
+<hr>
+<div class="mt-5 mb-4">
+
+</div>
+</div>
+<div class="section level2">
+<h2 id="advanced-workflows-with-bioconductor">Advanced workflows with Bioconductor<a class="anchor" aria-label="anchor" href="#advanced-workflows-with-bioconductor"></a>
+</h2>
+<p>These tutorials showcase <em>RGraphSpace</em> and
+<em>RGraphSpaceExperiment</em> applied to real-world data stored in
+Bioconductor containers:</p>
+<div>
+<div class="row p-0 row-cols-1 row-cols-md-2 row-cols-lg-3" style="margin-left: -.2rem; margin-right: -.2rem; margin-top: 1rem; margin-bottom: 1rem; ">
 <div class="card bg-transparent m-0 border-0 collapse.show bs4cards-blahblahblah " style="padding: .2rem ; border-width: 0; border-radius: 1rem 1rem 1rem 1rem ;">
 <div class="card-body justify-content-end m-0 p-0" style="visibility: visible; background-color: inherits; border-style:solid; border-color:inherits; border-width:1px; border-radius: 1rem 1rem 0 0 ;">
 <a href="spatial-segmentation2.html">
@@ -328,6 +355,7 @@ applications:</p>
 </div>
 </div>
 </div>
+<hr>
 <div class="mt-5 mb-4">
 
 </div>

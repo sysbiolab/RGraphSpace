@@ -186,23 +186,26 @@ setMethod("denormalizeGraphSpace", "GraphSpaceInterface",
   image <- .get_image(gs)
   maxpixels <- gs_image_maxpixels(gs)
   
-  if(flip.v){
-    if(verbose) rlang::inform("Flipping image top-to-bottom...")  
-    image <- .flip_image(image, vertical = TRUE)
-  } 
+  # image flips are applied to the cropped window, not to the whole image
+  if(flip.v && verbose) rlang::inform("Flipping image top-to-bottom...")
+  if(flip.h && verbose) rlang::inform("Flipping image left-to-right...")
   
-  if(flip.h){
-    if(verbose) rlang::inform("Flipping image left-to-right...")  
-    image <- .flip_image(image, vertical = FALSE)
-  } 
+  # side of the current display window, in source pixels
+  side <- NA
+  if (.is_normalized(gs) && isTRUE(gs@pars$image.space)) {
+    side <- 1 / (gs@pars$norm.scale %||% NA)
+  }
   
   nodes <- .setCoordToImage(nodes, image, flip.x, flip.y, swap.xy, verbose)
-  l_temp <- .fitImageNodes(nodes, image, mar, maxpixels, equal.mar)
+  l_temp <- .fitImageNodes(nodes, image, mar, maxpixels, equal.mar,
+    flip.v, flip.h, side)
+  
   gs@nodes <- l_temp$nodes
   gs@canvas <- l_temp$image
   gs@pars$is.normalized <- TRUE
   gs@pars$image.space <- TRUE
   gs@pars$flip.v <- flip.v
+  gs@pars$flip.h <- flip.h
   gs@pars$flip.x <- flip.x
   gs@pars$flip.y <- flip.y
   gs@pars$swap.xy <- swap.xy
@@ -375,7 +378,8 @@ setMethod("denormalizeGraphSpace", "GraphSpaceInterface",
 ################################################################################
 
 #-------------------------------------------------------------------------------
-.fitImageNodes <- function(nodes, image, mar, maxpixels, equal.mar){
+.fitImageNodes <- function(nodes, image, mar, maxpixels, equal.mar,
+  flip.v = FALSE, flip.h = FALSE, side = NA){
   
   # gs_image() (the getter) tags its return value with class "gs_image" for
   # downstream handler-recognition purposes (see .is_handler()); the @image
@@ -385,18 +389,20 @@ setMethod("denormalizeGraphSpace", "GraphSpaceInterface",
     class(image) <- "raster"
   }
   
-  # Degenerate case: all nodes share the same (x, y) -- mirrors the explicit
-  # guard in .fit_graph_space() for the non-image path. Without this, the
-  # crop window collapses to a 1-pixel image and .normalize_image_nodes()
-  # divides by (n - 1) = 0. Handled here, at the point where "center the
-  # point, use the image as-is".
+  # Degenerate case: all nodes share the same (x, y). The crop window would
+  # collapse to a 1-pixel image, and .normalize_image_nodes() would divide 
+  # by (n - 1) = 0; the window keeps the size of the current display window,
+  # or uses the whole image.
+  min.side <- 0
   if ( diff(range(nodes$x)) == 0 && diff(range(nodes$y)) == 0 ) {
-    nodes$x <- 0.5
-    nodes$y <- 0.5
-    return(list(nodes = nodes, image = image, side_length = NA))
+    # a single point: keep the size of the current display window, 
+    # or use the whole image
+    if (!is.finite(side)) side <- max(dim(image)[1:2])
+    min.side <- side
   }
   
-  l_temp <- .fit_image_nodes(nodes, image, mar, maxpixels, equal.mar)
+  l_temp <- .fit_image_nodes(nodes, image, mar, maxpixels, equal.mar,
+    flip.v, flip.h, min.side)
   l_temp <- .adjust_aspect_ratio(l_temp)
   l_temp <- .normalize_image_nodes(l_temp)
   
@@ -405,7 +411,8 @@ setMethod("denormalizeGraphSpace", "GraphSpaceInterface",
 
 #-------------------------------------------------------------------------------
 # Fit image to nodes with focus on adjusting graph margins
-.fit_image_nodes <- function(nodes, image, mar, maxpixels, equal.mar = FALSE) {
+.fit_image_nodes <- function(nodes, image, mar, maxpixels, equal.mar = FALSE,
+  flip.v = FALSE, flip.h = FALSE, min.side = 0) {
   
   d <- dim(image)
   mar <- max(0, min(mar, 0.49))
@@ -418,15 +425,15 @@ setMethod("denormalizeGraphSpace", "GraphSpaceInterface",
   
   # set initial crop coordinates
   if(equal.mar){
-    side_length_x <- diff(xl_nds) / (1 - 2 * mar)
-    side_length_y <- diff(yl_nds) / (1 - 2 * mar)
+    side_length_x <- max(diff(xl_nds) / (1 - 2 * mar), min.side)
+    side_length_y <- max(diff(yl_nds) / (1 - 2 * mar), min.side)
     x_start <- center_x - side_length_x/2
     x_end   <- x_start + side_length_x
     y_start <- center_y - side_length_y/2
     y_end   <- y_start + side_length_y
   } else {
     max_d <- max(diff(xl_nds), diff(yl_nds))
-    side_length <- max_d / (1 - 2 * mar)
+    side_length <- max(max_d / (1 - 2 * mar), min.side)
     half_side <- side_length / 2
     x_start <- center_x - half_side
     x_end   <- x_start + side_length
@@ -476,7 +483,7 @@ setMethod("denormalizeGraphSpace", "GraphSpaceInterface",
   # execute crop on the node window 
   # raster: matrix subset; SpatRaster: lazy read
   img_res <- .crop_image_window(image, y_s, y_e, x_s, x_e,
-    maxpixels = maxpixels)
+    maxpixels = maxpixels, flip.v = flip.v, flip.h = flip.h)
   
   # update node coordinates
   nodes$x <- nodes$x - x_s + 1
@@ -491,7 +498,24 @@ setMethod("denormalizeGraphSpace", "GraphSpaceInterface",
 #   SpatRaster: read only that window via terra (lazy), downsampled so the
 #               result is about `maxpixels` pixels -- full detail on small
 #               windows, coarse on large ones, without materializing the source.
-.crop_image_window <- function(img, y_s, y_e, x_s, x_e, maxpixels = 4e6) {
+#   flip.v/flip.h: the mirrored window is cropped, then only the window is
+#               flipped, so the whole image is never flipped.
+.crop_image_window <- function(img, y_s, y_e, x_s, x_e, maxpixels = 4e6,
+  flip.v = FALSE, flip.h = FALSE) {
+  
+  # a flipped image is cropped at the mirrored window; only the window
+  # is flipped afterwards
+  d <- dim(img)
+  if (flip.v) {
+    y_m <- d[1] + 1 - c(y_e, y_s)
+    y_s <- y_m[1]
+    y_e <- y_m[2]
+  }
+  if (flip.h) {
+    x_m <- d[2] + 1 - c(x_e, x_s)
+    x_s <- x_m[1]
+    x_e <- x_m[2]
+  }
   
   if (inherits(img, "SpatRaster")) {
     
@@ -499,11 +523,19 @@ setMethod("denormalizeGraphSpace", "GraphSpaceInterface",
     nr <- nrow(img); nc <- ncol(img)
     terra::ext(img) <- c(0, nc, 0, nr)
     
-    # crop on flipped image
-    img <- terra::flip(img, direction = "vertical")   # flip
-    ext <- terra::ext(x_s - 1, x_e, nr - y_e, nr - (y_s - 1))
+    ## crop on flipped image; less efficient, as terra::flip() makes a full
+    ## copy of the image (in memory or in a temporary file)
+    # img <- terra::flip(img, direction = "vertical")   # flip
+    # ext <- terra::ext(x_s - 1, x_e, nr - y_e, nr - (y_s - 1))
+    # win <- terra::crop(img, ext)
+    # win <- terra::flip(win, direction = "vertical")   # flip back
+    
+    # crop the window directly; pixel rows count from the bottom
+    ext <- terra::ext(x_s - 1, x_e, y_s - 1, y_e)
     win <- terra::crop(img, ext)
-    win <- terra::flip(win, direction = "vertical")   # flip back
+    if (flip.v) win <- .flip_image(win, vertical = TRUE)
+    if (flip.h) win <- .flip_image(win, vertical = FALSE)
+    
     terra::ext(win) <- c(0, ncol(win), 0, nrow(win))
     orig_dim <- dim(win)
     
@@ -528,6 +560,8 @@ setMethod("denormalizeGraphSpace", "GraphSpaceInterface",
   img_res <- img[seq.int(nrow(img), 1), ]
   img_res <- img_res[seq.int(y_s, y_e), seq.int(x_s, x_e)]
   img_res <- img_res[seq.int(nrow(img_res), 1), ]
+  if (flip.v) img_res <- .flip_image(img_res, vertical = TRUE)
+  if (flip.h) img_res <- .flip_image(img_res, vertical = FALSE)
   attr(img_res, "orig_dim") <- dim(img_res)
   img_res
   

@@ -420,6 +420,11 @@
 # Accepts integer codes or token codes
 .transform_arrowtype <- function(eatt, is_dir = FALSE) {
   
+  # Codes repeat across edges: work on the distinct codes only,
+  # and map the result back to the edges at the end
+  idx <- match(eatt, unique(eatt))
+  eatt <- unique(eatt)
+  
   if (.all_integerValues(eatt)) {
     ## integer codes: validate against the accepted set
     aty <- .int_arrowtypes(is_dir)
@@ -459,7 +464,7 @@
     eatt <- .tokens_to_arrowtype(tk[, "start"], tk[, "end"])
   }
   
-  eatt
+  eatt[idx]
   
 }
 

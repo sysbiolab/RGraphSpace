@@ -2,12 +2,12 @@
 
 \
 
-**Package**: RGraphSpace 1.5.8.2
+**Package**: RGraphSpace 1.5.9
 
 ``` r
 
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.8"){
+if (packageVersion("RGraphSpace") < "1.5.9"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -63,7 +63,7 @@ ggplot(gs_star) +
   theme_gspace_coords(is_norm = TRUE)
 ```
 
-![](geometries_files/figure-html/Geometry%20-%202-1.png)
+![](geometries_files/figure-html/Geometry-2-1.png)
 
 Next, we build a set of decorative `sf` shapes, unrelated to the graph,
 with no inherent size or position of their own.
@@ -79,7 +79,7 @@ ggplot(shapes20) + geom_sf() +
   ggtitle("Decorative 'sf' geometries")
 ```
 
-![](geometries_files/figure-html/Geometry%20-%203-1.png)
+![](geometries_files/figure-html/Geometry-3-1.png)
 
 ## Fit geometries to nodes
 
@@ -112,7 +112,7 @@ ggplot(gs_star) +
   ggtitle("Decorative 'sf' geometries fit to nodes")
 ```
 
-![](geometries_files/figure-html/Geometry%20-%205-1.png)
+![](geometries_files/figure-html/Geometry-5-1.png)
 
 ## Geometry normalization
 
@@ -167,7 +167,7 @@ p2 <- ggplot(gs_star2) +
 p1 + p2
 ```
 
-![](geometries_files/figure-html/Geometry%20-%206-1.png)
+![](geometries_files/figure-html/Geometry-6-1.png)
 
 Next, we try `fitGeometry(..., use_node_size = FALSE)`, fitting each
 shape to its node without resizing. Since we reset `nodeSize` to a flat
@@ -187,7 +187,7 @@ ggplot(gs_star2_fit) +
   ggtitle("Nodes and geometries aligned in position only")
 ```
 
-![](geometries_files/figure-html/Geometry%20-%207-1.png)
+![](geometries_files/figure-html/Geometry-7-1.png)
 
 Next, we use `normalizeGraphSpace(..., norm.geometry = TRUE)`, which
 normalizes the nodes and then calls
@@ -211,7 +211,7 @@ ggplot(gs_star2_norm) +
   ggtitle("Nodes and geometries co-normalized")
 ```
 
-![](geometries_files/figure-html/Geometry%20-%208-1.png)
+![](geometries_files/figure-html/Geometry-8-1.png)
 
 ## Session information
 
@@ -238,15 +238,15 @@ ggplot(gs_star2_norm) +
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] patchwork_1.3.2     sf_1.1-3            igraph_2.3.4       
-    #> [4] RGraphSpace_1.5.8.2 ggplot2_4.0.4      
+    #> [1] patchwork_1.3.2   sf_1.1-4          igraph_2.3.4      RGraphSpace_1.5.9
+    #> [5] ggplot2_4.0.5    
     #> 
     #> loaded via a namespace (and not attached):
     #>  [1] tidyr_1.3.2        sass_0.5.0         generics_0.1.4     class_7.3-24      
     #>  [5] KernSmooth_2.23-27 lattice_0.23-1     digest_0.6.39      magrittr_2.0.5    
     #>  [9] evaluate_1.0.5     grid_4.6.2         RColorBrewer_1.1-3 fastmap_1.2.0     
     #> [13] Matrix_1.7-6       jsonlite_2.0.0     ggrastr_1.0.3      e1071_1.7-17      
-    #> [17] DBI_1.3.0          purrr_1.2.2        scales_1.4.0       textshaping_1.1.0 
+    #> [17] DBI_1.4.0          purrr_1.2.2        scales_1.4.0       textshaping_1.1.0 
     #> [21] jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0        units_1.0-1       
     #> [25] tidygraph_1.3.1    withr_3.0.3        cachem_1.1.0       yaml_2.3.12       
     #> [29] otel_0.3.0         ggbeeswarm_0.7.3   tools_4.6.2        dplyr_1.2.1       
@@ -254,7 +254,7 @@ ggplot(gs_star2_norm) +
     #> [37] classInt_0.4-11    fs_2.1.0           htmlwidgets_1.6.4  vipor_0.4.7       
     #> [41] ragg_1.5.2         beeswarm_0.4.0     pkgconfig_2.0.3    desc_1.4.3        
     #> [45] pkgdown_2.2.1      bslib_0.12.0       pillar_1.11.1      gtable_0.3.6      
-    #> [49] glue_1.8.1         Rcpp_1.1.2         systemfonts_1.3.4  xfun_0.62         
+    #> [49] glue_1.8.1         Rcpp_1.1.2         systemfonts_1.3.5  xfun_0.63         
     #> [53] tibble_3.3.1       tidyselect_1.2.1   rstudioapi_0.19.0  knitr_1.52        
     #> [57] dichromat_2.0-1    farver_2.1.2       htmltools_0.5.9    rmarkdown_2.32    
-    #> [61] compiler_4.6.2     S7_1.0.0
+    #> [61] compiler_4.6.2     S7_1.0.1

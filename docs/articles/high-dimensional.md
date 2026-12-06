@@ -1,6 +1,6 @@
 # Using RGraphSpace with High-Dimensional Data
 
-**Package**: RGraphSpace 1.5.8.2
+**Package**: RGraphSpace 1.5.9
 
 \
 
@@ -43,7 +43,7 @@ are installed.
 ``` r
 
 # Check versions
-if (packageVersion("RGraphSpace") < "1.5.8"){
+if (packageVersion("RGraphSpace") < "1.5.9"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -242,18 +242,18 @@ gs <- normalizeGraphSpace(gs, mar = 0.01)
     #>  [3] ssHippo.SeuratData_3.1.4  pbmc3k.SeuratData_3.1.4  
     #>  [5] SeuratData_0.2.2.9002     Seurat_6.0.1             
     #>  [7] SeuratObject_5.4.0        sp_2.2-4                 
-    #>  [9] RGraphSpace_1.5.8.2       ggplot2_4.0.4            
+    #>  [9] RGraphSpace_1.5.9         ggplot2_4.0.5            
     #> 
     #> loaded via a namespace (and not attached):
-    #>   [1] DBI_1.3.0           pbapply_1.7-5       gridExtra_2.3.1    
+    #>   [1] DBI_1.4.0           pbapply_1.7-5       gridExtra_2.3.1    
     #>   [4] rlang_1.3.0         magrittr_2.0.5      RcppAnnoy_0.0.23   
     #>   [7] otel_0.3.0          matrixStats_1.5.0   ggridges_0.5.7     
     #>  [10] e1071_1.7-17        compiler_4.6.2      png_0.1-9          
-    #>  [13] systemfonts_1.3.4   vctrs_0.7.3         reshape2_1.4.5     
+    #>  [13] systemfonts_1.3.5   vctrs_0.7.3         reshape2_1.4.5     
     #>  [16] stringr_1.6.0       crayon_1.5.3        pkgconfig_2.0.3    
     #>  [19] fastmap_1.2.0       fontawesome_0.5.3   rmarkdown_2.32     
     #>  [22] ggbeeswarm_0.7.3    ragg_1.5.2          purrr_1.2.2        
-    #>  [25] xfun_0.62           cachem_1.1.0        jsonlite_2.0.0     
+    #>  [25] xfun_0.63           cachem_1.1.0        jsonlite_2.0.0     
     #>  [28] irlba_2.4.1         parallel_4.6.2      cluster_2.1.8.3    
     #>  [31] R6_2.6.1            ica_1.0-3           bslib_0.12.0       
     #>  [34] stringi_1.8.9       RColorBrewer_1.1-3  parallelly_1.50.0  
@@ -263,9 +263,9 @@ gs <- normalizeGraphSpace(gs, mar = 0.01)
     #>  [46] rstudioapi_0.19.0   dichromat_2.0-1     yaml_2.3.12        
     #>  [49] codetools_0.2-20    listenv_1.1.0       lattice_0.23-1     
     #>  [52] tibble_3.3.1        plyr_1.8.9          withr_3.0.3        
-    #>  [55] S7_1.0.0            evaluate_1.0.5      ggrastr_1.0.3      
+    #>  [55] S7_1.0.1            evaluate_1.0.5      ggrastr_1.0.3      
     #>  [58] Rtsne_0.17          future_1.82.0       fastDummies_1.7.6  
-    #>  [61] desc_1.4.3          sf_1.1-3            units_1.0-1        
+    #>  [61] desc_1.4.3          sf_1.1-4            units_1.0-1        
     #>  [64] proxy_0.4-29        pillar_1.11.1       KernSmooth_2.23-27 
     #>  [67] generics_0.1.4      RcppHNSW_0.7.0      scales_1.4.0       
     #>  [70] globals_0.20.0      class_7.3-24        glue_1.8.1         

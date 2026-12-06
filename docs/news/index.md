@@ -1,9 +1,15 @@
 # Changelog
 
+## RGraphSpace 1.5.9
+
+- Faster edge building and validation for large graphs
+- Faster large-image handling, with fixes to single-node and crop
+  windows
+- New glyph annotation function
+
 ## RGraphSpace 1.5.8
 
 - New virtual GraphSpaceInterface class, extended by GraphSpace
-- New glyph annotation function
 - Coercion from SingleCellExperiment and SummarizedExperiment
 - Reverse to SpatialExperiment, SingleCellExperiment, and Seurat
 - Support for physical units in graph coordinates

@@ -45,7 +45,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.8.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,12 +65,13 @@
     <li><a class="dropdown-item" href="../articles/scales-and-offsets.html">Scales and offsets</a></li>
     <li><a class="dropdown-item" href="../articles/curved-edges.html">Curved edges and loops</a></li>
     <li><a class="dropdown-item" href="../articles/geometries.html">Using sf geometries</a></li>
-    <li><a class="dropdown-item" href="../articles/graphspace-accessors.html">GraphSpace accessors</a></li>
     <li><a class="dropdown-item" href="../articles/edge-glyphs.html">Edge glyphs</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
     <li><a class="dropdown-item" href="../articles/mapping-images.html">Mapping graphs to images</a></li>
     <li><a class="dropdown-item" href="../articles/physical-scales.html">Metric scales and scale bars</a></li>
+    <li><a class="dropdown-item" href="../articles/graphspace-accessors.html">GraphSpace accessors</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
+    <li><a class="dropdown-item" href="../articles/large-images.html">Working with Large Images</a></li>
     <li><a class="dropdown-item" href="../articles/interoperability.html">Interoperability: ggraph &amp; sf</a></li>
     <li><a class="dropdown-item" href="../articles/interactive.html">Interactive visualization</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -108,7 +109,7 @@
                         <h4 data-toc-skip class="author">Sysbiolab
 Team</h4>
             
-            <h4 data-toc-skip class="date">2026-12-03</h4>
+            <h4 data-toc-skip class="date">2026-12-05</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sysbiolab/RGraphSpace/blob/HEAD/vignettes/articles/geometries.Rmd" class="external-link"><code>vignettes/articles/geometries.Rmd</code></a></small>
       <div class="d-none name"><code>geometries.Rmd</code></div>
@@ -117,10 +118,10 @@ Team</h4>
     
     
 <p><br></p>
-<p><strong>Package</strong>: RGraphSpace 1.5.8.2</p>
+<p><strong>Package</strong>: RGraphSpace 1.5.9</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Check required version</span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"RGraphSpace"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="st">"1.5.8"</span><span class="op">)</span><span class="op">{</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"RGraphSpace"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="st">"1.5.9"</span><span class="op">)</span><span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"Need to update 'RGraphSpace' for this vignette"</span><span class="op">)</span></span>
 <span>  <span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"sysbiolab/RGraphSpace"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
@@ -166,7 +167,7 @@ coordinates are normalized.</p>
 <span>  <span class="fu"><a href="../reference/geom_edgespace.html">geom_edgespace</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_nodespace.html">geom_nodespace</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="../reference/theme_gspace.html">theme_gspace_coords</a></span><span class="op">(</span>is_norm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="geometries_files/figure-html/Geometry%20-%202-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
+<p><img src="geometries_files/figure-html/Geometry-2-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
 <p></p>
 <p>Next, we build a set of decorative <code>sf</code> shapes, unrelated
 to the graph, with no inherent size or position of their own.</p>
@@ -178,7 +179,7 @@ to the graph, with no inherent size or position of their own.</p>
 <span><span class="co"># Plot with ggplot2's geom_sf</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">shapes20</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">ggtitle</a></span><span class="op">(</span><span class="st">"Decorative 'sf' geometries"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="geometries_files/figure-html/Geometry%20-%203-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
+<p><img src="geometries_files/figure-html/Geometry-3-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
 <p></p>
 </div>
 </div>
@@ -205,7 +206,7 @@ node coordinates, and sizes match the node sizes.</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>geometry <span class="op">=</span> <span class="va">geometry</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_gspace.html">theme_gspace_coords</a></span><span class="op">(</span>is_norm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">ggtitle</a></span><span class="op">(</span><span class="st">"Decorative 'sf' geometries fit to nodes"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="geometries_files/figure-html/Geometry%20-%205-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
+<p><img src="geometries_files/figure-html/Geometry-5-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="geometry-normalization">Geometry normalization<a class="anchor" aria-label="anchor" href="#geometry-normalization"></a>
@@ -253,7 +254,7 @@ so nodes and shapes no longer match in size or position.</p>
 <span><span class="co"># Plot the rescaled nodes over the geometries, </span></span>
 <span><span class="co"># so they stay visible within each shape.</span></span>
 <span><span class="va">p1</span> <span class="op">+</span> <span class="va">p2</span></span></code></pre></div>
-<p><img src="geometries_files/figure-html/Geometry%20-%206-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
+<p><img src="geometries_files/figure-html/Geometry-6-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
 <p>Next, we try <code>fitGeometry(..., use_node_size = FALSE)</code>,
 fitting each shape to its node without resizing. Since we reset
 <code>nodeSize</code> to a flat value, sizing to it would be
@@ -268,7 +269,7 @@ meaningless, so only position can be recovered.</p>
 <span>  <span class="fu"><a href="../reference/geom_nodespace.html">geom_nodespace</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"cyan"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_gspace.html">theme_gspace_coords</a></span><span class="op">(</span>is_norm <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">ggtitle</a></span><span class="op">(</span><span class="st">"Nodes and geometries aligned in position only"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="geometries_files/figure-html/Geometry%20-%207-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
+<p><img src="geometries_files/figure-html/Geometry-7-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
 <p>Next, we use
 <code>normalizeGraphSpace(..., norm.geometry = TRUE)</code>, which
 normalizes the nodes and then calls <code><a href="../reference/geometry-methods.html">normalizeGeometry()</a></code> on
@@ -286,7 +287,7 @@ common space.</p>
 <span>  <span class="fu"><a href="../reference/geom_nodespace.html">geom_nodespace</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"cyan"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_gspace.html">theme_gspace_coords</a></span><span class="op">(</span>is_norm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">ggtitle</a></span><span class="op">(</span><span class="st">"Nodes and geometries co-normalized"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="geometries_files/figure-html/Geometry%20-%208-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
+<p><img src="geometries_files/figure-html/Geometry-8-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="session-information">Session information<a class="anchor" aria-label="anchor" href="#session-information"></a>
@@ -314,15 +315,15 @@ common space.</p>
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] patchwork_1.3.2     sf_1.1-3            igraph_2.3.4       </span></span>
-<span><span class="co">#&gt; [4] RGraphSpace_1.5.8.2 ggplot2_4.0.4      </span></span>
+<span><span class="co">#&gt; [1] patchwork_1.3.2   sf_1.1-4          igraph_2.3.4      RGraphSpace_1.5.9</span></span>
+<span><span class="co">#&gt; [5] ggplot2_4.0.5    </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] tidyr_1.3.2        sass_0.5.0         generics_0.1.4     class_7.3-24      </span></span>
 <span><span class="co">#&gt;  [5] KernSmooth_2.23-27 lattice_0.23-1     digest_0.6.39      magrittr_2.0.5    </span></span>
 <span><span class="co">#&gt;  [9] evaluate_1.0.5     grid_4.6.2         RColorBrewer_1.1-3 fastmap_1.2.0     </span></span>
 <span><span class="co">#&gt; [13] Matrix_1.7-6       jsonlite_2.0.0     ggrastr_1.0.3      e1071_1.7-17      </span></span>
-<span><span class="co">#&gt; [17] DBI_1.3.0          purrr_1.2.2        scales_1.4.0       textshaping_1.1.0 </span></span>
+<span><span class="co">#&gt; [17] DBI_1.4.0          purrr_1.2.2        scales_1.4.0       textshaping_1.1.0 </span></span>
 <span><span class="co">#&gt; [21] jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0        units_1.0-1       </span></span>
 <span><span class="co">#&gt; [25] tidygraph_1.3.1    withr_3.0.3        cachem_1.1.0       yaml_2.3.12       </span></span>
 <span><span class="co">#&gt; [29] otel_0.3.0         ggbeeswarm_0.7.3   tools_4.6.2        dplyr_1.2.1       </span></span>
@@ -330,10 +331,10 @@ common space.</p>
 <span><span class="co">#&gt; [37] classInt_0.4-11    fs_2.1.0           htmlwidgets_1.6.4  vipor_0.4.7       </span></span>
 <span><span class="co">#&gt; [41] ragg_1.5.2         beeswarm_0.4.0     pkgconfig_2.0.3    desc_1.4.3        </span></span>
 <span><span class="co">#&gt; [45] pkgdown_2.2.1      bslib_0.12.0       pillar_1.11.1      gtable_0.3.6      </span></span>
-<span><span class="co">#&gt; [49] glue_1.8.1         Rcpp_1.1.2         systemfonts_1.3.4  xfun_0.62         </span></span>
+<span><span class="co">#&gt; [49] glue_1.8.1         Rcpp_1.1.2         systemfonts_1.3.5  xfun_0.63         </span></span>
 <span><span class="co">#&gt; [53] tibble_3.3.1       tidyselect_1.2.1   rstudioapi_0.19.0  knitr_1.52        </span></span>
 <span><span class="co">#&gt; [57] dichromat_2.0-1    farver_2.1.2       htmltools_0.5.9    rmarkdown_2.32    </span></span>
-<span><span class="co">#&gt; [61] compiler_4.6.2     S7_1.0.0</span></span></code></pre>
+<span><span class="co">#&gt; [61] compiler_4.6.2     S7_1.0.1</span></span></code></pre>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

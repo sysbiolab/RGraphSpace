@@ -2,12 +2,12 @@
 
 \
 
-**Package**: RGraphSpace 1.5.8.2
+**Package**: RGraphSpace 1.5.9
 
 ``` r
 
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.8.2"){
+if (packageVersion("RGraphSpace") < "1.5.9"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -274,7 +274,7 @@ gs_star <- GraphSpace(gtoy_star,
 
 gs_star
 #> A GraphSpace-class object for:
-#> IGRAPH 1ad44d1 DN-- 34 33 -- 
+#> IGRAPH 1acf804 DN-- 34 33 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c), Group (e/c)
 #> + node spatial boundaries: raw graph
@@ -346,7 +346,7 @@ leg <- glyph_legend(interactions, legend_title = "Interaction",
 plot(leg)
 ```
 
-![](edge-glyphs_files/figure-html/Glyph%20legend%20-%201-1.png)
+![](edge-glyphs_files/figure-html/Glyph-legend-1-1.png)
 
 ``` r
 
@@ -360,7 +360,7 @@ leg <- glyph_legend(interactions, legend_title = "Interaction",
 plot(leg)
 ```
 
-![](edge-glyphs_files/figure-html/Glyph%20legend%20-%202-1.png)
+![](edge-glyphs_files/figure-html/Glyph-legend-2-1.png)
 
 The legend is a *grid* object, so it can be combined with a *ggplot*
 using the *patchwork* package.
@@ -375,17 +375,17 @@ p <- ggplot(gs_bip) +
 p + leg + patchwork::plot_layout(widths = c(1, 0.2))
 ```
 
-![](edge-glyphs_files/figure-html/Plot%20with%20legend-1.png)
+![](edge-glyphs_files/figure-html/Plot-with-legend-1.png)
 
 ## Glyphs as free annotations
 
 Glyphs from the collection can also be drawn on their own, away from
 edge ends, with
 [`annotation_gspace_glyph()`](https://sysbiolab.github.io/RGraphSpace/reference/annotation_gspace_glyph.md).
-By default, positions are used from the `@nodes` table of the plotted
-`GraphSpace`; positions can also come from another `GraphSpace` given as
-`x`, such as a subset, or from a data frame, such as the edge table
+Positions come from a data frame, such as the node or edge tables
 returned by
+[`gs_nodes()`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
+or
 [`gs_edges()`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md).
 
 ``` r
@@ -519,15 +519,14 @@ for details on the available drawing methods and token rules.
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] patchwork_1.3.2     igraph_2.3.4        RGraphSpace_1.5.8.2
-    #> [4] ggplot2_4.0.4      
+    #> [1] patchwork_1.3.2   igraph_2.3.4      RGraphSpace_1.5.9 ggplot2_4.0.5    
     #> 
     #> loaded via a namespace (and not attached):
     #>  [1] sass_0.5.0         generics_0.1.4     tidyr_1.3.2        class_7.3-24      
     #>  [5] KernSmooth_2.23-27 lattice_0.23-1     digest_0.6.39      magrittr_2.0.5    
     #>  [9] evaluate_1.0.5     grid_4.6.2         RColorBrewer_1.1-3 fastmap_1.2.0     
     #> [13] jsonlite_2.0.0     Matrix_1.7-6       e1071_1.7-17       ggrastr_1.0.3     
-    #> [17] DBI_1.3.0          purrr_1.2.2        scales_1.4.0       textshaping_1.1.0 
+    #> [17] DBI_1.4.0          purrr_1.2.2        scales_1.4.0       textshaping_1.1.0 
     #> [21] jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0        units_1.0-1       
     #> [25] tidygraph_1.3.1    withr_3.0.3        cachem_1.1.0       yaml_2.3.12       
     #> [29] otel_0.3.0         ggbeeswarm_0.7.3   tools_4.6.2        dplyr_1.2.1       
@@ -535,7 +534,7 @@ for details on the available drawing methods and token rules.
     #> [37] lifecycle_1.0.5    fs_2.1.0           htmlwidgets_1.6.4  vipor_0.4.7       
     #> [41] ragg_1.5.2         pkgconfig_2.0.3    beeswarm_0.4.0     desc_1.4.3        
     #> [45] pkgdown_2.2.1      pillar_1.11.1      bslib_0.12.0       gtable_0.3.6      
-    #> [49] Rcpp_1.1.2         glue_1.8.1         sf_1.1-3           systemfonts_1.3.4 
-    #> [53] xfun_0.62          tibble_3.3.1       tidyselect_1.2.1   rstudioapi_0.19.0 
+    #> [49] Rcpp_1.1.2         glue_1.8.1         sf_1.1-4           systemfonts_1.3.5 
+    #> [53] xfun_0.63          tibble_3.3.1       tidyselect_1.2.1   rstudioapi_0.19.0 
     #> [57] knitr_1.52         dichromat_2.0-1    farver_2.1.2       htmltools_0.5.9   
-    #> [61] labeling_0.4.3     rmarkdown_2.32     compiler_4.6.2     S7_1.0.0
+    #> [61] labeling_0.4.3     rmarkdown_2.32     compiler_4.6.2     S7_1.0.1

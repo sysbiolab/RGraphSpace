@@ -34,7 +34,7 @@ knitr::opts_chunk$set(
 
 ```{r Check required version, eval=TRUE, message=FALSE}
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.8"){
+if (packageVersion("RGraphSpace") < "1.5.9"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -62,7 +62,7 @@ The following example demonstrates the interoperability between *RGraphSpace* an
 
 Next, we build a spatial network of cities; then *RGraphSpace* `geoms` are plugged into *ggraph* and *sf* workflows.
 
-```{r Interoperability - 1, eval=TRUE, message=FALSE}
+```{r Interoperability-1, eval=TRUE, message=FALSE}
 # Load a map and transform projection
 map_sf <- st_as_sf(map("world", regions = "Brazil",
   fill = TRUE, plot = FALSE))
@@ -99,7 +99,7 @@ igraph::E(igraph_cities)$arrowType <- 3
 
 The following options all produce the same visual output, demonstrating how these packages integrate different types of input data.
 
-```{r Interoperability - 2, eval=FALSE, message=FALSE}
+```{r Interoperability-2, eval=FALSE, message=FALSE}
 # Option 1: Passing a 'GraphSpace' object directly to ggplot()
 gs <- GraphSpace(igraph_cities)
 ggplot(gs) +
@@ -164,7 +164,7 @@ Although all four approaches produce the same visualization, only *Option 1* pro
 
 The examples above keep the nodes in longitude and latitude, which are angles, not lengths. To show a physical scale, project the nodes and the map into a common length-based coordinate system, here *SIRGAS 2000 / Brazil Polyconic* (EPSG:5880), in meters, and record that unit.
 
-```{r Projected coordinates, eval=TRUE, message=FALSE}
+```{r Projected-coordinates, eval=TRUE, message=FALSE}
 # Load units (only required for non-metric units, e.g. miles)
 library("units")
 

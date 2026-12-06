@@ -1,7 +1,7 @@
 # Getting Started with RGraphSpace
 
 \
-**Package**: RGraphSpace 1.5.8.2
+**Package**: RGraphSpace 1.5.9
 
 ## Introductory vignettes
 
@@ -59,20 +59,6 @@ space.
 Symbols at edge ends, from integer codes to a glyph collection and
 legends.
 
-[](https://sysbiolab.github.io/RGraphSpace/articles/graphspace-accessors.md)
-
-###### GraphSpace Accessors
-
-[![](cards/accessors.png)](https://sysbiolab.github.io/RGraphSpace/articles/graphspace-accessors.md)
-
-Graph transformations, attribute manipulation and general accessors.
-
-------------------------------------------------------------------------
-
-## General applications
-
-These tutorials showcase *RGraphSpace* for general applications:
-
 [](https://sysbiolab.github.io/RGraphSpace/articles/mapping-images.md)
 
 ###### Graphs to Images
@@ -88,6 +74,30 @@ How to align graphs to images, used as spatial references for the nodes.
 [![](cards/physical_scales.png)](https://sysbiolab.github.io/RGraphSpace/articles/physical-scales.md)
 
 Physical units, kept across normalization and cropping, and scale bars.
+
+[](https://sysbiolab.github.io/RGraphSpace/articles/graphspace-accessors.md)
+
+###### GraphSpace Accessors
+
+[![](cards/accessors.png)](https://sysbiolab.github.io/RGraphSpace/articles/graphspace-accessors.md)
+
+Graph transformations, attribute manipulation and general accessors.
+
+------------------------------------------------------------------------
+
+## Additional topics
+
+These tutorials cover additional aspects of *RGraphSpace*, useful in
+some workflows:
+
+[](https://sysbiolab.github.io/RGraphSpace/articles/large-images.md)
+
+###### Images on Disk
+
+[![](cards/large_images.png)](https://sysbiolab.github.io/RGraphSpace/articles/large-images.md)
+
+How large images stay on disk, shown through a display image on a
+budget.
 
 [](https://sysbiolab.github.io/RGraphSpace/articles/interoperability.md)
 
@@ -106,10 +116,12 @@ Walks through RGraphSpace geoms with igraph, tidygraph, ggraph and sf.
 How to refine graph layouts by hand, moving nodes in an interactive
 view.
 
-## Advanced workflows
+------------------------------------------------------------------------
 
-These tutorials showcase *RGraphSpace* and *RGraphSpaceExperiment*
-applied to real-world scenarios:
+## Advanced workflows with Seurat
+
+These tutorials apply *RGraphSpace* to real-world data stored in
+*Seurat* objects:
 
 [](https://sysbiolab.github.io/RGraphSpace/articles/high-dimensional.md)
 
@@ -137,6 +149,13 @@ How to overlay a graph on a tissue image and map features to aesthetics.
 Cell-segmentation boundaries from a Seurat object, drawn as sf
 geometries.
 
+------------------------------------------------------------------------
+
+## Advanced workflows with Bioconductor
+
+These tutorials showcase *RGraphSpace* and *RGraphSpaceExperiment*
+applied to real-world data stored in Bioconductor containers:
+
 [](https://sysbiolab.github.io/RGraphSpace/articles/spatial-segmentation2.md)
 
 ###### Geometries with SpatialExperiment
@@ -162,6 +181,8 @@ images.
 [![](cards/gs_ccc_roi.png)](https://sysbiolab.github.io/RGraphSpace/articles/spatial-roi-analysis.md)
 
 Infer cell-cell communication and store the signals as directed edges.
+
+------------------------------------------------------------------------
 
 ## *PathwaySpace* workflows
 

@@ -64,14 +64,14 @@ This vignette assumes familiarity with the [previous vignette](spatial-segmentat
 
 ```{r Check required versions, eval=TRUE, message=FALSE}
 # Check versions
-if (packageVersion("RGraphSpace") < "1.5.8.1"){
+if (packageVersion("RGraphSpace") < "1.5.9"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
 if (!requireNamespace("RGraphSpaceExperiment", quietly = TRUE)){
   remotes::install_github("sysbiolab/RGraphSpaceExperiment")
 }
-if (packageVersion("RGraphSpaceExperiment") < "0.1.1"){
+if (packageVersion("RGraphSpaceExperiment") < "0.1.2"){
   message("Need to update 'RGraphSpaceExperiment' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpaceExperiment")
 }

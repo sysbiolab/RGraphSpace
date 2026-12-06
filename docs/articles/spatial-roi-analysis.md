@@ -1,6 +1,6 @@
 # Downstream analysis of a spatial region of interest
 
-**Packages**: RGraphSpace 1.5.8.2; RGraphSpaceExperiment 0.1.2\
+**Packages**: RGraphSpace 1.5.9; RGraphSpaceExperiment 0.1.2\
 
 ## Overview
 
@@ -51,14 +51,14 @@ are installed.
 ``` r
 
 # Check versions
-if (packageVersion("RGraphSpace") < "1.5.8.1"){
+if (packageVersion("RGraphSpace") < "1.5.9"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
 if (!requireNamespace("RGraphSpaceExperiment", quietly = TRUE)){
   remotes::install_github("sysbiolab/RGraphSpaceExperiment")
 }
-if (packageVersion("RGraphSpaceExperiment") < "0.1.1"){
+if (packageVersion("RGraphSpaceExperiment") < "0.1.2"){
   message("Need to update 'RGraphSpaceExperiment' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpaceExperiment")
 }
@@ -892,17 +892,17 @@ nearby receivers and senders.
     #> [8] base     
     #> 
     #> other attached packages:
-    #>  [1] CCPlotR_1.10.0              pheatmap_1.0.13            
-    #>  [3] scater_1.40.2               scuttle_1.22.0             
+    #>  [1] CCPlotR_1.12.0              pheatmap_1.0.13            
+    #>  [3] scater_1.42.0               scuttle_1.24.0             
     #>  [5] patchwork_1.3.2             Matrix_1.7-6               
     #>  [7] SpatialExperiment_1.24.0    SingleCellExperiment_1.36.0
-    #>  [9] SummarizedExperiment_1.44.0 Biobase_2.74.0             
+    #>  [9] SummarizedExperiment_1.44.0 Biobase_2.74.1             
     #> [11] GenomicRanges_1.66.0        Seqinfo_1.4.0              
-    #> [13] IRanges_2.48.0              S4Vectors_0.52.0           
-    #> [15] BiocGenerics_0.60.0         generics_0.1.4             
+    #> [13] IRanges_2.48.0              S4Vectors_0.52.1           
+    #> [15] BiocGenerics_0.60.1         generics_0.1.4             
     #> [17] MatrixGenerics_1.26.0       matrixStats_1.5.0          
-    #> [19] RGraphSpaceExperiment_0.1.2 RGraphSpace_1.5.8.2        
-    #> [21] ggplot2_4.0.4              
+    #> [19] RGraphSpaceExperiment_0.1.2 RGraphSpace_1.5.9          
+    #> [21] ggplot2_4.0.5              
     #> 
     #> loaded via a namespace (and not attached):
     #>   [1] RColorBrewer_1.1-3    rstudioapi_0.19.0     jsonlite_2.0.0       
@@ -910,7 +910,7 @@ nearby receivers and senders.
     #>   [7] magick_2.9.1          farver_2.1.2          rmarkdown_2.32       
     #>  [10] GlobalOptions_0.1.4   fs_2.1.0              ragg_1.5.2           
     #>  [13] vctrs_0.7.3           memoise_2.0.1         htmltools_0.5.9      
-    #>  [16] S4Arrays_1.14.0       forcats_1.0.1         BiocNeighbors_2.6.0  
+    #>  [16] S4Arrays_1.14.0       forcats_1.0.1         BiocNeighbors_2.8.0  
     #>  [19] SparseArray_1.13.5    sass_0.5.0            KernSmooth_2.23-27   
     #>  [22] bslib_0.12.0          htmlwidgets_1.6.4     desc_1.4.3           
     #>  [25] fontawesome_0.5.3     plyr_1.8.9            cachem_1.1.0         
@@ -918,26 +918,26 @@ nearby receivers and senders.
     #>  [31] pkgconfig_2.0.3       rsvd_2.0.0            R6_2.6.1             
     #>  [34] fastmap_1.2.0         clue_0.3-68           digest_0.6.39        
     #>  [37] colorspace_2.1-4      irlba_2.4.1           textshaping_1.1.0    
-    #>  [40] beachmat_2.28.0       polyclip_1.10-7       abind_1.4-8          
+    #>  [40] beachmat_2.30.0       polyclip_1.10-7       abind_1.4-8          
     #>  [43] compiler_4.6.2        proxy_0.4-29          withr_3.0.3          
-    #>  [46] doParallel_1.0.17     S7_1.0.0              BiocParallel_1.46.0  
-    #>  [49] viridis_0.6.5         DBI_1.3.0             ggforce_0.6.0        
+    #>  [46] doParallel_1.0.17     S7_1.0.1              BiocParallel_1.48.0  
+    #>  [49] viridis_0.6.5         DBI_1.4.0             ggforce_0.6.0        
     #>  [52] MASS_7.3-66           DelayedArray_0.40.0   rjson_0.2.23         
     #>  [55] classInt_0.4-11       tools_4.6.2           units_1.0-1          
     #>  [58] vipor_0.4.7           otel_0.3.0            beeswarm_0.4.0       
     #>  [61] scatterpie_0.2.6      glue_1.8.1            gridtext_0.1.6       
-    #>  [64] grid_4.6.2            sf_1.1-3              cluster_2.1.8.3      
+    #>  [64] grid_4.6.2            sf_1.1-4              cluster_2.1.8.3      
     #>  [67] gtable_0.3.6          class_7.3-24          tidyr_1.3.2          
-    #>  [70] BiocSingular_1.28.1   tidygraph_1.3.1       ScaledMatrix_1.20.0  
+    #>  [70] BiocSingular_1.30.0   tidygraph_1.3.1       ScaledMatrix_1.22.0  
     #>  [73] xml2_1.6.0            XVector_0.54.0        stringr_1.6.0        
     #>  [76] ggrepel_0.9.8         foreach_1.5.2         pillar_1.11.1        
     #>  [79] yulab.utils_0.2.7     circlize_0.4.18       dplyr_1.2.1          
     #>  [82] ggtext_0.2.0          tweenr_2.0.3          lattice_0.23-1       
-    #>  [85] tidyselect_1.2.1      ComplexHeatmap_2.28.0 knitr_1.52           
-    #>  [88] gridExtra_2.3.1       xfun_0.62             graphlayouts_1.2.5   
+    #>  [85] tidyselect_1.2.1      ComplexHeatmap_2.30.0 knitr_1.52           
+    #>  [88] gridExtra_2.3.1       xfun_0.63             graphlayouts_1.3.0   
     #>  [91] stringi_1.8.9         ggfun_0.2.2           yaml_2.3.12          
     #>  [94] evaluate_1.0.5        codetools_0.2-20      ggraph_2.2.2         
-    #>  [97] tibble_3.3.1          cli_3.6.6             systemfonts_1.3.4    
+    #>  [97] tibble_3.3.1          cli_3.6.6             systemfonts_1.3.5    
     #> [100] jquerylib_0.1.4       dichromat_2.0-1       Rcpp_1.1.2           
     #> [103] png_0.1-9             ggrastr_1.0.3         parallel_4.6.2       
     #> [106] pkgdown_2.2.1         ggh4x_0.3.1           viridisLite_0.4.3    

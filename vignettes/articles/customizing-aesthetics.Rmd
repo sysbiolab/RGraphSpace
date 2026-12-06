@@ -28,7 +28,7 @@ knitr::opts_chunk$set(
 
 ```{r Check required version, eval=TRUE, message=FALSE}
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.8"){
+if (packageVersion("RGraphSpace") < "1.5.9"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -97,7 +97,7 @@ In this example, `nodeFillColor` already contains the final colour values stored
 edge_var <- node_var <- nodeFillColor <- node_group <- NULL
 ```
 
-```{r Plot identity values, eval=TRUE, message=FALSE}
+```{r Plot-identity-values, eval=TRUE, message=FALSE}
 ggplot(gs) + 
   geom_graphspace() +
   theme(aspect.ratio = 1)
@@ -109,7 +109,7 @@ The trade-off of this approach is that all attributes reflect the original data 
 
 In this example, the node categorical variable `node_group` is mapped to the `fill` aesthetic and we use the individual `geoms` directly for independent control of node and edge layers.
 
-```{r Map aesthetics to categorical variables, eval=TRUE, message=FALSE}
+```{r Map-aesthetics-to-categorical-variables, eval=TRUE, message=FALSE}
 ggplot(gs) + 
   geom_edgespace() +
   geom_nodespace(aes(fill = node_group), colour = "grey") +
@@ -130,7 +130,7 @@ ggplot(gs) +
 
 In this example, node and edge numeric variables are mapped to `fill` and `colour` aesthetics, respectively.
 
-```{r Map aesthetics to numeric variables, eval=TRUE, message=FALSE}
+```{r Map-aesthetics-to-numeric-variables, eval=TRUE, message=FALSE}
 # Map aesthetics to numeric variables
 ggplot(gs) + 
   geom_edgespace(aes(colour = edge_var)) +
@@ -144,7 +144,7 @@ ggplot(gs) +
 
 If you need to map different variables to the same aesthetic (such as `colour`) with independent scales, the *ggnewscale* package offers an elegant solution to introduce additional scales within the same plot [@Campitelli2025]; for example:
 
-```{r Map aesthetics to separate colour scales, eval=TRUE, message=FALSE}
+```{r Map-aesthetics-to-separate-colour-scales, eval=TRUE, message=FALSE}
 if (!require("ggnewscale", quietly = TRUE)) {
   install.packages("ggnewscale")
 }

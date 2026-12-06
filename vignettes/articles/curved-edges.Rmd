@@ -28,7 +28,7 @@ knitr::opts_chunk$set(
 
 ```{r Check required version}
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.8"){
+if (packageVersion("RGraphSpace") < "1.5.9"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -82,7 +82,7 @@ gs_toy
 
 By default, simple edges are drawn as straight lines.
 
-```{r Straight edges, eval=TRUE, message=TRUE}
+```{r Straight-edges, eval=TRUE, message=TRUE}
 ggplot(gs_toy) +
   geom_edgespace(aes(label = label), label_size = 2) +
   geom_nodespace(aes(label = nodeLabel), label_size = 3) +
@@ -91,7 +91,7 @@ ggplot(gs_toy) +
 
 Increasing `curve` bows simple edges away from a straight line. Arrowheads, labels, and node-clipping offsets automatically follow the local `curve` direction, so they stay correctly oriented as the edge bends.
 
-```{r Gentle curve, eval=TRUE, message=TRUE}
+```{r Gentle-curve, eval=TRUE, message=TRUE}
 ggplot(gs_toy) +
   geom_edgespace(aes(label = label), label_size = 2, curve = 0.2) +
   geom_nodespace(aes(label = nodeLabel), label_size = 3) +
@@ -100,7 +100,7 @@ ggplot(gs_toy) +
 
 The sign of `curve` sets which side the simple edge bows toward.
 
-```{r Curve sign flips the side, eval=TRUE, message=TRUE}
+```{r Curve-sign-flips-the-side, eval=TRUE, message=TRUE}
 ggplot(gs_toy) +
   geom_edgespace(aes(label = label), label_size = 2, curve = -0.2) +
   geom_nodespace(aes(label = nodeLabel), label_size = 3) +
@@ -113,7 +113,7 @@ ggplot(gs_toy) +
 
 The amount of fan-out is controlled by a separate argument, `parallel_spread` (default `1`), independently of `curve`. Lower values keep parallel edges and loops closer together; higher values spread them further apart.
 
-```{r Curve and parallel_spread together, eval=TRUE, message=TRUE}
+```{r Curve-and-parallel_spread-together, eval=TRUE, message=TRUE}
 ggplot(gs_toy) +
   geom_edgespace(aes(label = label), label_size = 2,
     curve = 0.3, parallel_spread = 2) +
@@ -125,7 +125,7 @@ ggplot(gs_toy) +
 
 Self-loops also accept a `loop_direction` argument, which controls where a loop sits relative to its node, independently of `parallel_spread`'s control over its size. The default, `"adaptive"`, points each loop away from the graph's centroid, so loops naturally expand toward less crowded regions of the layout. A single numeric value fixes every loop at the same angle (in degrees), regardless of node position.
 
-```{r Adaptive loop direction, eval=TRUE, message=TRUE}
+```{r Adaptive-loop-direction, eval=TRUE, message=TRUE}
 ggplot(gs_toy) +
   geom_edgespace(aes(label = label), label_size = 2, 
     curve = 0.3, parallel_spread = 2, loop_direction = 90) +

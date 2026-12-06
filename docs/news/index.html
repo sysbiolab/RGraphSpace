@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.8.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,12 +48,13 @@
     <li><a class="dropdown-item" href="../articles/scales-and-offsets.html">Scales and offsets</a></li>
     <li><a class="dropdown-item" href="../articles/curved-edges.html">Curved edges and loops</a></li>
     <li><a class="dropdown-item" href="../articles/geometries.html">Using sf geometries</a></li>
-    <li><a class="dropdown-item" href="../articles/graphspace-accessors.html">GraphSpace accessors</a></li>
     <li><a class="dropdown-item" href="../articles/edge-glyphs.html">Edge glyphs</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
     <li><a class="dropdown-item" href="../articles/mapping-images.html">Mapping graphs to images</a></li>
     <li><a class="dropdown-item" href="../articles/physical-scales.html">Metric scales and scale bars</a></li>
+    <li><a class="dropdown-item" href="../articles/graphspace-accessors.html">GraphSpace accessors</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
+    <li><a class="dropdown-item" href="../articles/large-images.html">Working with Large Images</a></li>
     <li><a class="dropdown-item" href="../articles/interoperability.html">Interoperability: ggraph &amp; sf</a></li>
     <li><a class="dropdown-item" href="../articles/interactive.html">Interactive visualization</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -83,9 +84,14 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.5.9" id="rgraphspace-159">RGraphSpace 1.5.9<a class="anchor" aria-label="anchor" href="#rgraphspace-159"></a></h2>
+<ul><li>Faster edge building and validation for large graphs</li>
+<li>Faster large-image handling, with fixes to single-node and crop windows</li>
+<li>New glyph annotation function</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.5.8" id="rgraphspace-158">RGraphSpace 1.5.8<a class="anchor" aria-label="anchor" href="#rgraphspace-158"></a></h2>
 <ul><li>New virtual GraphSpaceInterface class, extended by GraphSpace</li>
-<li>New glyph annotation function</li>
 <li>Coercion from SingleCellExperiment and SummarizedExperiment</li>
 <li>Reverse to SpatialExperiment, SingleCellExperiment, and Seurat</li>
 <li>Support for physical units in graph coordinates</li>

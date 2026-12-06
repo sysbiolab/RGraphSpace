@@ -36,11 +36,11 @@ BiocManager::install("sysbiolab/RGraphSpaceExperiment")
 
 ``` r
 
-# Used in the general-purpose vignettes
+# Used in the 'additional topics' tutorials
 install.packages(c("dplyr", "maps", "geometry"))
 BiocManager::install("RedeR")
 
-# Used in the advanced vignettes
+# Used in the 'advanced workflows' tutorials
 install.packages(c("Seurat", "reticulate", "pheatmap"))
 BiocManager::install(c("glmGamPoi", "VisiumIO", "OSTA.data", "scrapper",
   "SingleR", "DropletUtils", "scater", "anndataR", "CCPlotR"))
@@ -48,7 +48,10 @@ remotes::install_github("satijalab/seurat-data")
 ```
 
 **System requirements for the tutorials:** on Linux, *sf* and *terra*
-require GDAL, GEOS and PROJ. Java (JDK ≥ 11) is required for the
-[*interactive*](https://sysbiolab.github.io/RGraphSpace/articles/interactive.md)
-tutorial. Further specific requirements are covered in the advanced
-tutorials.
+require GDAL, GEOS and PROJ; reading Zarr images, as in the [*Large
+Images*](https://sysbiolab.github.io/RGraphSpace/articles/large-images.md)
+tutorial, requires GDAL 3.4 or later. Java (JDK ≥ 11) is required for
+the [*Interactive
+Visualization*](https://sysbiolab.github.io/RGraphSpace/articles/interactive.md)
+tutorial and for *RBioFormats*. Further specific requirements are
+covered in the advanced tutorials.

@@ -24,6 +24,8 @@
   visualization](https://sysbiolab.github.io/RGraphSpace/articles/interactive.md):
 - [Interoperability with 'ggraph' and
   'sf'](https://sysbiolab.github.io/RGraphSpace/articles/interoperability.md):
+- [Working with Large
+  Images](https://sysbiolab.github.io/RGraphSpace/articles/large-images.md):
 - [Mapping Graphs to
   Images](https://sysbiolab.github.io/RGraphSpace/articles/mapping-images.md):
 - [Working with nested geometries and high-resolution

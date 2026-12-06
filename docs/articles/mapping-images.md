@@ -2,12 +2,12 @@
 
 \
 
-**Package**: RGraphSpace 1.5.8.2
+**Package**: RGraphSpace 1.5.9
 
 ``` r
 
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.8"){
+if (packageVersion("RGraphSpace") < "1.5.9"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -87,7 +87,7 @@ p2 <- ggplot(gs_image_toy) +
 p1 + p2
 ```
 
-![](mapping-images_files/figure-html/Coordinate%20conventions%20-%202-1.png)
+![](mapping-images_files/figure-html/Coordinate-conventions-2-1.png)
 
 When rendered as separate plots, the image spans `[0,1]`, while the
 graph spans `~[190, 500]`; these are different coordinate spaces
@@ -116,7 +116,7 @@ ggplot(gs_image_toy) +
   theme_gspace_coords(is_norm = TRUE)
 ```
 
-![](mapping-images_files/figure-html/Coordinate%20conventions%20-%203-1.png)
+![](mapping-images_files/figure-html/Coordinate-conventions-3-1.png)
 
 The default `mar = 0.1` leaves a margin of `0.1` on each side, so the
 graph occupies the central `0.8` of the canvas.
@@ -135,7 +135,7 @@ ggplot(gs_image_toy) +
   theme_gspace_coords(is_norm = TRUE)
 ```
 
-![](mapping-images_files/figure-html/Coordinate%20conventions%20-%204-1.png)
+![](mapping-images_files/figure-html/Coordinate-conventions-4-1.png)
 
 **Note on image alignment**: Spatial misalignment may occur if the input
 image and node coordinates differ in axis orientation (e.g., top-left
@@ -215,7 +215,7 @@ gs <- normalizeGraphSpace(gs)
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH c916793 DN-- 39 0 -- 
+#> IGRAPH bfea55a DN-- 39 0 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), arrowType (e/c)
 #> + node spatial boundaries: normalized to image space
@@ -240,7 +240,7 @@ areas.
 plotGraphSpace(gs, add.image = TRUE)
 ```
 
-![](mapping-images_files/figure-html/Mapping%20images%20-%203-1.png)
+![](mapping-images_files/figure-html/Mapping-images-3-1.png)
 
 ``` r
 
@@ -251,7 +251,7 @@ ggplot(gs) +
   theme_gspace_coords(is_norm = TRUE)
 ```
 
-![](mapping-images_files/figure-html/Mapping%20images%20-%204-1.png)
+![](mapping-images_files/figure-html/Mapping-images-4-1.png)
 
 ### Orientation controls
 
@@ -301,7 +301,7 @@ p6 <- make_panel(flip.h  = TRUE,  title = "flip.h = TRUE")
 (p1 | p2 | p3) / (p4 | p5 | p6)
 ```
 
-![](mapping-images_files/figure-html/Orientation%20reference-1.png)
+![](mapping-images_files/figure-html/Orientation-reference-1.png)
 
 ## Advanced workflows
 
@@ -334,15 +334,14 @@ tutorial for examples using a reference image.
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] patchwork_1.3.2     igraph_2.3.4        RGraphSpace_1.5.8.2
-    #> [4] ggplot2_4.0.4      
+    #> [1] patchwork_1.3.2   igraph_2.3.4      RGraphSpace_1.5.9 ggplot2_4.0.5    
     #> 
     #> loaded via a namespace (and not attached):
     #>  [1] sass_0.5.0         generics_0.1.4     tidyr_1.3.2        class_7.3-24      
     #>  [5] KernSmooth_2.23-27 lattice_0.23-1     digest_0.6.39      magrittr_2.0.5    
     #>  [9] evaluate_1.0.5     grid_4.6.2         RColorBrewer_1.1-3 fastmap_1.2.0     
     #> [13] jsonlite_2.0.0     Matrix_1.7-6       e1071_1.7-17       ggrastr_1.0.3     
-    #> [17] DBI_1.3.0          purrr_1.2.2        scales_1.4.0       textshaping_1.1.0 
+    #> [17] DBI_1.4.0          purrr_1.2.2        scales_1.4.0       textshaping_1.1.0 
     #> [21] jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0        units_1.0-1       
     #> [25] tidygraph_1.3.1    withr_3.0.3        cachem_1.1.0       yaml_2.3.12       
     #> [29] otel_0.3.0         ggbeeswarm_0.7.3   tools_4.6.2        dplyr_1.2.1       
@@ -350,10 +349,10 @@ tutorial for examples using a reference image.
     #> [37] lifecycle_1.0.5    fs_2.1.0           htmlwidgets_1.6.4  vipor_0.4.7       
     #> [41] ragg_1.5.2         pkgconfig_2.0.3    beeswarm_0.4.0     desc_1.4.3        
     #> [45] pkgdown_2.2.1      pillar_1.11.1      bslib_0.12.0       gtable_0.3.6      
-    #> [49] Rcpp_1.1.2         glue_1.8.1         sf_1.1-3           systemfonts_1.3.4 
-    #> [53] xfun_0.62          tibble_3.3.1       tidyselect_1.2.1   rstudioapi_0.19.0 
+    #> [49] Rcpp_1.1.2         glue_1.8.1         sf_1.1-4           systemfonts_1.3.5 
+    #> [53] xfun_0.63          tibble_3.3.1       tidyselect_1.2.1   rstudioapi_0.19.0 
     #> [57] knitr_1.52         dichromat_2.0-1    farver_2.1.2       htmltools_0.5.9   
-    #> [61] labeling_0.4.3     rmarkdown_2.32     compiler_4.6.2     S7_1.0.0
+    #> [61] labeling_0.4.3     rmarkdown_2.32     compiler_4.6.2     S7_1.0.1
 
 ## References
 

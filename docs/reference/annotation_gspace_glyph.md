@@ -2,15 +2,17 @@
 
 `annotation_gspace_glyph()` draws glyphs from the glyph collection (see
 [`glyph_list`](https://sysbiolab.github.io/RGraphSpace/reference/glyph_list.md))
-at free positions, taken from the nodes of a GraphSpace or from a data
-frame, such as the edge table returned by
+at free positions, taken from a data frame, such as the node or edge
+tables returned by
+[`gs_nodes`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
+or
 [`gs_edges`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md).
 
 ## Usage
 
 ``` r
 annotation_gspace_glyph(
-  x = NULL,
+  x,
   xy = c("x", "y"),
   glyph = "|07",
   angle = 0,
@@ -24,14 +26,7 @@ annotation_gspace_glyph(
 
 - x:
 
-  Positions of the glyphs: `NULL` (default) for the nodes of the plotted
-  graph, as set by `ggplot(gs)`; a
-  [GraphSpace](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-class.md)
-  for its nodes (e.g. a subset from
-  [`gs_subset_nodes`](https://sysbiolab.github.io/RGraphSpace/reference/gs_subset.md));
-  or a data frame, such as an edge table from
-  [`gs_edges`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
-  with position columns.
+  A data frame with the positions of the glyphs.
 
 - xy:
 
@@ -74,9 +69,8 @@ positions (e.g. a column name), as in
 
 Positions are in the space of the plotted node coordinates, as given by
 [`gs_nodes`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md).
-Glyphs are free annotations: positions taken from a data frame, such as
-edge attributes, are read as they are, and transformations of the
-GraphSpace (e.g.
+Glyphs are free annotations: positions are read as they are, and
+transformations of the GraphSpace (e.g.
 [`normalizeGraphSpace`](https://sysbiolab.github.io/RGraphSpace/reference/normalizeGraphSpace-methods.md)
 or
 [`cropGraphSpace`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-transform.md))
@@ -98,16 +92,11 @@ gs <- GraphSpace(gtoy1)
 #> Ignoring graph-level attributes: 'name', 'mode', 'center'
 #> Creating a 'GraphSpace' object...
 
-# A glyph on each node, rotated 45
-ggplot(gs) + geom_edgespace() + geom_nodespace() +
-  annotation_gspace_glyph(glyph = "|01", angle = 45, colour = "red")
-
-
 # Glyphs at free positions carried by the nodes, as node attributes
 gs$gx <- runif(5, -2, 2)
 gs$gy <- runif(5, -2, 2)
 ggplot(gs) + geom_edgespace() + geom_nodespace() +
-  annotation_gspace_glyph(xy = c("gx", "gy"))
+  annotation_gspace_glyph(gs_nodes(gs), xy = c("gx", "gy"))
 
 
 # Glyphs at free positions carried by the edges, as edge attributes
@@ -116,11 +105,10 @@ gs_edge_attr(gs, "gy") <- runif(4, -2, 2)
 ggplot(gs) + geom_edgespace() + geom_nodespace() +
   annotation_gspace_glyph(gs_edges(gs), xy = c("gx", "gy"))
 
-  
+
 # Glyphs at positions in a data frame
 df <- data.frame(x = c(-2, 1), y = c(1, -1), tk = c(">01", "|07"))
 ggplot(gs) + geom_edgespace() + geom_nodespace() +
   annotation_gspace_glyph(df, glyph = tk, size = 3)
 
-  
 ```

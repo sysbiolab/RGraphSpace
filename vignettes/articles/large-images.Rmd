@@ -1,0 +1,297 @@
+---
+title: "Working with Large Images on Disk"
+author: "Sysbiolab Team"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+---
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  collapse = TRUE,
+  comment = "#>",
+  fig.align = "center",
+  fig.width = 7,
+  fig.height = 5,
+  out.width = "90%"
+  )
+```
+
+<br/>
+
+**Package**: RGraphSpace `r packageVersion('RGraphSpace')`
+
+```{r Check required version, eval=TRUE, message=FALSE}
+# Check required version
+if (packageVersion("RGraphSpace") < "1.5.9"){
+  message("Need to update 'RGraphSpace' for this vignette")
+  remotes::install_github("sysbiolab/RGraphSpace")
+}
+```
+
+# Overview
+
+Images used as references for graphs are often much larger than a figure needs: microscopy scans and the morphology images of spatial omics can reach tens of millions of pixels. *RGraphSpace* handles them by keeping an image in two forms (see `?gs_image`):
+
+* **Source image**: the image as set by `gs_image<-`. A `SpatRaster` from the *terra* package is stored as it is, so an image read from a file stays on disk.
+* **Display image**: built from the source image by `normalizeGraphSpace()`. It covers the region around the nodes and is downsampled to a pixel budget, ready to plot.
+
+`normalizeGraphSpace()` reads from the source image, and only the window it needs. Plotting and the transformations of a normalized graph work on the display image.
+
+# A large image on disk
+
+For a reproducible example, we build a large image from the `volcano` matrix: elevation is interpolated 40 times in each direction, colored by height, and marked with contour lines every 2 m. The result is written to a GeoTIFF file.
+
+```{r Large-image-1, eval=TRUE, message=FALSE}
+library("RGraphSpace")
+library("igraph")
+library("ggplot2")
+library("terra")
+library("patchwork")
+
+# Interpolate elevation 40 times in each direction
+f <- 40
+elev <- terra::disagg(terra::rast(volcano), f, method = "bilinear")
+
+# Color by height, with contour lines every 2 m
+z <- terra::values(elev, mat = FALSE)
+pal <- grDevices::col2rgb(grDevices::hcl.colors(256, "Terrain"))
+k <- findInterval(z, seq(min(z), max(z), length.out = 257), all.inside = TRUE)
+rgb_vals <- t(pal[, k])
+rgb_vals[((z + 0.5) %% 2) < 0.15, ] <- 40
+
+# Write a 3-channel image to a GeoTIFF file, in pixel coordinates
+img_file <- file.path(tempdir(), "volcano_large.tif")
+img <- terra::rast(nrows = nrow(elev), ncols = ncol(elev), nlyrs = 3,
+  extent = terra::ext(0, ncol(elev), 0, nrow(elev)), crs = "",
+  vals = rgb_vals)
+terra::writeRaster(img, img_file, datatype = "INT1U", overwrite = TRUE)
+```
+
+Opening the file with `terra::rast()` reads only its description, not its pixels.
+
+```{r Large-image-2, eval=TRUE, message=FALSE}
+img <- terra::rast(img_file)
+img
+
+# Pixels and channels
+dim(img)
+
+# Values are still on disk
+terra::inMemory(img)
+```
+
+# Source and display images
+
+As in the introductory tutorial (see [*mapping images*](mapping-images.html)), nodes are placed at pixels of a given elevation, here at the centers of the `volcano` cells in the large image.
+
+```{r Large-image-3, eval=TRUE, message=TRUE}
+# Nodes at the 85% elevation quantile, in pixels of the large image
+coords <- which(volcano == quantile(volcano, 0.85), arr.ind = TRUE)
+g <- make_empty_graph(n = nrow(coords))
+V(g)$y <- (coords[, 1] - 0.5) * f + 0.5
+V(g)$x <- (coords[, 2] - 0.5) * f + 0.5
+
+# Create a GraphSpace and set the source image
+gs <- GraphSpace(g)
+gs_image(gs) <- img
+```
+
+`normalizeGraphSpace()` builds the display image from the window around the nodes. With about 8.5 million pixels in that window, it is downsampled to the default budget of 4 million pixels. The source image is kept in the `@image` slot, and the display image in `@canvas`.
+
+```{r Large-image-4, eval=TRUE, message=TRUE}
+# Normalize graph to the image space
+gs_norm <- normalizeGraphSpace(gs)
+
+# The source image remains on disk
+terra::inMemory(gs_norm@image)
+dim(gs_norm@image)
+
+# The display image is in memory, ready to plot
+terra::inMemory(gs_norm@canvas)
+dim(gs_norm@canvas)
+
+# gs_image() returns the display image after normalization
+dim(gs_image(gs_norm))
+
+# Default pixel budget, which caps the display image size
+gs_image_maxpixels(gs_norm)
+```
+
+By default, `annotation_gspace_image()` stretches each color channel to increase contrast, which helps with dim images such as fluorescence. This image already has its final colors, so the plots below keep them with `stretch = NULL` (see `?annotation_gspace_image`).
+
+```{r Large-image-5, eval=TRUE, message=TRUE}
+ggplot(gs_norm) +
+  annotation_gspace_image(gs_norm, stretch = NULL) +
+  geom_nodespace(size = 2) +
+  theme_gspace_coords(is_norm = TRUE)
+```
+
+# The pixel budget
+
+The `gs_image_maxpixels()` function also sets the budget for the display image. A smaller budget makes lighter objects at the cost of detail; `Inf` disables downsampling, so the whole window is read into memory.
+
+```{r Large-image-6, eval=TRUE, message=TRUE}
+# Set a smaller pixel budget
+gs_small <- gs
+gs_image_maxpixels(gs_small) <- 1e4
+gs_small <- normalizeGraphSpace(gs_small)
+dim(gs_image(gs_small))
+```
+
+```{r Large-image-7, eval=TRUE, message=FALSE, fig.width=8, fig.height=4, out.width="100%"}
+p1 <- ggplot(gs_norm) +
+  annotation_gspace_image(gs_norm, stretch = NULL) +
+  geom_nodespace(size = 3) +
+  labs(title = "default pixel budget (4e6)") + 
+  theme_gspace_coords(is_norm = TRUE)
+
+p2 <- ggplot(gs_small) +
+  annotation_gspace_image(gs_small, stretch = NULL) +
+  geom_nodespace(size = 3) +
+  labs(title = "smaller pixel budget (1e4)") + 
+  theme_gspace_coords(is_norm = TRUE)
+
+p1 + p2
+```
+
+The budget limits the display image only; the source image keeps its full resolution on disk. Note that a figure has its own resolution, typically 600 to 700 pixels across: budgets beyond what the figure can show make no visible difference; the default budget leaves room for larger figures and exports.
+
+# Zooming in
+
+`cropGraphSpace()` works on the display image: it is fast, but zooming enlarges the display pixels. Normalizing the cropped graph again rebuilds the display image from the source image, now over the smaller window around the remaining nodes, and within the same budget.
+
+```{r Large-image-8, eval=TRUE, message=TRUE}
+# Crop the display image, with the default pixel budget
+gs_norm_crop <- cropGraphSpace(gs_norm, 
+  xmin = 0.3, xmax = 0.7,
+  ymin = 0.4, ymax = 0.8)
+dim(gs_image(gs_norm_crop))
+
+# Crop the display image, with the small pixel budget
+gs_small_crop <- cropGraphSpace(gs_small, 
+  xmin = 0.3, xmax = 0.7,
+  ymin = 0.4, ymax = 0.8)
+dim(gs_image(gs_small_crop))
+```
+
+```{r Large-image-9, eval=TRUE, message=FALSE, fig.width=8, fig.height=4, out.width="100%"}
+p1 <- ggplot(gs_norm_crop) +
+  annotation_gspace_image(gs_norm_crop, stretch = NULL) +
+  geom_nodespace(size = 6) +
+  labs(title = "crop image, default pixel budget") + 
+  theme_gspace_coords(is_norm = TRUE)
+
+p2 <- ggplot(gs_small_crop) +
+  annotation_gspace_image(gs_small_crop, stretch = NULL) +
+  geom_nodespace(size = 6) +
+  labs(title = "crop image, small pixel budget") + 
+  theme_gspace_coords(is_norm = TRUE)
+
+p1 + p2
+```
+
+
+```{r Large-image-10, eval=TRUE, message=TRUE}
+# Normalize again: the display image is rebuilt from the source image
+gs_norm_crop <- normalizeGraphSpace(gs_norm_crop)
+dim(gs_image(gs_norm_crop))
+
+gs_small_crop <- normalizeGraphSpace(gs_small_crop)
+dim(gs_image(gs_small_crop))
+```
+
+```{r Large-image-11, eval=TRUE, message=FALSE, fig.width=8, fig.height=4, out.width="100%"}
+p1 <- ggplot(gs_norm_crop) +
+  annotation_gspace_image(gs_norm_crop, stretch = NULL) +
+  geom_nodespace(size = 6) +
+  labs(title = "crop image, then normalize\nwith default pixel budget") + 
+  theme_gspace_coords(is_norm = TRUE)
+
+p2 <- ggplot(gs_small_crop) +
+  annotation_gspace_image(gs_small_crop, stretch = NULL) +
+  geom_nodespace(size = 6) +
+  labs(title = "crop image, then normalize\nwith small pixel budget") + 
+  theme_gspace_coords(is_norm = TRUE)
+
+p1 + p2
+```
+
+The rebuilt display images cover only the cropped region, so the same budget now gives finer detail, most visibly with the small budget.
+
+# Transformations
+
+After normalization, `rotateGraphSpace()`, `flipGraphSpace()` and `transposeGraphSpace()` act on the display image, so they stay fast for any source image. Before normalization, or with `persist = TRUE`, they act on the source image itself and persist through re-normalization; for large images, this rewrites the whole image, so it is best kept for corrections the source needs.
+
+```{r Large-image-12, eval=TRUE, message=TRUE}
+gs_rot <- rotateGraphSpace(gs_norm)
+```
+
+```{r Large-image-13, eval=TRUE, message=FALSE}
+ggplot(gs_rot) +
+  annotation_gspace_image(gs_rot, stretch = NULL) +
+  geom_nodespace(size = 3) +
+  theme_gspace_coords(is_norm = TRUE)
+```
+
+The orientation arguments of `normalizeGraphSpace()` that act on the image, `flip.v` and `flip.h`, are applied to the window only, so the source image is never rewritten.
+
+# Image channels
+
+For multichannel images, `annotation_gspace_image()` selects the channels shown as red, green and blue with `rgb_channels`. By default, it also stretches the values of each channel to increase contrast (`stretch = "lin"`); the stretch is computed on the display image, so colors can vary with the budget and the window.
+
+```{r Large-image-14, eval=TRUE, message=FALSE, fig.width=8, fig.height=4, out.width="100%"}
+p1 <- ggplot(gs_norm) +
+  annotation_gspace_image(gs_norm, rgb_channels = c(3, 2, 1),
+    stretch = NULL) +
+  geom_nodespace(size = 1.5) +
+  labs(title = "rgb_channels = c(3, 2, 1)") + 
+  theme_gspace_coords(is_norm = TRUE)
+
+p2 <- ggplot(gs_norm) +
+  annotation_gspace_image(gs_norm, stretch = "lin") +
+  geom_nodespace(size = 1.5) +
+  labs(title = "stretch = \"lin\"") + 
+  theme_gspace_coords(is_norm = TRUE)
+
+p1 + p2
+```
+
+```{r, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+p <- ggplot(gs_norm) +
+  annotation_gspace_image(gs_norm, stretch = NULL) +
+  geom_nodespace(size = 3, fill = "cyan") + theme_void() +
+  theme(aspect.ratio = 1)
+ggsave(filename = "./vignettes/articles/cards/large_images.png",
+  height=4, width=4, units="in", device="png", dpi=200, plot = p)
+```
+
+# Other on-disk formats
+
+`terra::rast()` opens any raster format supported by GDAL, without reading its pixels, so any such image can be used as a source image. This includes Zarr arrays, as used by *SpatialData* for its images: each resolution level of an image is a Zarr array that `terra::rast()` can open.
+
+```{r Large-image-15, eval=FALSE, message=TRUE}
+# One resolution level of a SpatialData image (Zarr)
+img <- terra::rast("path/to/data.zarr/images/<image>/0")
+gs_image(gs) <- img
+
+# GDAL reads Zarr rows bottom-up: flip the image to match the nodes
+gs <- normalizeGraphSpace(gs, flip.v = TRUE)
+```
+
+GDAL reads pixels equal to the Zarr fill value, often `0`, as missing values; for images where zero means no signal, such as fluorescence or mass cytometry, show them with `annotation_gspace_image(gs, na.color = "black")`.
+
+For a lower resolution level, set `gs_scale_factor()` so node coordinates match its pixels; for example, `0.5` for a level at half the full resolution, when node coordinates are in pixels of the full-resolution level.
+
+# Advanced workflows
+
+See the [*Nested Geometries*](nested-geometries.html) tutorial for a real case: a gigapixel-scale Xenium image, read at a chosen pyramid level as a lazy `SpatRaster`, used as the background for cell and nucleus geometries.
+
+# Session information
+```{r label='Session information', eval=TRUE, echo=FALSE}
+sessionInfo()
+```

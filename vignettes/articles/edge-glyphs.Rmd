@@ -28,7 +28,7 @@ knitr::opts_chunk$set(
 
 ```{r Check required version, eval=TRUE, message=FALSE}
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.8.2"){
+if (packageVersion("RGraphSpace") < "1.5.9"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -234,7 +234,7 @@ ggplot(gs_bip) +
 
 Glyphs are not mapped to *ggplot2* aesthetics, so they never appear in a *ggplot2* legend. Instead, `glyph_legend()` draws a standalone legend with the same renderer used for edges, which can be shown on its own or added to a plot.
 
-```{r Glyph legend - 1, eval=TRUE, message=TRUE, fig.height=2}
+```{r Glyph-legend-1, eval=TRUE, message=TRUE, fig.height=2}
 # Get interaction types
 interactions <- unique(gs_edge_attr(gs_bip, "arrowType"))
 
@@ -244,7 +244,7 @@ leg <- glyph_legend(interactions, legend_title = "Interaction",
 plot(leg)
 ```
 
-```{r Glyph legend - 2, eval=TRUE, message=TRUE, fig.height=2}
+```{r Glyph-legend-2, eval=TRUE, message=TRUE, fig.height=2}
 # Name each interaction type after its meaning
 names(interactions) <- c('Activation' , 'Inhibition', 'Binding', 
   'Unknown', 'Transport')
@@ -257,7 +257,7 @@ plot(leg)
 
 The legend is a *grid* object, so it can be combined with a *ggplot* using the *patchwork* package.
 
-```{r Plot with legend, eval=TRUE, message=TRUE, out.width="100%"}
+```{r Plot-with-legend, eval=TRUE, message=TRUE, out.width="100%"}
 # Add the legend to the right of the plot (requires patchwork)
 p <- ggplot(gs_bip) + 
   geom_edgespace(linewidth = 0.7, arrow_size = 3, colour = "blue") + 

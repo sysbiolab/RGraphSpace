@@ -6,12 +6,12 @@
     }
   };
 </script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><script src="../extra.js"></script><meta property="og:title" content="Add free glyphs to a GraphSpace plot — annotation_gspace_glyph"><meta name="description" content="annotation_gspace_glyph() draws glyphs from the glyph collection
-(see glyph_list) at free positions, taken from the nodes
-of a GraphSpace or from a data frame, such as the edge table returned
-by gs_edges."><meta property="og:description" content="annotation_gspace_glyph() draws glyphs from the glyph collection
-(see glyph_list) at free positions, taken from the nodes
-of a GraphSpace or from a data frame, such as the edge table returned
-by gs_edges."><style>
+(see glyph_list) at free positions, taken from a data
+frame, such as the node or edge tables returned by gs_nodes
+or gs_edges."><meta property="og:description" content="annotation_gspace_glyph() draws glyphs from the glyph collection
+(see glyph_list) at free positions, taken from a data
+frame, such as the node or edge tables returned by gs_nodes
+or gs_edges."><style>
   .contents h1, .page-header h1 {
     font-size: 2.2rem !important;
     font-weight: 700 !important;
@@ -36,7 +36,7 @@ by gs_edges."><style>
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.8.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,12 +54,13 @@ by gs_edges."><style>
     <li><a class="dropdown-item" href="../articles/scales-and-offsets.html">Scales and offsets</a></li>
     <li><a class="dropdown-item" href="../articles/curved-edges.html">Curved edges and loops</a></li>
     <li><a class="dropdown-item" href="../articles/geometries.html">Using sf geometries</a></li>
-    <li><a class="dropdown-item" href="../articles/graphspace-accessors.html">GraphSpace accessors</a></li>
     <li><a class="dropdown-item" href="../articles/edge-glyphs.html">Edge glyphs</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
     <li><a class="dropdown-item" href="../articles/mapping-images.html">Mapping graphs to images</a></li>
     <li><a class="dropdown-item" href="../articles/physical-scales.html">Metric scales and scale bars</a></li>
+    <li><a class="dropdown-item" href="../articles/graphspace-accessors.html">GraphSpace accessors</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
+    <li><a class="dropdown-item" href="../articles/large-images.html">Working with Large Images</a></li>
     <li><a class="dropdown-item" href="../articles/interoperability.html">Interoperability: ggraph &amp; sf</a></li>
     <li><a class="dropdown-item" href="../articles/interactive.html">Interactive visualization</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -91,15 +92,15 @@ by gs_edges."><style>
 
     <div class="ref-description section level2">
     <p><code>annotation_gspace_glyph()</code> draws glyphs from the glyph collection
-(see <code><a href="glyph_list.html">glyph_list</a></code>) at free positions, taken from the nodes
-of a GraphSpace or from a data frame, such as the edge table returned
-by <code><a href="GraphSpace-accessors.html">gs_edges</a></code>.</p>
+(see <code><a href="glyph_list.html">glyph_list</a></code>) at free positions, taken from a data
+frame, such as the node or edge tables returned by <code><a href="GraphSpace-accessors.html">gs_nodes</a></code>
+or <code><a href="GraphSpace-accessors.html">gs_edges</a></code>.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">annotation_gspace_glyph</span><span class="op">(</span></span>
-<span>  x <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">x</span>,</span>
 <span>  xy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span>,</span>
 <span>  glyph <span class="op">=</span> <span class="st">"|07"</span>,</span>
 <span>  angle <span class="op">=</span> <span class="fl">0</span>,</span>
@@ -114,11 +115,7 @@ by <code><a href="GraphSpace-accessors.html">gs_edges</a></code>.</p>
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>Positions of the glyphs: <code>NULL</code> (default) for the nodes of
-the plotted graph, as set by <code>ggplot(gs)</code>; a
-<a href="GraphSpace-class.html">GraphSpace</a> for its nodes (e.g. a subset from
-<code><a href="gs_subset.html">gs_subset_nodes</a></code>); or a data frame, such as an edge table
-from <code><a href="GraphSpace-accessors.html">gs_edges</a></code> with position columns.</p></dd>
+<dd><p>A data frame with the positions of the glyphs.</p></dd>
 
 
 <dt id="arg-xy">xy<a class="anchor" aria-label="anchor" href="#arg-xy"></a></dt>
@@ -159,10 +156,10 @@ counterclockwise; at <code>0</code>, a glyph points to the right.</p></dd>
 expression evaluated in the table of positions (e.g. a column name), as
 in <code><a href="gs_subset.html">gs_subset_nodes</a></code>.</p>
 <p>Positions are in the space of the plotted node coordinates, as given by
-<code><a href="GraphSpace-accessors.html">gs_nodes</a></code>. Glyphs are free annotations: positions taken
-from a data frame, such as edge attributes, are read as they are, and
-transformations of the GraphSpace (e.g. <code><a href="normalizeGraphSpace-methods.html">normalizeGraphSpace</a></code>
-or <code><a href="GraphSpace-transform.html">cropGraphSpace</a></code>) do not update them.</p>
+<code><a href="GraphSpace-accessors.html">gs_nodes</a></code>. Glyphs are free annotations: positions are read
+as they are, and transformations of the GraphSpace (e.g.
+<code><a href="normalizeGraphSpace-methods.html">normalizeGraphSpace</a></code> or <code><a href="GraphSpace-transform.html">cropGraphSpace</a></code>) do
+not update them.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -179,31 +176,26 @@ or <code><a href="GraphSpace-transform.html">cropGraphSpace</a></code>) do not u
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Ignoring graph-level attributes: 'name', 'mode', 'center'</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Creating a 'GraphSpace' object...</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># A glyph on each node, rotated 45</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="geom_edgespace.html">geom_edgespace</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="geom_nodespace.html">geom_nodespace</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu">annotation_gspace_glyph</span><span class="op">(</span>glyph <span class="op">=</span> <span class="st">"|01"</span>, angle <span class="op">=</span> <span class="fl">45</span>, colour <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="annotation_gspace_glyph-1.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Glyphs at free positions carried by the nodes, as node attributes</span></span></span>
 <span class="r-in"><span><span class="va">gs</span><span class="op">$</span><span class="va">gx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">5</span>, <span class="op">-</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">gs</span><span class="op">$</span><span class="va">gy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">5</span>, <span class="op">-</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="geom_edgespace.html">geom_edgespace</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="geom_nodespace.html">geom_nodespace</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu">annotation_gspace_glyph</span><span class="op">(</span>xy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gx"</span>, <span class="st">"gy"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="annotation_gspace_glyph-2.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span>  <span class="fu">annotation_gspace_glyph</span><span class="op">(</span><span class="fu"><a href="GraphSpace-accessors.html">gs_nodes</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span>, xy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gx"</span>, <span class="st">"gy"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="annotation_gspace_glyph-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Glyphs at free positions carried by the edges, as edge attributes</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="GraphSpace-attributes.html">gs_edge_attr</a></span><span class="op">(</span><span class="va">gs</span>, <span class="st">"gx"</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">4</span>, <span class="op">-</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="GraphSpace-attributes.html">gs_edge_attr</a></span><span class="op">(</span><span class="va">gs</span>, <span class="st">"gy"</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">4</span>, <span class="op">-</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="geom_edgespace.html">geom_edgespace</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="geom_nodespace.html">geom_nodespace</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">annotation_gspace_glyph</span><span class="op">(</span><span class="fu"><a href="GraphSpace-accessors.html">gs_edges</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span>, xy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gx"</span>, <span class="st">"gy"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="annotation_gspace_glyph-3.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span>  </span></span>
+<span class="r-plt img"><img src="annotation_gspace_glyph-2.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Glyphs at positions in a data frame</span></span></span>
 <span class="r-in"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, tk <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"&gt;01"</span>, <span class="st">"|07"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="geom_edgespace.html">geom_edgespace</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="geom_nodespace.html">geom_nodespace</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">annotation_gspace_glyph</span><span class="op">(</span><span class="va">df</span>, glyph <span class="op">=</span> <span class="va">tk</span>, size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="annotation_gspace_glyph-4.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span>  </span></span>
+<span class="r-plt img"><img src="annotation_gspace_glyph-3.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

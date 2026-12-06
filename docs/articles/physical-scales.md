@@ -2,12 +2,12 @@
 
 \
 
-**Package**: RGraphSpace 1.5.8.2
+**Package**: RGraphSpace 1.5.9
 
 ``` r
 
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.8"){
+if (packageVersion("RGraphSpace") < "1.5.9"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -198,7 +198,7 @@ gs_coords_extent(gs_crop)
 # shrinks to the cropped area
 gs_coords_extent(gs_crop, unit = "um")
 #>  width height 
-#>     94     94
+#>   94.5   94.5
 
 # Raw width and height in micrometers,
 # the span of the remaining nodes
@@ -227,7 +227,7 @@ ggplot(gs) +
   theme_gspace_coords(is_norm = TRUE)
 ```
 
-![](physical-scales_files/figure-html/Displaying%20a%20scale%20bar%20-%201-1.png)
+![](physical-scales_files/figure-html/Displaying-a-scale-bar-1-1.png)
 
 The bar follows the plotted object. After cropping, the plot covers a
 smaller physical area, and the automatic scale bar adapts by choosing a
@@ -252,7 +252,7 @@ p2 <- ggplot(gs_crop) +
 p1 + p2
 ```
 
-![](physical-scales_files/figure-html/Displaying%20a%20scale%20bar%20-%202-1.png)
+![](physical-scales_files/figure-html/Displaying-a-scale-bar-2-1.png)
 
 Both bars span a similar part of their plots, but represent different
 lengths: the cropped plot spans `94` micrometers, against `188` before
@@ -279,7 +279,7 @@ p <- ggplot(gs) +
 p
 ```
 
-![](physical-scales_files/figure-html/Displaying%20a%20scale%20bar%20-%203-1.png)
+![](physical-scales_files/figure-html/Displaying-a-scale-bar-3-1.png)
 
 ## Defining coordinate units
 
@@ -343,15 +343,15 @@ instead.
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] patchwork_1.3.2     units_1.0-1         igraph_2.3.4       
-    #> [4] RGraphSpace_1.5.8.2 ggplot2_4.0.4      
+    #> [1] patchwork_1.3.2   units_1.0-1       igraph_2.3.4      RGraphSpace_1.5.9
+    #> [5] ggplot2_4.0.5    
     #> 
     #> loaded via a namespace (and not attached):
     #>  [1] sass_0.5.0         generics_0.1.4     tidyr_1.3.2        class_7.3-24      
     #>  [5] KernSmooth_2.23-27 lattice_0.23-1     digest_0.6.39      magrittr_2.0.5    
     #>  [9] evaluate_1.0.5     grid_4.6.2         RColorBrewer_1.1-3 fastmap_1.2.0     
     #> [13] jsonlite_2.0.0     Matrix_1.7-6       e1071_1.7-17       ggrastr_1.0.3     
-    #> [17] DBI_1.3.0          purrr_1.2.2        scales_1.4.0       textshaping_1.1.0 
+    #> [17] DBI_1.4.0          purrr_1.2.2        scales_1.4.0       textshaping_1.1.0 
     #> [21] jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0        tidygraph_1.3.1   
     #> [25] withr_3.0.3        cachem_1.1.0       yaml_2.3.12        otel_0.3.0        
     #> [29] ggbeeswarm_0.7.3   tools_4.6.2        dplyr_1.2.1        vctrs_0.7.3       
@@ -359,7 +359,7 @@ instead.
     #> [37] fs_2.1.0           htmlwidgets_1.6.4  vipor_0.4.7        ragg_1.5.2        
     #> [41] pkgconfig_2.0.3    beeswarm_0.4.0     desc_1.4.3         pkgdown_2.2.1     
     #> [45] pillar_1.11.1      bslib_0.12.0       gtable_0.3.6       glue_1.8.1        
-    #> [49] Rcpp_1.1.2         sf_1.1-3           systemfonts_1.3.4  xfun_0.62         
+    #> [49] Rcpp_1.1.2         sf_1.1-4           systemfonts_1.3.5  xfun_0.63         
     #> [53] tibble_3.3.1       tidyselect_1.2.1   rstudioapi_0.19.0  knitr_1.52        
     #> [57] dichromat_2.0-1    farver_2.1.2       htmltools_0.5.9    rmarkdown_2.32    
-    #> [61] compiler_4.6.2     S7_1.0.0
+    #> [61] compiler_4.6.2     S7_1.0.1

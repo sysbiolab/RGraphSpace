@@ -2,12 +2,12 @@
 
 \
 
-**Package**: RGraphSpace 1.5.8.2
+**Package**: RGraphSpace 1.5.9
 
 ``` r
 
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.8"){
+if (packageVersion("RGraphSpace") < "1.5.9"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -64,7 +64,7 @@ gs_star <- GraphSpace(gtoy_star, layout = layout_as_star(gtoy_star))
 
 gs_star
 #> A GraphSpace-class object for:
-#> IGRAPH 75f7c44 DN-- 20 19 -- 
+#> IGRAPH 71aea6c DN-- 20 19 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), num_var (v/n), edgeColor (e/c), arrowType (e/n)
 #> + node spatial boundaries: raw graph
@@ -92,7 +92,7 @@ ggplot(gs_star) +
   theme_gspace_coords()
 ```
 
-![](scales-and-offsets_files/figure-html/Adjusting%20scales%20-%202-1.png)
+![](scales-and-offsets_files/figure-html/Adjusting-scales-2-1.png)
 
 When we map node size to a variable (like the `num_var`), *ggplot2*
 rescales these values into a target range (e.g., `c(2, 40)`). This
@@ -120,7 +120,7 @@ ggplot(gs_star) +
   theme(legend.position = "none")
 ```
 
-![](scales-and-offsets_files/figure-html/Adjusting%20scales%20-%203-1.png)
+![](scales-and-offsets_files/figure-html/Adjusting-scales-3-1.png)
 
 Because *ggplot2* layers are independent, they do not “talk” to each
 other by default. For example, if node sizes are modified through a
@@ -147,7 +147,7 @@ ggplot(data = gs_star) +
   theme(legend.position = "none")
 ```
 
-![](scales-and-offsets_files/figure-html/Adjusting%20scales%20-%204-1.png)
+![](scales-and-offsets_files/figure-html/Adjusting-scales-4-1.png)
 
 One last customization is worth noting: these scaling trade-offs only
 apply when `size` is passed as a node aesthetic mapping. Otherwise,
@@ -179,14 +179,14 @@ network elements.
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] igraph_2.3.4        RGraphSpace_1.5.8.2 ggplot2_4.0.4      
+    #> [1] igraph_2.3.4      RGraphSpace_1.5.9 ggplot2_4.0.5    
     #> 
     #> loaded via a namespace (and not attached):
     #>  [1] sass_0.5.0         generics_0.1.4     tidyr_1.3.2        class_7.3-24      
     #>  [5] KernSmooth_2.23-27 lattice_0.23-1     digest_0.6.39      magrittr_2.0.5    
     #>  [9] evaluate_1.0.5     grid_4.6.2         RColorBrewer_1.1-3 fastmap_1.2.0     
     #> [13] jsonlite_2.0.0     Matrix_1.7-6       e1071_1.7-17       ggrastr_1.0.3     
-    #> [17] DBI_1.3.0          purrr_1.2.2        scales_1.4.0       textshaping_1.1.0 
+    #> [17] DBI_1.4.0          purrr_1.2.2        scales_1.4.0       textshaping_1.1.0 
     #> [21] jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0        units_1.0-1       
     #> [25] tidygraph_1.3.1    withr_3.0.3        cachem_1.1.0       yaml_2.3.12       
     #> [29] otel_0.3.0         ggbeeswarm_0.7.3   tools_4.6.2        dplyr_1.2.1       
@@ -194,7 +194,7 @@ network elements.
     #> [37] lifecycle_1.0.5    fs_2.1.0           htmlwidgets_1.6.4  vipor_0.4.7       
     #> [41] ragg_1.5.2         pkgconfig_2.0.3    beeswarm_0.4.0     desc_1.4.3        
     #> [45] pkgdown_2.2.1      pillar_1.11.1      bslib_0.12.0       gtable_0.3.6      
-    #> [49] Rcpp_1.1.2         glue_1.8.1         sf_1.1-3           systemfonts_1.3.4 
-    #> [53] xfun_0.62          tibble_3.3.1       tidyselect_1.2.1   rstudioapi_0.19.0 
+    #> [49] Rcpp_1.1.2         glue_1.8.1         sf_1.1-4           systemfonts_1.3.5 
+    #> [53] xfun_0.63          tibble_3.3.1       tidyselect_1.2.1   rstudioapi_0.19.0 
     #> [57] knitr_1.52         dichromat_2.0-1    farver_2.1.2       htmltools_0.5.9   
-    #> [61] labeling_0.4.3     rmarkdown_2.32     compiler_4.6.2     S7_1.0.0
+    #> [61] labeling_0.4.3     rmarkdown_2.32     compiler_4.6.2     S7_1.0.1
