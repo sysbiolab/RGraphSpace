@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Downstream analysis of a spatial region of interest • RGraphSpace</title>
+<title>Downstream Analysis of a Spatial Region of Interest • RGraphSpace</title>
 <!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
   window.MathJax = {
     chtml: {
@@ -17,7 +17,7 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
-<script src="../extra.js"></script><meta property="og:title" content="Downstream analysis of a spatial region of interest">
+<script src="../extra.js"></script><meta property="og:title" content="Downstream Analysis of a Spatial Region of Interest">
 <style>
   .contents h1, .page-header h1 {
     font-size: 2.2rem !important;
@@ -64,22 +64,26 @@
     <li><a class="dropdown-item" href="../articles/customizing-aesthetics.html">Customizing aesthetics</a></li>
     <li><a class="dropdown-item" href="../articles/scales-and-offsets.html">Scales and offsets</a></li>
     <li><a class="dropdown-item" href="../articles/curved-edges.html">Curved edges and loops</a></li>
-    <li><a class="dropdown-item" href="../articles/geometries.html">Using sf geometries</a></li>
     <li><a class="dropdown-item" href="../articles/edge-glyphs.html">Edge glyphs</a></li>
-    <li><a class="dropdown-item" href="../articles/mapping-images.html">Mapping graphs to images</a></li>
-    <li><a class="dropdown-item" href="../articles/physical-scales.html">Metric scales and scale bars</a></li>
     <li><a class="dropdown-item" href="../articles/graphspace-accessors.html">GraphSpace accessors</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
-    <li><a class="dropdown-item" href="../articles/large-images.html">Working with Large Images</a></li>
-    <li><a class="dropdown-item" href="../articles/interoperability.html">Interoperability: ggraph &amp; sf</a></li>
-    <li><a class="dropdown-item" href="../articles/interactive.html">Interactive visualization</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Interoperability</h6></li>
+    <li><a class="dropdown-item" href="../articles/geometries.html">Using sf geometries</a></li>
+    <li><a class="dropdown-item" href="../articles/graph-packages.html">Graph packages</a></li>
+    <li><a class="dropdown-item" href="../articles/interactive.html">Interactive layouts</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Advanced workflows</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Spatial references</h6></li>
+    <li><a class="dropdown-item" href="../articles/mapping-images.html">Mapping graphs to images</a></li>
+    <li><a class="dropdown-item" href="../articles/physical-scales.html">Physical scales and scale bars</a></li>
+    <li><a class="dropdown-item" href="../articles/images-disk.html">Working with large images on disk</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Advanced workflows with Seurat</h6></li>
     <li><a class="dropdown-item" href="../articles/high-dimensional.html">High-dimensional data</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-data.html">Spatial feature data</a></li>
-    <li><a class="dropdown-item" href="../articles/spatial-segmentation1.html">Spatial segmentation with Seurat</a></li>
-    <li><a class="dropdown-item" href="../articles/spatial-segmentation2.html">Spatial segmentation with SpatialExperiment</a></li>
+    <li><a class="dropdown-item" href="../articles/spatial-segmentation1.html">Spatial segmentation</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Advanced workflows with Bioconductor</h6></li>
+    <li><a class="dropdown-item" href="../articles/spatial-segmentation2.html">Spatial segmentation</a></li>
     <li><a class="dropdown-item" href="../articles/nested-geometries.html">Nested geometries and high-resolution images</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-roi-analysis.html">Downstream analysis of a spatial region of interest</a></li>
   </ul>
@@ -105,11 +109,11 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Downstream analysis of a spatial region of interest</h1>
+      <h1>Downstream Analysis of a Spatial Region of Interest</h1>
                         <h4 data-toc-skip class="author">Sysbiolab
 Team</h4>
             
-            <h4 data-toc-skip class="date">2026-12-05</h4>
+            <h4 data-toc-skip class="date">2026-12-06</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sysbiolab/RGraphSpace/blob/HEAD/vignettes/articles/spatial-roi-analysis.Rmd" class="external-link"><code>vignettes/articles/spatial-roi-analysis.Rmd</code></a></small>
       <div class="d-none name"><code>spatial-roi-analysis.Rmd</code></div>
@@ -139,18 +143,17 @@ details.aside[open] summary {
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p>This vignette continues from <a href="spatial-segmentation2.html">Spatial-segmented data with
-SpatialExperiment and RGraphSpace</a>, which ends by saving a region of
-interest (ROI) of a Visium HD spatial gene expression dataset from
-formalin-fixed paraffin-embedded (FFPE) human colorectal cancer (CRC)
-tissue <span class="citation">(Oliveira et al. 2025)</span>. Here, we
-start with a pre-extracted ROI enriched in tumor cells, provided as a
-ready-to-use <code>GraphSpaceExperiment</code>, and infer cell-cell
-communication within the region with <em>COMMOT</em> and the
-<em>CellChatDB</em> ligand-receptor database. The inferred signals are
-stored back in the object as directed edges between cells, which can be
-drawn over the tissue, counted and filtered like any graph. Because the
-object is both a <code>SingleCellExperiment</code> and a
+<p>This vignette continues from <a href="spatial-segmentation2.html">spatial-segmented data with
+RGraphSpaceExperiment</a>, which ends by saving a region of interest
+(ROI) of a Visium HD spatial gene expression dataset from formalin-fixed
+paraffin-embedded (FFPE) human colorectal cancer (CRC) tissue <span class="citation">(Oliveira et al. 2025)</span>. Here, we start with a
+pre-extracted ROI enriched in tumor cells, provided as a ready-to-use
+<code>GraphSpaceExperiment</code>, and infer cell-cell communication
+within the region with <em>COMMOT</em> and the <em>CellChatDB</em>
+ligand-receptor database. The inferred signals are stored back in the
+object as directed edges between cells, which can be drawn over the
+tissue, counted and filtered like any graph. Because the object is both
+a <code>SingleCellExperiment</code> and a
 <code>GraphSpaceInterface</code> (the class behind the
 <em>RGraphSpace</em> methods), the same data feed Bioconductor tools and
 <em>ggplot2</em> plots, with no conversion between them.</p>
@@ -179,7 +182,7 @@ from R, see below)</li>
 <h2 id="required-packages">Required packages<a class="anchor" aria-label="anchor" href="#required-packages"></a>
 </h2>
 <p><svg aria-hidden="true" role="img" viewbox="0 0 512 512" style="height:1em;width:1em;vertical-align:-0.125em;margin-left:auto;margin-right:auto;font-size:inherit;fill:orange;overflow:visible;position:relative;"><path d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480H40c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24V296c0 13.3 10.7 24 24 24s24-10.7 24-24V184c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"></path></svg>
-Before proceeding, ensure that all packages described in the <a href="install.html"><em>Installation Instructions</em></a> are
+Before proceeding, ensure that all packages described in the <a href="install.html"><em>installation instructions</em></a> are
 installed.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Check versions</span></span>

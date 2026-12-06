@@ -46,35 +46,41 @@ navbar:
         href: articles/scales-and-offsets.html
       - text: "Curved edges and loops"
         href: articles/curved-edges.html
-      - text: "Using sf geometries"
-        href: articles/geometries.html
       - text: "Edge glyphs"
         href: articles/edge-glyphs.html
-      - text: "Mapping graphs to images"
-        href: articles/mapping-images.html
-      - text: "Metric scales and scale bars"
-        href: articles/physical-scales.html
       - text: "GraphSpace accessors"
         href: articles/graphspace-accessors.html
       - text: -------
-      - text: "General applications"
+      - text: "Interoperability"
         header: true
-      - text: "Working with Large Images"
-        href: articles/large-images.html
-      - text: "Interoperability: ggraph & sf"
-        href: articles/interoperability.html
-      - text: "Interactive visualization"
+      - text: "Using sf geometries"
+        href: articles/geometries.html
+      - text: "Graph packages"
+        href: articles/graph-packages.html
+      - text: "Interactive layouts"
         href: articles/interactive.html
       - text: -------
-      - text: "Advanced workflows"
+      - text: "Spatial references"
+        header: true
+      - text: "Mapping graphs to images"
+        href: articles/mapping-images.html
+      - text: "Physical scales and scale bars"
+        href: articles/physical-scales.html
+      - text: "Working with large images on disk"
+        href: articles/images-disk.html
+      - text: -------
+      - text: "Advanced workflows with Seurat"
         header: true
       - text: "High-dimensional data"
         href: articles/high-dimensional.html
       - text: "Spatial feature data"
         href: articles/spatial-data.html
-      - text: "Spatial segmentation with Seurat"
+      - text: "Spatial segmentation"
         href: articles/spatial-segmentation1.html
-      - text: "Spatial segmentation with SpatialExperiment"
+      - text: -------
+      - text: "Advanced workflows with Bioconductor"
+        header: true
+      - text: "Spatial segmentation"
         href: articles/spatial-segmentation2.html
       - text: "Nested geometries and high-resolution images"
         href: articles/nested-geometries.html

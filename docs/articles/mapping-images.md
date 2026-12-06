@@ -215,7 +215,7 @@ gs <- normalizeGraphSpace(gs)
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH bfea55a DN-- 39 0 -- 
+#> IGRAPH 1b7f0ed DN-- 39 0 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), arrowType (e/c)
 #> + node spatial boundaries: normalized to image space
@@ -305,8 +305,8 @@ p6 <- make_panel(flip.h  = TRUE,  title = "flip.h = TRUE")
 
 ## Advanced workflows
 
-See the [*Spatial
-Data*](https://sysbiolab.github.io/RGraphSpace/articles/spatial-data.md)
+See the [*spatial
+data*](https://sysbiolab.github.io/RGraphSpace/articles/spatial-data.md)
 tutorial for examples using a reference image.
 
 ## Session information

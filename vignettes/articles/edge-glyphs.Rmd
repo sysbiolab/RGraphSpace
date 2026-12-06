@@ -1,5 +1,5 @@
 ---
-title: "Edge glyphs: Drawing symbols at edge ends"
+title: "Edge Glyphs: Drawing Symbols at Edge Ends"
 author: "Sysbiolab Team"
 date: "`r Sys.Date()`"
 bibliography: ../bibliography.bib

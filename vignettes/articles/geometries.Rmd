@@ -1,5 +1,5 @@
 ---
-title: "Using 'sf' geometries with RGraphSpace"
+title: "Using 'sf' Geometries with RGraphSpace"
 author: "Sysbiolab Team"
 date: "`r Sys.Date()`"
 bibliography: ../bibliography.bib

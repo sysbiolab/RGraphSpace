@@ -64,22 +64,26 @@
     <li><a class="dropdown-item" href="../articles/customizing-aesthetics.html">Customizing aesthetics</a></li>
     <li><a class="dropdown-item" href="../articles/scales-and-offsets.html">Scales and offsets</a></li>
     <li><a class="dropdown-item" href="../articles/curved-edges.html">Curved edges and loops</a></li>
-    <li><a class="dropdown-item" href="../articles/geometries.html">Using sf geometries</a></li>
     <li><a class="dropdown-item" href="../articles/edge-glyphs.html">Edge glyphs</a></li>
-    <li><a class="dropdown-item" href="../articles/mapping-images.html">Mapping graphs to images</a></li>
-    <li><a class="dropdown-item" href="../articles/physical-scales.html">Metric scales and scale bars</a></li>
     <li><a class="dropdown-item" href="../articles/graphspace-accessors.html">GraphSpace accessors</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
-    <li><a class="dropdown-item" href="../articles/large-images.html">Working with Large Images</a></li>
-    <li><a class="dropdown-item" href="../articles/interoperability.html">Interoperability: ggraph &amp; sf</a></li>
-    <li><a class="dropdown-item" href="../articles/interactive.html">Interactive visualization</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Interoperability</h6></li>
+    <li><a class="dropdown-item" href="../articles/geometries.html">Using sf geometries</a></li>
+    <li><a class="dropdown-item" href="../articles/graph-packages.html">Graph packages</a></li>
+    <li><a class="dropdown-item" href="../articles/interactive.html">Interactive layouts</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Advanced workflows</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Spatial references</h6></li>
+    <li><a class="dropdown-item" href="../articles/mapping-images.html">Mapping graphs to images</a></li>
+    <li><a class="dropdown-item" href="../articles/physical-scales.html">Physical scales and scale bars</a></li>
+    <li><a class="dropdown-item" href="../articles/images-disk.html">Working with large images on disk</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Advanced workflows with Seurat</h6></li>
     <li><a class="dropdown-item" href="../articles/high-dimensional.html">High-dimensional data</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-data.html">Spatial feature data</a></li>
-    <li><a class="dropdown-item" href="../articles/spatial-segmentation1.html">Spatial segmentation with Seurat</a></li>
-    <li><a class="dropdown-item" href="../articles/spatial-segmentation2.html">Spatial segmentation with SpatialExperiment</a></li>
+    <li><a class="dropdown-item" href="../articles/spatial-segmentation1.html">Spatial segmentation</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Advanced workflows with Bioconductor</h6></li>
+    <li><a class="dropdown-item" href="../articles/spatial-segmentation2.html">Spatial segmentation</a></li>
     <li><a class="dropdown-item" href="../articles/nested-geometries.html">Nested geometries and high-resolution images</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-roi-analysis.html">Downstream analysis of a spatial region of interest</a></li>
   </ul>
@@ -109,7 +113,7 @@
                         <h4 data-toc-skip class="author">Sysbiolab
 Team</h4>
             
-            <h4 data-toc-skip class="date">2026-12-05</h4>
+            <h4 data-toc-skip class="date">2026-12-06</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sysbiolab/RGraphSpace/blob/HEAD/vignettes/articles/physical-scales.Rmd" class="external-link"><code>vignettes/articles/physical-scales.Rmd</code></a></small>
       <div class="d-none name"><code>physical-scales.Rmd</code></div>
@@ -143,8 +147,8 @@ rotation, and other transformations.</p>
 </h2>
 <p>We use the <code>gs_image_toy</code> dataset, a <em>GraphSpace</em>
 object whose node coordinates are pixel indices of an embedded image
-(see the <a href="mapping-images.html"><em>Mapping Graphs to
-Images</em></a> tutorial). For this example, we assume that one image
+(see the <a href="mapping-images.html"><em>mapping graphs to
+images</em></a> tutorial). For this example, we assume that one image
 pixel corresponds to <code>0.5</code> micrometers.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://github.com/sysbiolab/RGraphSpace" class="external-link">"RGraphSpace"</a></span><span class="op">)</span></span>
@@ -400,8 +404,8 @@ always refers to the input coordinates. For real-world examples, see the
 </h2>
 <p>The same approach applies to maps, once node coordinates are
 projected into a length-based coordinate system, such as meters. See the
-<a href="interoperability.html"><em>Interoperability</em></a> tutorial
-for an example, including when to use
+<a href="graph-packages.html"><em>interoperability with ggraph &amp;
+sf</em></a> tutorial for an example, including when to use
 <code><a href="https://paleolimbot.github.io/ggspatial/reference/annotation_scale.html" class="external-link">ggspatial::annotation_scale()</a></code> instead.</p>
 </div>
 <div class="section level2">

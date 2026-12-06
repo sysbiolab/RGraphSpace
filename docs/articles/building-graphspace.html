@@ -64,22 +64,26 @@
     <li><a class="dropdown-item" href="../articles/customizing-aesthetics.html">Customizing aesthetics</a></li>
     <li><a class="dropdown-item" href="../articles/scales-and-offsets.html">Scales and offsets</a></li>
     <li><a class="dropdown-item" href="../articles/curved-edges.html">Curved edges and loops</a></li>
-    <li><a class="dropdown-item" href="../articles/geometries.html">Using sf geometries</a></li>
     <li><a class="dropdown-item" href="../articles/edge-glyphs.html">Edge glyphs</a></li>
-    <li><a class="dropdown-item" href="../articles/mapping-images.html">Mapping graphs to images</a></li>
-    <li><a class="dropdown-item" href="../articles/physical-scales.html">Metric scales and scale bars</a></li>
     <li><a class="dropdown-item" href="../articles/graphspace-accessors.html">GraphSpace accessors</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>General applications</h6></li>
-    <li><a class="dropdown-item" href="../articles/large-images.html">Working with Large Images</a></li>
-    <li><a class="dropdown-item" href="../articles/interoperability.html">Interoperability: ggraph &amp; sf</a></li>
-    <li><a class="dropdown-item" href="../articles/interactive.html">Interactive visualization</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Interoperability</h6></li>
+    <li><a class="dropdown-item" href="../articles/geometries.html">Using sf geometries</a></li>
+    <li><a class="dropdown-item" href="../articles/graph-packages.html">Graph packages</a></li>
+    <li><a class="dropdown-item" href="../articles/interactive.html">Interactive layouts</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Advanced workflows</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Spatial references</h6></li>
+    <li><a class="dropdown-item" href="../articles/mapping-images.html">Mapping graphs to images</a></li>
+    <li><a class="dropdown-item" href="../articles/physical-scales.html">Physical scales and scale bars</a></li>
+    <li><a class="dropdown-item" href="../articles/images-disk.html">Working with large images on disk</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Advanced workflows with Seurat</h6></li>
     <li><a class="dropdown-item" href="../articles/high-dimensional.html">High-dimensional data</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-data.html">Spatial feature data</a></li>
-    <li><a class="dropdown-item" href="../articles/spatial-segmentation1.html">Spatial segmentation with Seurat</a></li>
-    <li><a class="dropdown-item" href="../articles/spatial-segmentation2.html">Spatial segmentation with SpatialExperiment</a></li>
+    <li><a class="dropdown-item" href="../articles/spatial-segmentation1.html">Spatial segmentation</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Advanced workflows with Bioconductor</h6></li>
+    <li><a class="dropdown-item" href="../articles/spatial-segmentation2.html">Spatial segmentation</a></li>
     <li><a class="dropdown-item" href="../articles/nested-geometries.html">Nested geometries and high-resolution images</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-roi-analysis.html">Downstream analysis of a spatial region of interest</a></li>
   </ul>
@@ -109,7 +113,7 @@
                         <h4 data-toc-skip class="author">Sysbiolab
 Team</h4>
             
-            <h4 data-toc-skip class="date">2026-12-05</h4>
+            <h4 data-toc-skip class="date">2026-12-06</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sysbiolab/RGraphSpace/blob/HEAD/vignettes/articles/building-graphspace.Rmd" class="external-link"><code>vignettes/articles/building-graphspace.Rmd</code></a></small>
       <div class="d-none name"><code>building-graphspace.Rmd</code></div>
@@ -215,7 +219,7 @@ internally.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/GraphSpace-methods.html">GraphSpace</a></span><span class="op">(</span><span class="va">gtoy1</span>, layout <span class="op">=</span> <span class="fu">igraph</span><span class="fu">::</span><span class="fu"><a href="https://r.igraph.org/reference/layout_with_fr.html" class="external-link">layout_with_fr</a></span><span class="op">(</span><span class="va">gtoy1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; A GraphSpace-class object for:</span></span>
-<span><span class="co">#&gt; IGRAPH 3a5ad14 DN-- 5 4 -- </span></span>
+<span><span class="co">#&gt; IGRAPH d9dcdd2 DN-- 5 4 -- </span></span>
 <span><span class="co">#&gt; + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),</span></span>
 <span><span class="co">#&gt; | arrowType (e/c)</span></span>
 <span><span class="co">#&gt; + node spatial boundaries: raw graph</span></span>
@@ -230,7 +234,7 @@ internally.</p>
 edges: graph attributes (<em>camelCase</em> names such as
 <code>nodeColor</code> and <code>edgeColor</code>) and <em>ggplot2</em>
 mappings via <code><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes()</a></code>. The two interfaces coexist without
-collision; see the <a href="#camelCase">Why <em>camelCase</em> attribute
+collision; see the <a href="#camelCase">why <em>camelCase</em> attribute
 names?</a> section for details.</p>
 <p>Next, we list all vertex and edge attributes that can be passed to
 <em>RGraphSpace</em> methods.</p>
@@ -365,8 +369,8 @@ when building a plot layer by layer, it must be called explicitly.</p>
 <p><img src="building-graphspace_files/figure-html/Using-geoms-2-1.png" class="r-plt" alt="" width="90%" style="display: block; margin: auto;"></p>
 <p>For detailed integration with the <em>ggplot2</em> ecosystem and
 other spatial packages, see <a href="customizing-aesthetics.html"><em>customizing aesthetics</em></a>
-and <a href="interoperability.html"><em>interoperability with ggraph
-&amp; sf</em></a> vignettes.</p>
+and <a href="graph-packages.html"><em>interoperability with ggraph &amp;
+sf</em></a> vignettes.</p>
 </div>
 <div class="section level2">
 <h2 id="choosing-an-entry-point">Choosing an entry point<a class="anchor" aria-label="anchor" href="#choosing-an-entry-point"></a>

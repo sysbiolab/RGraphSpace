@@ -8,12 +8,12 @@ articles:
   articles/edge-glyphs: edge-glyphs.html
   articles/geometries: geometries.html
   articles/get-started: get-started.html
+  articles/graph-packages: graph-packages.html
   articles/graphspace-accessors: graphspace-accessors.html
   articles/high-dimensional: high-dimensional.html
+  articles/images-disk: images-disk.html
   articles/install: install.html
   articles/interactive: interactive.html
-  articles/interoperability: interoperability.html
-  articles/large-images: large-images.html
   articles/mapping-images: mapping-images.html
   articles/nested-geometries: nested-geometries.html
   articles/physical-scales: physical-scales.html
@@ -23,7 +23,7 @@ articles:
   articles/spatial-roi-analysis: spatial-roi-analysis.html
   articles/spatial-segmentation1: spatial-segmentation1.html
   articles/spatial-segmentation2: spatial-segmentation2.html
-last_built: 2026-12-06T00:16Z
+last_built: 2026-12-06T16:14Z
 urls:
   reference: https://sysbiolab.github.io/RGraphSpace/reference
   article: https://sysbiolab.github.io/RGraphSpace/articles

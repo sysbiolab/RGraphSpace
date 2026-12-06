@@ -266,7 +266,7 @@ p <- ggplot(gs_norm) +
   annotation_gspace_image(gs_norm, stretch = NULL) +
   geom_nodespace(size = 3, fill = "cyan") + theme_void() +
   theme(aspect.ratio = 1)
-ggsave(filename = "./vignettes/articles/cards/large_images.png",
+ggsave(filename = "./vignettes/articles/cards/images_disk.png",
   height=4, width=4, units="in", device="png", dpi=200, plot = p)
 ```
 
@@ -289,7 +289,7 @@ For a lower resolution level, set `gs_scale_factor()` so node coordinates match 
 
 # Advanced workflows
 
-See the [*Nested Geometries*](nested-geometries.html) tutorial for a real case: a gigapixel-scale Xenium image, read at a chosen pyramid level as a lazy `SpatRaster`, used as the background for cell and nucleus geometries.
+See the [*nested geometries*](nested-geometries.html) tutorial for a real case: a gigapixel-scale Xenium image, read at a chosen pyramid level as a lazy `SpatRaster`, used as the background for cell and nucleus geometries.
 
 # Session information
 ```{r label='Session information', eval=TRUE, echo=FALSE}

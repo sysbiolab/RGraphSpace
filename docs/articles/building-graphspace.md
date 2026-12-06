@@ -128,7 +128,7 @@ which assigns coordinates internally.
 set.seed(42)
 GraphSpace(gtoy1, layout = igraph::layout_with_fr(gtoy1))
 #> A GraphSpace-class object for:
-#> IGRAPH 3a5ad14 DN-- 5 4 -- 
+#> IGRAPH d9dcdd2 DN-- 5 4 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | arrowType (e/c)
 #> + node spatial boundaries: raw graph
@@ -142,7 +142,7 @@ GraphSpace(gtoy1, layout = igraph::layout_with_fr(gtoy1))
 attributes (*camelCase* names such as `nodeColor` and `edgeColor`) and
 *ggplot2* mappings via
 [`aes()`](https://ggplot2.tidyverse.org/reference/aes.html). The two
-interfaces coexist without collision; see the [Why *camelCase* attribute
+interfaces coexist without collision; see the [why *camelCase* attribute
 names?](#camelCase) section for details.
 
 Next, we list all vertex and edge attributes that can be passed to
@@ -303,7 +303,7 @@ For detailed integration with the *ggplot2* ecosystem and other spatial
 packages, see [*customizing
 aesthetics*](https://sysbiolab.github.io/RGraphSpace/articles/customizing-aesthetics.md)
 and [*interoperability with ggraph &
-sf*](https://sysbiolab.github.io/RGraphSpace/articles/interoperability.md)
+sf*](https://sysbiolab.github.io/RGraphSpace/articles/graph-packages.md)
 vignettes.
 
 ## Choosing an entry point

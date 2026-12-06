@@ -105,7 +105,7 @@ GraphSpace(gtoy1, layout = igraph::layout_with_fr(gtoy1))
 
 # *RGraphSpace* attributes
 
-*RGraphSpace* provides two interfaces for styling nodes and edges: graph attributes (*camelCase* names such as `nodeColor` and `edgeColor`) and *ggplot2* mappings via `aes()`. The two interfaces coexist without collision; see the [Why *camelCase* attribute names?](#camelCase) section for details.
+*RGraphSpace* provides two interfaces for styling nodes and edges: graph attributes (*camelCase* names such as `nodeColor` and `edgeColor`) and *ggplot2* mappings via `aes()`. The two interfaces coexist without collision; see the [why *camelCase* attribute names?](#camelCase) section for details.
 
 Next, we list all vertex and edge attributes that can be passed to *RGraphSpace* methods.
 
@@ -229,7 +229,7 @@ ggplot(gs) +
   theme_gspace_coords(is_norm = TRUE)
 ```
 
-For detailed integration with the *ggplot2* ecosystem and other spatial packages, see [*customizing aesthetics*](customizing-aesthetics.html) and [*interoperability with ggraph & sf*](interoperability.html) vignettes.
+For detailed integration with the *ggplot2* ecosystem and other spatial packages, see [*customizing aesthetics*](customizing-aesthetics.html) and [*interoperability with ggraph & sf*](graph-packages.html) vignettes.
 
 # Choosing an entry point
 

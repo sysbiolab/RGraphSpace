@@ -215,7 +215,7 @@ p6 <- make_panel(flip.h  = TRUE,  title = "flip.h = TRUE")
 
 # Advanced workflows
 
-See the [*Spatial Data*](spatial-data.html) tutorial for examples using a reference image.
+See the [*spatial data*](spatial-data.html) tutorial for examples using a reference image.
 
 # Session information
 ```{r label='Session information', eval=TRUE, echo=FALSE}

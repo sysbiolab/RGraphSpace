@@ -353,28 +353,28 @@ The *RGraphSpace* package is distributed under
   Self-Loops](https://sysbiolab.github.io/RGraphSpace/articles/curved-edges.md):
 - [Customizing
   Aesthetics](https://sysbiolab.github.io/RGraphSpace/articles/customizing-aesthetics.md):
-- [Edge glyphs: Drawing symbols at edge
-  ends](https://sysbiolab.github.io/RGraphSpace/articles/edge-glyphs.md):
-- [Using 'sf' geometries with
+- [Edge Glyphs: Drawing Symbols at Edge
+  Ends](https://sysbiolab.github.io/RGraphSpace/articles/edge-glyphs.md):
+- [Using 'sf' Geometries with
   RGraphSpace](https://sysbiolab.github.io/RGraphSpace/articles/geometries.md):
 - [Getting Started with
   RGraphSpace](https://sysbiolab.github.io/RGraphSpace/articles/get-started.md):
-- [GraphSpace accessors and
-  transformations](https://sysbiolab.github.io/RGraphSpace/articles/graphspace-accessors.md):
+- [Interoperability with 'ggraph' and
+  'sf'](https://sysbiolab.github.io/RGraphSpace/articles/graph-packages.md):
+- [GraphSpace Accessors and
+  Transformations](https://sysbiolab.github.io/RGraphSpace/articles/graphspace-accessors.md):
 - [Using RGraphSpace with High-Dimensional
   Data](https://sysbiolab.github.io/RGraphSpace/articles/high-dimensional.md):
+- [Working with Large Images on
+  Disk](https://sysbiolab.github.io/RGraphSpace/articles/images-disk.md):
 - [Installation
   Instructions](https://sysbiolab.github.io/RGraphSpace/articles/install.md):
 - [Interactive
-  visualization](https://sysbiolab.github.io/RGraphSpace/articles/interactive.md):
-- [Interoperability with 'ggraph' and
-  'sf'](https://sysbiolab.github.io/RGraphSpace/articles/interoperability.md):
-- [Working with Large
-  Images](https://sysbiolab.github.io/RGraphSpace/articles/large-images.md):
+  Layouts](https://sysbiolab.github.io/RGraphSpace/articles/interactive.md):
 - [Mapping Graphs to
   Images](https://sysbiolab.github.io/RGraphSpace/articles/mapping-images.md):
-- [Working with nested geometries and high-resolution
-  images](https://sysbiolab.github.io/RGraphSpace/articles/nested-geometries.md):
+- [Working with Nested Geometries and High-Resolution
+  Images](https://sysbiolab.github.io/RGraphSpace/articles/nested-geometries.md):
 - [Physical Scales and Scale
   Bars](https://sysbiolab.github.io/RGraphSpace/articles/physical-scales.md):
 - [Getting started with
@@ -383,9 +383,9 @@ The *RGraphSpace* package is distributed under
   Offsets](https://sysbiolab.github.io/RGraphSpace/articles/scales-and-offsets.md):
 - [Using RGraphSpace with Spatial Feature
   Data](https://sysbiolab.github.io/RGraphSpace/articles/spatial-data.md):
-- [Downstream analysis of a spatial region of
-  interest](https://sysbiolab.github.io/RGraphSpace/articles/spatial-roi-analysis.md):
-- [Spatial-segmented data with Seurat and
+- [Downstream Analysis of a Spatial Region of
+  Interest](https://sysbiolab.github.io/RGraphSpace/articles/spatial-roi-analysis.md):
+- [Spatial-Segmented Data with Seurat and
   RGraphSpace](https://sysbiolab.github.io/RGraphSpace/articles/spatial-segmentation1.md):
-- [Spatial-segmented data with
+- [Spatial-Segmented Data with
   RGraphSpaceExperiment](https://sysbiolab.github.io/RGraphSpace/articles/spatial-segmentation2.md):

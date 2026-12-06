@@ -1,12 +1,11 @@
-# Downstream analysis of a spatial region of interest
+# Downstream Analysis of a Spatial Region of Interest
 
 **Packages**: RGraphSpace 1.5.9; RGraphSpaceExperiment 0.1.2\
 
 ## Overview
 
-This vignette continues from [Spatial-segmented data with
-SpatialExperiment and
-RGraphSpace](https://sysbiolab.github.io/RGraphSpace/articles/spatial-segmentation2.md),
+This vignette continues from [spatial-segmented data with
+RGraphSpaceExperiment](https://sysbiolab.github.io/RGraphSpace/articles/spatial-segmentation2.md),
 which ends by saving a region of interest (ROI) of a Visium HD spatial
 gene expression dataset from formalin-fixed paraffin-embedded (FFPE)
 human colorectal cancer (CRC) tissue (Oliveira et al. 2025). Here, we
@@ -44,8 +43,8 @@ cropping. Familiarity with
 
 ![](data:image/svg+xml;base64,PHN2ZyBhcmlhLWhpZGRlbj0idHJ1ZSIgcm9sZT0iaW1nIiB2aWV3Ym94PSIwIDAgNTEyIDUxMiIgc3R5bGU9ImhlaWdodDoxZW07d2lkdGg6MWVtO3ZlcnRpY2FsLWFsaWduOi0wLjEyNWVtO21hcmdpbi1sZWZ0OmF1dG87bWFyZ2luLXJpZ2h0OmF1dG87Zm9udC1zaXplOmluaGVyaXQ7ZmlsbDpvcmFuZ2U7b3ZlcmZsb3c6dmlzaWJsZTtwb3NpdGlvbjpyZWxhdGl2ZTsiPjxwYXRoIGQ9Ik0yNTYgMzJjMTQuMiAwIDI3LjMgNy41IDM0LjUgMTkuOGwyMTYgMzY4YzcuMyAxMi40IDcuMyAyNy43IC4yIDQwLjFTNDg2LjMgNDgwIDQ3MiA0ODBINDBjLTE0LjMgMC0yNy42LTcuNy0zNC43LTIwLjFzLTctMjcuOCAuMi00MC4xbDIxNi0zNjhDMjI4LjcgMzkuNSAyNDEuOCAzMiAyNTYgMzJ6bTAgMTI4Yy0xMy4zIDAtMjQgMTAuNy0yNCAyNFYyOTZjMCAxMy4zIDEwLjcgMjQgMjQgMjRzMjQtMTAuNyAyNC0yNFYxODRjMC0xMy4zLTEwLjctMjQtMjQtMjR6bTMyIDIyNGEzMiAzMiAwIDEgMCAtNjQgMCAzMiAzMiAwIDEgMCA2NCAweiIgLz48L3N2Zz4=)
 Before proceeding, ensure that all packages described in the
-[*Installation
-Instructions*](https://sysbiolab.github.io/RGraphSpace/articles/install.md)
+[*installation
+instructions*](https://sysbiolab.github.io/RGraphSpace/articles/install.md)
 are installed.
 
 ``` r

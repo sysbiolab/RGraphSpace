@@ -27,9 +27,9 @@ normalization, cropping, rotation, and other transformations.
 ## Setting a physical unit
 
 We use the `gs_image_toy` dataset, a *GraphSpace* object whose node
-coordinates are pixel indices of an embedded image (see the [*Mapping
-Graphs to
-Images*](https://sysbiolab.github.io/RGraphSpace/articles/mapping-images.md)
+coordinates are pixel indices of an embedded image (see the [*mapping
+graphs to
+images*](https://sysbiolab.github.io/RGraphSpace/articles/mapping-images.md)
 tutorial). For this example, we assume that one image pixel corresponds
 to `0.5` micrometers.
 
@@ -313,7 +313,8 @@ tutorials.
 
 The same approach applies to maps, once node coordinates are projected
 into a length-based coordinate system, such as meters. See the
-[*Interoperability*](https://sysbiolab.github.io/RGraphSpace/articles/interoperability.md)
+[*interoperability with ggraph &
+sf*](https://sysbiolab.github.io/RGraphSpace/articles/graph-packages.md)
 tutorial for an example, including when to use
 [`ggspatial::annotation_scale()`](https://paleolimbot.github.io/ggspatial/reference/annotation_scale.html)
 instead.

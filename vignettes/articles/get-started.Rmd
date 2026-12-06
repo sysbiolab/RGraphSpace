@@ -27,26 +27,27 @@ library(bs4cards)
 These tutorials introduce *RGraphSpace* using simple toy examples:
 
 ```{r, include=FALSE}
-title <- c("Building a GraphSpace", "Customizing Aesthetics", 
-  "Scales and Offsets", "Curved Edges and Loops", "Geometries and Nodes", 
-  "Edge Glyphs", "Graphs to Images", "Physical Scales", "GraphSpace Accessors")
+title <- c(
+  "Building a GraphSpace", "Customizing Aesthetics", "Scales and Offsets",
+  "Curved Edges and Loops", "Edge Glyphs", "GraphSpace Accessors"
+  )
 footer <- c(
-  "Walks through the basic graph conventions used to build a GraphSpace.",
-  "How to set up 'geoms' to handle graph data types and customize aesthetics.",
-  "Scales, offsets, and trade-offs in synchronizing node and edge layers.",
-  "How to draw curved, parallel, and self-loop edges, and set their curvature.",
-  "How to attach 'sf' geometries to nodes, fit as markers or in a shared space.",
-  "Symbols at edge ends, from integer codes to a glyph collection and legends.",
-  "How to align graphs to images, used as spatial references for the nodes.",
-  "Physical units, kept across normalization and cropping, and scale bars.",
-  "Graph transformations, attribute manipulation and general accessors.")
-image <- c("cards/building_gspace.png", "cards/using_geoms.png", 
-  "cards/scales_and_offsets.png", "cards/curved_edges.png", "cards/geometry.png", 
-  "cards/edge_glyphs.png", "cards/mapping_images.png", 
-  "cards/physical_scales.png", "cards/accessors.png")
-link <- c("building-graphspace.html","customizing-aesthetics.html",
-  "scales-and-offsets.html", "curved-edges.html", "geometries.html",
-  "edge-glyphs.html", "mapping-images.html", "physical-scales.html",
+  "Walks through the basic graph conventions to build a GraphSpace.",
+  "How to set up 'geoms' to handle graph data types and aesthetics.",
+  "Scales, offsets, and trade-offs in synchronizing graph layers.",
+  "How to draw and orient curved, parallel, and self-loop edges.",
+  "Symbols at edge ends, selected by tokens from a glyph collection.",
+  "Transformations, attribute manipulation, and general accessors."
+  )
+image <- c(
+  "cards/building_gspace.png", "cards/using_geoms.png", 
+  "cards/scales_and_offsets.png", 
+  "cards/curved_edges.png", "cards/edge_glyphs.png", 
+  "cards/accessors.png")
+link <- c(
+  "building-graphspace.html", "customizing-aesthetics.html", 
+  "scales-and-offsets.html", 
+  "curved-edges.html", "edge-glyphs.html", 
   "graphspace-accessors.html")
 ps_cards1 <- data.frame(title = title, image = image, footer=footer, link = link)
 ```
@@ -70,25 +71,65 @@ ps_cards1 %>%
 <div class="mt-5 mb-4"></div>
 
 
-# Additional topics
+# Interoperability
 
-These tutorials cover additional aspects of *RGraphSpace*, useful in some workflows:
+These tutorials show how *RGraphSpace* works with other packages for geometries, plotting, and layout:
 
 ```{r, include=FALSE}
-title <- c("Images on Disk", "Interoperability", "Interactive Visualization")
+title <- c(
+  "Geometries and Nodes", "Graph Packages", "Interactive Layouts"
+  )
 footer <- c(
-  "How large images stay on disk, shown through a display image on a budget.",
-  "Walks through RGraphSpace geoms with igraph, tidygraph, ggraph and sf.",
-  "How to refine graph layouts by hand, moving nodes in an interactive view.")
-image <- c("cards/large_images.png", "cards/interoperability.png", 
+  "How to attach 'sf' geometries to nodes, fit as markers or co-normalized.",
+  "Walks through 'RGraphSpace' geoms with 'tidygraph', 'ggraph', and 'sf'.",
+  "How to refine graph layouts by hand, moving nodes in an interactive view."
+  )
+image <- c("cards/geometry.png", "cards/graph_packages.png", 
   "cards/interactive.png")
-link <- c("large-images.html", "interoperability.html", "interactive.html")
+link <- c("geometries.html", "graph-packages.html", "interactive.html")
 ps_cards2 <- data.frame(title = title, image = image, footer=footer, link = link)
+```
+
+```{r, echo=FALSE}
+ps_cards2 %>% 
+  cards(
+    title = title,
+    footer = footer,
+    image = image,
+    link = link,
+    layout = "label-above", 
+    width = 3,
+    border_radius = 5
+  )
+```
+
+---
+
+<div class="mt-5 mb-4"></div>
+
+
+# Spatial references
+
+These tutorials place graphs in a spatial reference, from images to physical units and large images kept on disk:
+
+```{r, include=FALSE}
+title <- c(
+  "Graphs to Images", "Physical Scales", "Images on Disk"
+  )
+footer <- c(
+  "How to align graphs to images, used as spatial references for nodes.",
+  "Physical units across transformations, and how to display scale bars.",
+  "How large images stay on disk, displayed on a pixel budget."
+  )
+image <- c("cards/mapping_images.png", "cards/physical_scales.png", 
+  "cards/images_disk.png")
+link <- c("mapping-images.html", "physical-scales.html", "images-disk.html")
+ps_cards3 <- data.frame(title = title, image = image, footer=footer, link = link)
 ```
 
 
 ```{r, echo=FALSE}
-ps_cards2 %>% 
+ps_cards3 %>% 
   cards(
     title = title,
     footer = footer,
@@ -110,21 +151,20 @@ ps_cards2 %>%
 These tutorials apply *RGraphSpace* to real-world data stored in *Seurat* objects:
 
 ```{r, include=FALSE}
-title <- c("High-Dimensional Data", "Spatial Feature Data", 
-  "Geometries with Seurat")
+title <- c("High-Dimensional Data", "Spatial Feature Data", "Spatial Segmentation")
 footer <- c(
-  "High-dimensional feature data, kept aligned to nodes for aesthetic mapping.",
+  "High-dimensional feature data, aligned to nodes for aesthetic mapping.",
   "How to overlay a graph on a tissue image and map features to aesthetics.",
-  "Cell-segmentation boundaries from a Seurat object, drawn as sf geometries.")
+  "Cell boundaries from a Seurat object, drawn as 'sf' geometries.")
 image <- c("cards/high_dim.png", "cards/spatial_data.png", 
   "cards/segmentation1.png")
 link <- c("high-dimensional.html", "spatial-data.html",
   "spatial-segmentation1.html")
-ps_cards3 <- data.frame(title = title, image = image, footer=footer, link = link)
+ps_cards4 <- data.frame(title = title, image = image, footer=footer, link = link)
 ```
 
 ```{r, echo=FALSE}
-ps_cards3 %>% 
+ps_cards4 %>% 
   cards(
     title = title,
     footer = footer,
@@ -146,21 +186,20 @@ ps_cards3 %>%
 These tutorials showcase *RGraphSpace* and *RGraphSpaceExperiment* applied to real-world data stored in Bioconductor containers:
 
 ```{r, include=FALSE}
-title <- c("Geometries with SpatialExperiment", "Nested Geometries", 
-  "Spatial ROI")
+title <- c("Spatial Segmentation", "Nested Geometries", "Spatial ROI")
 footer <- c(
-  "Introduces GraphSpaceExperiment for spatial omics data with cell geometries.",
-  "How to handle nested cell and nucleus geometries and high-resolution images.",
-  "Infer cell-cell communication and store the signals as directed edges.")
+  "Introduces 'GraphSpaceExperiment' for spatial omics with geometries.",
+  "How to handle nested geometries with high-resolution images.",
+  "Infer cell-cell communication in a spatial region of interest.")
 image <- c("cards/segmentation2.png", "cards/segmentation3.png", 
   "cards/gs_ccc_roi.png")
 link <- c("spatial-segmentation2.html", "nested-geometries.html", 
   "spatial-roi-analysis.html")
-ps_cards4 <- data.frame(title = title, image = image, footer=footer, link = link)
+ps_cards5 <- data.frame(title = title, image = image, footer=footer, link = link)
 ```
 
 ```{r, echo=FALSE}
-ps_cards4 %>% 
+ps_cards5 %>% 
   cards(
     title = title,
     footer = footer,

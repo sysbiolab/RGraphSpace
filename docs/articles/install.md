@@ -14,44 +14,56 @@ install.packages("RGraphSpace")
 
 ## To run the tutorials
 
-The tutorials use the development version of *RGraphSpace*, the packages
-it suggests, and a few packages specific to each tutorial. Install them
-in this order.
+The tutorials use the development version of *RGraphSpace*. Start with
+the introductory block; the other blocks add the packages their
+tutorials need.
 
-**1. Development version, with the packages it suggests**
+**Introductory vignettes**
 
 ``` r
 
-# Installers
-install.packages(c("BiocManager", "remotes"))
+# Development version
+install.packages("remotes")
+remotes::install_github("sysbiolab/RGraphSpace")
 
-# Package source, with the packages it suggests
-BiocManager::install("sysbiolab/RGraphSpace", dependencies = TRUE)
+# Used for multi-panel plots and separate colour scales
+install.packages(c("patchwork", "ggnewscale"))
+```
+
+**Interoperability and spatial references**
+
+``` r
+
+install.packages(c("sf", "terra", "units", "ggraph", "dplyr", "maps", 
+  "geometry", "BiocManager"))
+BiocManager::install("RedeR")
+```
+
+**Advanced workflows**
+
+``` r
+
+install.packages(c("BiocManager", "remotes", "Seurat", "reticulate", "pheatmap"))
+
+# Development version, with the packages it suggests
+BiocManager::install("sysbiolab/RGraphSpace", dependencies = TRUE, force = TRUE)
 
 # Bioconductor extension (GraphSpaceExperiment class)
 BiocManager::install("sysbiolab/RGraphSpaceExperiment")
-```
 
-**2. Packages used in specific tutorials**
-
-``` r
-
-# Used in the 'additional topics' tutorials
-install.packages(c("dplyr", "maps", "geometry"))
-BiocManager::install("RedeR")
-
-# Used in the 'advanced workflows' tutorials
-install.packages(c("Seurat", "reticulate", "pheatmap"))
-BiocManager::install(c("glmGamPoi", "VisiumIO", "OSTA.data", "scrapper",
-  "SingleR", "DropletUtils", "scater", "anndataR", "CCPlotR"))
+# Packages used in specific tutorials
+BiocManager::install(c("glmGamPoi", "RBioFormats", "VisiumIO", "OSTA.data",
+  "scrapper", "SingleR", "DropletUtils", "scater", "anndataR", "CCPlotR"))
 remotes::install_github("satijalab/seurat-data")
 ```
 
+------------------------------------------------------------------------
+
 **System requirements for the tutorials:** on Linux, *sf* and *terra*
-require GDAL, GEOS and PROJ; reading Zarr images, as in the [*Large
-Images*](https://sysbiolab.github.io/RGraphSpace/articles/large-images.md)
+require GDAL, GEOS and PROJ; reading Zarr images, as in the [*images on
+disk*](https://sysbiolab.github.io/RGraphSpace/articles/images-disk.md)
 tutorial, requires GDAL 3.4 or later. Java (JDK ≥ 11) is required for
-the [*Interactive
-Visualization*](https://sysbiolab.github.io/RGraphSpace/articles/interactive.md)
+the [*interactive
+layouts*](https://sysbiolab.github.io/RGraphSpace/articles/interactive.md)
 tutorial and for *RBioFormats*. Further specific requirements are
 covered in the advanced tutorials.

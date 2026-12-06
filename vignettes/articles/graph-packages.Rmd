@@ -30,7 +30,7 @@ knitr::opts_chunk$set(
 
 # Required packages
 
-`r fontawesome::fa("exclamation-triangle", fill = "orange")` Before proceeding, ensure that all packages described in the [*Installation Instructions*](install.html) are installed.
+`r fontawesome::fa("exclamation-triangle", fill = "orange")` Before proceeding, ensure that all packages described in the [*installation instructions*](install.html) are installed.
 
 ```{r Check required version, eval=TRUE, message=FALSE}
 # Check required version
@@ -197,7 +197,7 @@ p
 The scale bar shows the nominal scale of the projection; since projections distort distances, it is approximate over large areas. For maps whose nodes stay in longitude and latitude, projected only at drawing time, the nodes cannot carry a physical unit; for such maps, `ggspatial::annotation_scale()` computes the scale from the projection.
 
 ```{r toy_sf.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
-# ggsave(filename = "./vignettes/articles/cards/interoperability.png",
+# ggsave(filename = "./vignettes/articles/cards/graph_packages.png",
 #   height=5, width=5, units="in", device="png", dpi=200, plot = p)
 ```
 

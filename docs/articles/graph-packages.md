@@ -21,8 +21,8 @@ tutorials for use-case scenarios involving reference image backgrounds.
 
 ![](data:image/svg+xml;base64,PHN2ZyBhcmlhLWhpZGRlbj0idHJ1ZSIgcm9sZT0iaW1nIiB2aWV3Ym94PSIwIDAgNTEyIDUxMiIgc3R5bGU9ImhlaWdodDoxZW07d2lkdGg6MWVtO3ZlcnRpY2FsLWFsaWduOi0wLjEyNWVtO21hcmdpbi1sZWZ0OmF1dG87bWFyZ2luLXJpZ2h0OmF1dG87Zm9udC1zaXplOmluaGVyaXQ7ZmlsbDpvcmFuZ2U7b3ZlcmZsb3c6dmlzaWJsZTtwb3NpdGlvbjpyZWxhdGl2ZTsiPjxwYXRoIGQ9Ik0yNTYgMzJjMTQuMiAwIDI3LjMgNy41IDM0LjUgMTkuOGwyMTYgMzY4YzcuMyAxMi40IDcuMyAyNy43IC4yIDQwLjFTNDg2LjMgNDgwIDQ3MiA0ODBINDBjLTE0LjMgMC0yNy42LTcuNy0zNC43LTIwLjFzLTctMjcuOCAuMi00MC4xbDIxNi0zNjhDMjI4LjcgMzkuNSAyNDEuOCAzMiAyNTYgMzJ6bTAgMTI4Yy0xMy4zIDAtMjQgMTAuNy0yNCAyNFYyOTZjMCAxMy4zIDEwLjcgMjQgMjQgMjRzMjQtMTAuNyAyNC0yNFYxODRjMC0xMy4zLTEwLjctMjQtMjQtMjR6bTMyIDIyNGEzMiAzMiAwIDEgMCAtNjQgMCAzMiAzMiAwIDEgMCA2NCAweiIgLz48L3N2Zz4=)
 Before proceeding, ensure that all packages described in the
-[*Installation
-Instructions*](https://sysbiolab.github.io/RGraphSpace/articles/install.md)
+[*installation
+instructions*](https://sysbiolab.github.io/RGraphSpace/articles/install.md)
 are installed.
 
 ``` r
@@ -168,7 +168,7 @@ ggraph(graph = gr, x= gr$x, y = gr$y) +
   theme_gspace_legend(discrete_fill = TRUE)
 ```
 
-![](interoperability_files/figure-html/unnamed-chunk-1-1.png)
+![](graph-packages_files/figure-html/unnamed-chunk-1-1.png)
 
 Although all four approaches produce the same visualization, only
 *Option 1* provides automatic node-edge synchronization. When a
@@ -220,7 +220,7 @@ p <- ggplot(gs_m) +
 p
 ```
 
-![](interoperability_files/figure-html/Projected-coordinates-1.png)
+![](graph-packages_files/figure-html/Projected-coordinates-1.png)
 
 The scale bar shows the nominal scale of the projection; since
 projections distort distances, it is approximate over large areas. For

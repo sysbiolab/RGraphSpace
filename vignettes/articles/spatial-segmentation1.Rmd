@@ -1,5 +1,5 @@
 ---
-title: "Spatial-segmented data with Seurat and RGraphSpace"
+title: "Spatial-Segmented Data with Seurat and RGraphSpace"
 author: "Sysbiolab Team"
 date: "`r Sys.Date()`"
 bibliography: ../bibliography.bib
@@ -42,7 +42,7 @@ This vignette assumes familiarity with [*Seurat*](https://satijalab.org/seurat/)
 
 # Required packages
 
-`r fontawesome::fa("exclamation-triangle", fill = "orange")` Before proceeding, ensure that all packages described in the [*Installation Instructions*](install.html) are installed.
+`r fontawesome::fa("exclamation-triangle", fill = "orange")` Before proceeding, ensure that all packages described in the [*installation instructions*](install.html) are installed.
 
 ```{r Check required versions, eval=TRUE, message=FALSE}
 # Check versions

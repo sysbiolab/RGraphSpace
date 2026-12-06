@@ -1,5 +1,5 @@
 ---
-title: "GraphSpace accessors and transformations"
+title: "GraphSpace Accessors and Transformations"
 author: "Sysbiolab Team"
 date: "`r Sys.Date()`"
 bibliography: ../bibliography.bib
@@ -140,7 +140,7 @@ gs_vertex_attr(gs, "name")[1:5]
 #> error: 'x' is a protected node attribute.
 ```
 
-See the [Building a GraphSpace](building-graphspace.html#rgraphspace-attributes) tutorial for a detailed list of *RGraphSpace* attributes.
+See the [*building a GraphSpace*](building-graphspace.html#rgraphspace-attributes) tutorial for a detailed list of *RGraphSpace* attributes.
 
 # Adding nodes
 
@@ -504,7 +504,7 @@ if (requireNamespace("sf", quietly = TRUE)) {
 gs
 ```
 
-Other geometry accessors are covered in the [geometries and nodes](geometries.html) tutorial.
+Other geometry accessors are covered in the [*geometries and nodes*](geometries.html) tutorial.
 
 # Applying *igraph* functions
 

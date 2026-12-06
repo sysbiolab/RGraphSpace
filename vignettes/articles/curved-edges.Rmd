@@ -26,7 +26,7 @@ knitr::opts_chunk$set(
 
 **Package**: RGraphSpace `r packageVersion('RGraphSpace')`
 
-```{r Check required version}
+```{r Check required version, eval=TRUE, message=FALSE}
 # Check required version
 if (packageVersion("RGraphSpace") < "1.5.9"){
   message("Need to update 'RGraphSpace' for this vignette")

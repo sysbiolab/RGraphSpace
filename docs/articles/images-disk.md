@@ -1,4 +1,4 @@
-# Working with Large Images
+# Working with Large Images on Disk
 
 \
 
@@ -167,7 +167,7 @@ ggplot(gs_norm) +
   theme_gspace_coords(is_norm = TRUE)
 ```
 
-![](large-images_files/figure-html/Large-image-5-1.png)
+![](images-disk_files/figure-html/Large-image-5-1.png)
 
 ## The pixel budget
 
@@ -206,7 +206,7 @@ p2 <- ggplot(gs_small) +
 p1 + p2
 ```
 
-![](large-images_files/figure-html/Large-image-7-1.png)
+![](images-disk_files/figure-html/Large-image-7-1.png)
 
 The budget limits the display image only; the source image keeps its
 full resolution on disk. Note that a figure has its own resolution,
@@ -258,7 +258,7 @@ p2 <- ggplot(gs_small_crop) +
 p1 + p2
 ```
 
-![](large-images_files/figure-html/Large-image-9-1.png)
+![](images-disk_files/figure-html/Large-image-9-1.png)
 
 ``` r
 
@@ -293,7 +293,7 @@ p2 <- ggplot(gs_small_crop) +
 p1 + p2
 ```
 
-![](large-images_files/figure-html/Large-image-11-1.png)
+![](images-disk_files/figure-html/Large-image-11-1.png)
 
 The rebuilt display images cover only the cropped region, so the same
 budget now gives finer detail, most visibly with the small budget.
@@ -325,7 +325,7 @@ ggplot(gs_rot) +
   theme_gspace_coords(is_norm = TRUE)
 ```
 
-![](large-images_files/figure-html/Large-image-13-1.png)
+![](images-disk_files/figure-html/Large-image-13-1.png)
 
 The orientation arguments of
 [`normalizeGraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/normalizeGraphSpace-methods.md)
@@ -359,7 +359,7 @@ p2 <- ggplot(gs_norm) +
 p1 + p2
 ```
 
-![](large-images_files/figure-html/Large-image-14-1.png)
+![](images-disk_files/figure-html/Large-image-14-1.png)
 
 ## Other on-disk formats
 
@@ -381,6 +381,11 @@ gs_image(gs) <- img
 gs <- normalizeGraphSpace(gs, flip.v = TRUE)
 ```
 
+GDAL reads pixels equal to the Zarr fill value, often `0`, as missing
+values; for images where zero means no signal, such as fluorescence or
+mass cytometry, show them with
+`annotation_gspace_image(gs, na.color = "black")`.
+
 For a lower resolution level, set
 [`gs_scale_factor()`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-coords.md)
 so node coordinates match its pixels; for example, `0.5` for a level at
@@ -389,8 +394,8 @@ full-resolution level.
 
 ## Advanced workflows
 
-See the [*Nested
-Geometries*](https://sysbiolab.github.io/RGraphSpace/articles/nested-geometries.md)
+See the [*nested
+geometries*](https://sysbiolab.github.io/RGraphSpace/articles/nested-geometries.md)
 tutorial for a real case: a gigapixel-scale Xenium image, read at a
 chosen pyramid level as a lazy `SpatRaster`, used as the background for
 cell and nucleus geometries.

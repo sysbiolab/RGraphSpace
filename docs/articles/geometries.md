@@ -1,4 +1,4 @@
-# Using 'sf' geometries with RGraphSpace
+# Using 'sf' Geometries with RGraphSpace
 
 \
 

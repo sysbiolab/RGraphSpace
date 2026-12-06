@@ -40,7 +40,7 @@ Node coordinates often have a physical meaning: pixels of a microscopy image, mi
 
 # Setting a physical unit
 
-We use the `gs_image_toy` dataset, a *GraphSpace* object whose node coordinates are pixel indices of an embedded image (see the [*Mapping Graphs to Images*](mapping-images.html) tutorial). For this example, we assume that one image pixel corresponds to `0.5` micrometers.
+We use the `gs_image_toy` dataset, a *GraphSpace* object whose node coordinates are pixel indices of an embedded image (see the [*mapping graphs to images*](mapping-images.html) tutorial). For this example, we assume that one image pixel corresponds to `0.5` micrometers.
 
 ```{r Setting-a-metric-1, eval=TRUE, message=FALSE}
 library("RGraphSpace")
@@ -226,7 +226,7 @@ The unit is optional, used to draw scale bars; the scale factor is needed to ali
 
 # Beyond microscopy
 
-The same approach applies to maps, once node coordinates are projected into a length-based coordinate system, such as meters. See the [*Interoperability*](interoperability.html) tutorial for an example, including when to use `ggspatial::annotation_scale()` instead.
+The same approach applies to maps, once node coordinates are projected into a length-based coordinate system, such as meters. See the [*interoperability with ggraph & sf*](graph-packages.html) tutorial for an example, including when to use `ggspatial::annotation_scale()` instead.
 
 # Session information
 ```{r label='Session information', eval=TRUE, echo=FALSE}

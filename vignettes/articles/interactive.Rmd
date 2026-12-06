@@ -1,5 +1,5 @@
 ---
-title: "Interactive visualization"
+title: "Interactive Layouts"
 author: "Sysbiolab Team"
 date: "`r Sys.Date()`"
 bibliography: ../bibliography.bib
