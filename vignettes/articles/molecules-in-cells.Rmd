@@ -136,8 +136,8 @@ With `all = TRUE`, `moleculeData()` also returns the other columns of the Xenium
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # Molecules with all columns of the Xenium file
-mol <- moleculeData(gse_roi3, all = TRUE)
-names(mol)
+mol_all <- moleculeData(gse_roi3, all = TRUE)
+names(mol_all)
 #> [1] "x"                "y"                "gene"             "cell"            
 #> [5] "transcript_id"    "overlaps_nucleus" "z_location"       "qv"              
 #> [9] "fov_name"         "nucleus_distance" "codeword_index"   "status"
@@ -153,8 +153,8 @@ my_theme <- theme_gspace_coords(theme = "th3", is_norm = TRUE,
   xlab = "Tissue coordinates 1", ylab = "Tissue coordinates 2")
 
 # Molecules of the four most frequent genes
-top_genes <- names(sort(table(mol$gene), decreasing = TRUE))[1:4]
-mol_top <- mol[mol$gene %in% top_genes, ]
+top_genes <- names(sort(table(mol_all$gene), decreasing = TRUE))[1:4]
+mol_top <- mol_all[mol_all$gene %in% top_genes, ]
 
 # Cell outlines, with the molecules of the selected genes
 p <- ggplot(gse_roi3) +
@@ -180,9 +180,9 @@ knitr::include_graphics("figs_dev/mol_fig1.png")
 
 Each gene concentrates in its own group of cells, and the molecules of a cell fall within its outline, since positions, outlines and nodes share the same space.
 
-## A closer view of a few cells
+## A closer view of the cells
 
-To see the molecules of single cells, we crop a small window in the center of the region and re-normalize it. `moleculeData()` then returns only the molecules in the new view.
+To see the molecules of single cells, we crop a small window of the region and re-normalize it. `moleculeData()` then returns only the molecules in the new view.
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # Crop a small window and re-normalize coordinates
@@ -196,7 +196,7 @@ gse_zoom <- normalizeGraphSpace(gse_zoom,
 mol_zoom <- moleculeData(gse_zoom, all = TRUE)
 ```
 
-At this scale, the tissue image, the cell and nucleus outlines, and the molecules can be drawn together. The molecules of the four genes selected above are colored by gene, and all other molecules are shown in grey.
+At this scale, the tissue image, the cell and nucleus outlines, and the molecules can be drawn together. The molecules of the four genes selected above are colored by gene.
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 mol_zoom_top <- mol_zoom[mol_zoom$gene %in% top_genes, ]
@@ -221,7 +221,7 @@ p1 + p2
 
 ```{r mol_fig2.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
 ggsave(filename = "./vignettes/articles/figs_dev/mol_fig2.png",
-  height=6, width=12, units="in", device="png", dpi=200, plot=p1 + p2)
+  height=5, width=10, units="in", device="png", dpi=200, plot=p1 + p2)
 ```
 
 ```{r mol_fig2, echo=FALSE, out.width = '100%', purl=FALSE}
@@ -230,7 +230,7 @@ knitr::include_graphics("figs_dev/mol_fig2.png")
 
 ## Nucleus and cytoplasm
 
-Xenium records whether each molecule overlaps the nucleus of its cell (`overlaps_nucleus`). Drawn over the nested cell and nucleus outlines, molecules inside the nucleus and in the cytoplasm can be told apart.
+Xenium records whether each molecule overlaps the nucleus of its cell (`overlaps_nucleus`). Drawn over the nested cell and nucleus outlines, molecules inside the nucleus and in the cytoplasm are colored apart.
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # Molecules in a cell, by nuclear overlap
@@ -266,24 +266,29 @@ Over the whole region, the fraction of molecules in the nucleus varies by gene. 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # Fraction of each gene's molecules in the nucleus, for genes
 # with at least 200 molecules in a cell
-mol_in <- mol[mol$status == "assigned", ]
+mol_in <- mol_all[mol_all$status == "assigned", ]
 n_gene <- table(mol_in$gene)
 frac_nuc <- tapply(mol_in$overlaps_nucleus == 1, mol_in$gene, mean)
 frac_nuc <- sort(frac_nuc[names(n_gene)[n_gene >= 200]], decreasing = TRUE)
 
 # Most nuclear and most cytoplasmic genes
 head(frac_nuc)
+#>     DERL3       HDC     ITGAX  TNFRSF25      FCN1      ANO7 
+#> 0.7982456 0.7653959 0.7636684 0.7539936 0.7267442 0.7202216 
+
 tail(frac_nuc)
+#>      RGS5     CD79A     PPDPF      GPX2      CMBL      CHP2 
+#> 0.3778802 0.3745981 0.3655275 0.3631241 0.3577640 0.3508065 
 ```
 
 # Molecules outside the cells
 
-Molecules with status `"no_cell"` were detected in the tissue but fall outside every segmented cell. Drawing them with the cell outlines shows where the segmentation leaves transcripts unassigned, for example in the spaces between cells.
+Molecules with status `"no_cell"` were detected in the tissue but fall outside the segmented cells. Drawing them with the cell outlines shows where the segmentation leaves transcripts unassigned, for example in the spaces between cells.
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 p <- ggplot(gse_roi3) +
   geom_sf(aes(geometry = cellSeg), fill = "grey95", colour = "grey60") +
-  geom_point(data = mol[mol$status == "no_cell", ],
+  geom_point(data = mol_all[mol_all$status == "no_cell", ],
     aes(x = x, y = y), colour = "#E41A1C", size = 0.1, alpha = 0.3,
     inherit.aes = FALSE) +
   annotation_gspace_scalebar(box = TRUE, position = "topright") +
@@ -301,6 +306,66 @@ ggsave(filename = "./vignettes/articles/figs_dev/mol_fig4.png",
 knitr::include_graphics("figs_dev/mol_fig4.png")
 ```
 
+Some genes have a larger share of their molecules outside the cells than others. For each gene with at least 100 molecules in the region, we compute and sort the fraction with status `"no_cell"`. The top five are printed below.
+
+```{r , eval=FALSE, message=TRUE}
+library(dplyr)
+
+# Molecules per gene and fraction outside the cells, for genes in the 
+# object with at least 100 molecules, sorted by that fraction
+tab <- mol_all |>
+  filter(status != "no_gene") |>
+  group_by(gene) |>
+  summarise(n = n(), no_cell = mean(status == "no_cell")) |>
+  filter(n >= 100) |>
+  arrange(desc(no_cell))
+
+head(tab, 5)
+#> # A tibble: 5 × 3
+#>  gene      n no_cell
+#>   <chr> <int>   <dbl>
+#> 1 DES     575   0.443
+#> 2 GREM1   618   0.377
+#> 3 RSPO3   103   0.320
+#> 4 CHP2    361   0.313
+#> 5 GPX2   7376   0.302
+```
+
+Xenium also records a quality value for each molecule (`qv`). Comparing between assigned and unassigned molecules shows whether the molecules outside the cells are mostly low quality, and so likely noise, rather than molecules of cells the segmentation missed. The dashed line marks the quality threshold used above (`qv = 20`).
+
+```{r , eval=FALSE, message=TRUE}
+df <- mol_all |>
+  filter(status != "no_gene") |>
+  mutate(Location = ifelse(status == "assigned", 
+    "in_cells", "outside_cells"))
+
+p <- ggplot(df, aes(x = qv, fill = Location, colour = Location)) +
+  scale_fill_manual(values = c(in_cells = "grey50", 
+    outside_cells = "#E41A1C")) +
+  scale_colour_manual(values = c(in_cells = "grey50", 
+    outside_cells = "#E41A1C")) +
+  geom_vline(xintercept = 20, linetype = "dashed", 
+    colour = "grey40") +
+  geom_density(alpha = 0.3) + 
+  labs(x = "Quality value (qv)", y = "Density") +
+  theme_classic() + 
+  theme(legend.position = "inside", 
+    legend.position.inside = c(0.2, 0.85))
+
+p
+```
+
+```{r mol_fig5.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+ggsave(filename = "./vignettes/articles/figs_dev/mol_fig5.png",
+  height=4, width=8, units="in", device="png", dpi=200, plot=p)
+```
+
+```{r mol_fig5, echo=FALSE, out.width = '80%', purl=FALSE}
+knitr::include_graphics("figs_dev/mol_fig5.png")
+```
+
+The two densities overlap: unassigned molecules are of the same quality as assigned ones. So they are unlikely to be mostly noise, suggesting they may be real transcripts that the segmentation left outside the cell outlines.
+
 # Molecules and counts
 
 The `counts` assay of a Xenium dataset is built from its molecules: each count is the number of molecules of a gene assigned to a cell. Only molecules with a quality value of at least 20 are counted, so the same filter brings the molecules close to the counts.
@@ -308,15 +373,11 @@ The `counts` assay of a Xenium dataset is built from its molecules: each count i
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # Molecules per cell: all, and those with quality value >= 20
 cells <- colnames(gse_roi3)
-n_all <- table(factor(mol$cell, levels = cells))
-n_q20 <- table(factor(mol$cell[mol$qv >= 20], levels = cells))
+n_all <- table(factor(mol_all$cell, levels = cells))
+n_q20 <- table(factor(mol_all$cell[mol_all$qv >= 20], levels = cells))
 
 # Counts per cell, from the assay
 n_counts <- colSums(assay(gse_roi3, "counts"))
-
-# Agreement of molecules and counts per cell
-summary(as.numeric(n_q20) - n_counts)
-cor(as.numeric(n_q20), n_counts)
 ```
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
@@ -332,16 +393,14 @@ p <- ggplot(df, aes(counts, molecules)) +
 p
 ```
 
-```{r mol_fig5.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
-ggsave(filename = "./vignettes/articles/figs_dev/mol_fig5.png",
+```{r mol_fig6.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+ggsave(filename = "./vignettes/articles/figs_dev/mol_fig6.png",
   height=4.5, width=4.5, units="in", device="png", dpi=200, plot=p)
 ```
 
-```{r mol_fig5, echo=FALSE, out.width = '70%', purl=FALSE}
-knitr::include_graphics("figs_dev/mol_fig5.png")
+```{r mol_fig6, echo=FALSE, out.width = '70%', purl=FALSE}
+knitr::include_graphics("figs_dev/mol_fig6.png")
 ```
-
-Cells on the dashed line have as many molecules as counts. Cells below it are at the edge of the view: part of their molecules fall just outside it, and `moleculeData()` returns only those in view. The object keeps all their molecules, so a wider view (e.g. re-normalizing with a margin, `mar`) shows them too.
 
 # Session information
 
