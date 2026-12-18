@@ -312,12 +312,15 @@ setMethod("fitGeometry", "GraphSpaceInterface",
   
   if(slots == "coords&nodes"){
     # geometry given in the input frame (as node coordinates are): to the 
-    # raw frame, which the scale factor applies to
-    if (scale && gs_scale_factor(x) != 1) {
-      value <- .fast_affine_sfc(value, diag(gs_scale_factor(x), 2), c(0, 0))
+    # raw frame, which the scale factor applies to, shifted by the image 
+    # origin (see gs_image_origin()), in one pass
+    sf <- gs_scale_factor(x)
+    o <- gs_image_origin(x)
+    if (scale && (sf != 1 || any(o != 0))) {
+      value <- .fast_affine_sfc(value, diag(sf, 2), c(0, 0), -sf * o)
     }
     x@coords[[name]] <- value
-    x@nodes[[name]] <- value 
+    x@nodes[[name]] <- value
   } else if(slots == "coords"){
     x@coords[[name]] <- value
   } else {

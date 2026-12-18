@@ -2,12 +2,12 @@
 
 \
 
-**Package**: RGraphSpace 1.5.9
+**Package**: RGraphSpace 1.5.9.9000
 
 ``` r
 
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.9"){
+if (packageVersion("RGraphSpace") < "1.5.9.9000"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -238,8 +238,8 @@ ggplot(gs_star2_norm) +
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] patchwork_1.3.2   sf_1.1-4          igraph_2.3.4      RGraphSpace_1.5.9
-    #> [5] ggplot2_4.0.5    
+    #> [1] patchwork_1.3.2        sf_1.1-4               igraph_2.3.4          
+    #> [4] RGraphSpace_1.5.9.9000 ggplot2_4.0.5         
     #> 
     #> loaded via a namespace (and not attached):
     #>  [1] tidyr_1.3.2        sass_0.5.0         generics_0.1.4     class_7.3-24      
@@ -250,11 +250,11 @@ ggplot(gs_star2_norm) +
     #> [21] jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0        units_1.0-1       
     #> [25] tidygraph_1.3.1    withr_3.0.3        cachem_1.1.0       yaml_2.3.12       
     #> [29] otel_0.3.0         ggbeeswarm_0.7.3   tools_4.6.2        dplyr_1.2.1       
-    #> [33] vctrs_0.7.3        R6_2.6.1           proxy_0.4-29       lifecycle_1.0.5   
+    #> [33] vctrs_0.7.4        R6_2.6.1           proxy_0.4-29       lifecycle_1.0.5   
     #> [37] classInt_0.4-11    fs_2.1.0           htmlwidgets_1.6.4  vipor_0.4.7       
-    #> [41] ragg_1.5.2         beeswarm_0.4.0     pkgconfig_2.0.3    desc_1.4.3        
+    #> [41] ragg_1.6.0         beeswarm_0.4.0     pkgconfig_2.0.3    desc_1.4.3        
     #> [45] pkgdown_2.2.1      bslib_0.12.0       pillar_1.11.1      gtable_0.3.6      
-    #> [49] glue_1.8.1         Rcpp_1.1.2         systemfonts_1.3.5  xfun_0.63         
+    #> [49] glue_1.8.1         Rcpp_1.1.2         systemfonts_1.3.6  xfun_0.63         
     #> [53] tibble_3.3.1       tidyselect_1.2.1   rstudioapi_0.19.0  knitr_1.52        
     #> [57] dichromat_2.0-1    farver_2.1.2       htmltools_0.5.9    rmarkdown_2.32    
     #> [61] compiler_4.6.2     S7_1.0.1

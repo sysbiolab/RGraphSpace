@@ -172,6 +172,10 @@ setMethod("denormalizeGraphSpace", "GraphSpaceInterface",
   gs@pars$mar <- mar
   gs@pars$norm.scale <- .gs_estimate_norm_scale(gs)
   
+  # record the frame: the same steps, as an affine map
+  gs <- .frame_set_view(gs, .graph_norm_affine(gs@coords$x, gs@coords$y,
+    flip.x, flip.y, swap.xy, mar))
+  
   gs
   
 }
@@ -211,6 +215,10 @@ setMethod("denormalizeGraphSpace", "GraphSpaceInterface",
   gs@pars$swap.xy <- swap.xy
   gs@pars$mar <- mar
   gs@pars$norm.scale <- .gs_estimate_norm_scale(gs)
+  
+  # record the frame: the same steps, as an affine map
+  gs <- .frame_set_view(gs, l_temp$affine %*%
+      .image_set_affine(image, flip.x, flip.y, swap.xy))
   
   gs
 }
@@ -356,6 +364,7 @@ setMethod("denormalizeGraphSpace", "GraphSpaceInterface",
     
     ms_a1 <- c("*" = "Try adjusting 'flip' and 'swap' in `normalizeGraphSpace()`.")
     ms_a2 <- c("*" = "Or set `image.space = FALSE` to skip image-index mapping.")
+    ms_a3 <- c("*" = "Or remove nodes outside the image; see `gs_in_image()`.")
     
     footer = c(
       "For details on coordinate normalization, visit the online tutorial:",
@@ -363,7 +372,7 @@ setMethod("denormalizeGraphSpace", "GraphSpaceInterface",
     )
     
     rlang::abort(message = msg, 
-      body = c(ms_i, ms_x1, ms_x2, ms_a1, ms_a2), 
+      body = c(ms_i, ms_x1, ms_x2, ms_a1, ms_a2, ms_a3),
       footer = footer, 
       call = rlang::caller_env())
     
@@ -404,7 +413,18 @@ setMethod("denormalizeGraphSpace", "GraphSpaceInterface",
   l_temp <- .fit_image_nodes(nodes, image, mar, maxpixels, equal.mar,
     flip.v, flip.h, min.side)
   l_temp <- .adjust_aspect_ratio(l_temp)
+
+  # window and padding offsets: a translation, read from any node
+  tx <- l_temp$nodes$x[1] - nodes$x[1]
+  ty <- l_temp$nodes$y[1] - nodes$y[1]
+  d <- attr(l_temp$image, "orig_dim")
   l_temp <- .normalize_image_nodes(l_temp)
+  
+  # the same steps, as an affine map: translation, then .rescale_direct()
+  hx <- 0.5 / d[2]; hy <- 0.5 / d[1]
+  ax <- (1 - 2 * hx) / (d[2] - 1); ay <- (1 - 2 * hy) / (d[1] - 1)
+  l_temp$affine <- .aff_axes(ax, hx - ax, ay, hy - ay) %*% 
+    .aff_axes(1, tx, 1, ty)
   
   l_temp
 }
@@ -415,11 +435,36 @@ setMethod("denormalizeGraphSpace", "GraphSpaceInterface",
   flip.v = FALSE, flip.h = FALSE, min.side = 0) {
   
   d <- dim(image)
+  w <- .image_node_window(range(nodes$x), range(nodes$y), d, mar, equal.mar,
+    min.side)
+  x_s <- w[1]; x_e <- w[2]; y_s <- w[3]; y_e <- w[4]
+  
+  # execute crop on the node window 
+  # raster: matrix subset; SpatRaster: lazy read
+  img_res <- .crop_image_window(image, y_s, y_e, x_s, x_e,
+    maxpixels = maxpixels, flip.v = flip.v, flip.h = flip.h)
+  
+  # update node coordinates
+  nodes$x <- nodes$x - x_s + 1
+  nodes$y <- nodes$y - y_s + 1
+  
+  list(nodes = nodes, image = img_res)
+}
+
+#-------------------------------------------------------------------------------
+# Window of the image around the nodes, as pixel indices c(x_s, x_e, y_s, 
+# y_e), columns and rows counted from the bottom: from the ranges of the 
+# node coordinates ('xr', 'yr'), a square with margin 'mar', shifted inside 
+# an image of dimensions 'd' (with 'equal.mar', a margin on each axis); 
+# shared by normalizeGraphSpace() and gs_consolidate()
+.image_node_window <- function(xr, yr, d, mar, equal.mar = FALSE, 
+  min.side = 0) {
+  
   mar <- max(0, min(mar, 0.49))
   
   # bounding box around nodes
-  xl_nds <- range(nodes$x)
-  yl_nds <- range(nodes$y)
+  xl_nds <- xr
+  yl_nds <- yr
   center_x <- mean(xl_nds)
   center_y <- mean(yl_nds)
   
@@ -480,16 +525,7 @@ setMethod("denormalizeGraphSpace", "GraphSpaceInterface",
   y_s <- max(1L, y_s_idx)
   y_e <- min(d[1], y_e_idx)
   
-  # execute crop on the node window 
-  # raster: matrix subset; SpatRaster: lazy read
-  img_res <- .crop_image_window(image, y_s, y_e, x_s, x_e,
-    maxpixels = maxpixels, flip.v = flip.v, flip.h = flip.h)
-  
-  # update node coordinates
-  nodes$x <- nodes$x - x_s + 1
-  nodes$y <- nodes$y - y_s + 1
-  
-  list(nodes = nodes, image = img_res)
+  c(x_s, x_e, y_s, y_e)
 }
 
 #-------------------------------------------------------------------------------
@@ -523,21 +559,20 @@ setMethod("denormalizeGraphSpace", "GraphSpaceInterface",
     nr <- nrow(img); nc <- ncol(img)
     terra::ext(img) <- c(0, nc, 0, nr)
     
-    ## crop on flipped image; less efficient, as terra::flip() makes a full
-    ## copy of the image (in memory or in a temporary file)
-    # img <- terra::flip(img, direction = "vertical")   # flip
-    # ext <- terra::ext(x_s - 1, x_e, nr - y_e, nr - (y_s - 1))
-    # win <- terra::crop(img, ext)
-    # win <- terra::flip(win, direction = "vertical")   # flip back
-    
-    # crop the window directly; pixel rows count from the bottom
+    # crop the window directly; pixel rows count from the bottom. A file 
+    # with its own levels (e.g. pyramidal TIFF, COG) is read at about 
+    # 'maxpixels' from those levels, without reading the whole window
     ext <- terra::ext(x_s - 1, x_e, y_s - 1, y_e)
-    win <- terra::crop(img, ext)
+    orig_dim <- c(y_e - y_s + 1, x_e - x_s + 1, terra::nlyr(img))
+    if (orig_dim[1] * orig_dim[2] > maxpixels && .has_overviews(img)) {
+      win <- terra::spatSample(img, maxpixels, method = "display", ext = ext)
+    } else {
+      win <- terra::crop(img, ext)
+    }
     if (flip.v) win <- .flip_image(win, vertical = TRUE)
     if (flip.h) win <- .flip_image(win, vertical = FALSE)
     
     terra::ext(win) <- c(0, ncol(win), 0, nrow(win))
-    orig_dim <- dim(win)
     
     # downsample the window to about maxpixels (aggregate by an integer factor)
     npix <- terra::ncell(win)
@@ -565,6 +600,16 @@ setMethod("denormalizeGraphSpace", "GraphSpaceInterface",
   attr(img_res, "orig_dim") <- dim(img_res)
   img_res
   
+}
+
+#-------------------------------------------------------------------------------
+# TRUE when every file of a SpatRaster has overviews (levels at lower 
+# resolution that GDAL reads, e.g. in a pyramidal TIFF or a COG)
+.has_overviews <- function(img) {
+  f <- terra::sources(img)
+  if (!all(nzchar(f))) return(FALSE)
+  all(vapply(f, function(s) any(grepl("Overviews:", terra::describe(s))),
+    logical(1)))
 }
 
 #-------------------------------------------------------------------------------
@@ -645,6 +690,7 @@ setMethod("denormalizeGraphSpace", "GraphSpaceInterface",
   x@pars$is.normalized <- FALSE
   x@pars$image.space   <- FALSE
   x@canvas <- as.raster(matrix())
+  x <- .frame_reset_view(x)
   x@nodes <- .set_raw_coords(x@nodes, x@coords)
   for (col in .gs_geometry_cols(x@coords)) {
     x@nodes[[col]] <- x@coords[[col]]

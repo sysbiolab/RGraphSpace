@@ -77,6 +77,8 @@ setMethod("cropGraphSpace", "GraphSpaceInterface",
     
     gs <- updateGraphSpace(gs)
     
+    .abort_image_lost(gs)
+    
     if(!.is_normalized(gs)){
       rlang::abort(
         message = c(
@@ -116,6 +118,8 @@ setMethod("flipGraphSpace", "GraphSpaceInterface",
     
     gs <- updateGraphSpace(gs)
     
+    .abort_image_lost(gs)
+    
     .validate_gs_args("singleLogical", "vertical", vertical)
     .validate_gs_args("singleLogical", "persist", persist)
     .validate_gs_args("singleLogical", "verbose", verbose)
@@ -145,6 +149,8 @@ setMethod("rotateGraphSpace", "GraphSpaceInterface",
   function(gs, clockwise = TRUE, persist = .is_raw(gs), verbose = TRUE){
     
     gs <- updateGraphSpace(gs)
+    
+    .abort_image_lost(gs)
     
     .validate_gs_args("singleLogical", "clockwise", clockwise)
     .validate_gs_args("singleLogical", "persist", persist)
@@ -177,6 +183,8 @@ setMethod("transposeGraphSpace", "GraphSpaceInterface",
   function(gs, persist = .is_raw(gs), verbose = TRUE){
     
     gs <- updateGraphSpace(gs)
+    
+    .abort_image_lost(gs)
     
     .validate_gs_args("singleLogical", "persist", persist)
     .validate_gs_args("singleLogical", "verbose", verbose)
@@ -222,6 +230,9 @@ setMethod("transposeGraphSpace", "GraphSpaceInterface",
   
   gs <- .trim_graph_space(gs, nodes)
   
+  # record: coordinates are kept, only the window shrinks
+  gs <- .frame_crop_window(gs, crop.box)
+  
   gs
   
 }
@@ -266,6 +277,11 @@ setMethod("transposeGraphSpace", "GraphSpaceInterface",
   nodes <- .affine_geometry(nodes, diag(c(fx(1) - fx(0), fy(1) - fy(0))),
     c(fx(0), fy(0)))
   
+  # record: the crop box as window, then the same map
+  gs <- .frame_crop_window(gs, crop.box)
+  gs <- .frame_compose_view(gs, .aff_axes(fx(1) - fx(0), fx(0), 
+    fy(1) - fy(0), fy(0)))
+  
   # Crop nodes
   nodes <- nodes[which(keep), ]
   
@@ -297,14 +313,22 @@ setMethod("transposeGraphSpace", "GraphSpaceInterface",
   p <- .pad_image_square(gs@canvas)
   gs@canvas <- p$image
   if (!is.na(p$axis)) {
-    s <- p$n / (if (p$axis == "x") p$d[1] else p$d[2])
-    # v -> s + v * (1 - 2s), for node coordinates and working geometries
+    # v -> b + a * v: the side of the image in the square side (a), and the 
+    # padding added before it, n columns on the left or the rows left at the 
+    # bottom (b); an odd difference is not split evenly
+    D <- max(p$d[1:2])
     if (p$axis == "x"){
-      gs@nodes$x <- scales::rescale(gs@nodes$x, from = c(0,1), to = c(s, 1-s))
-      gs@nodes <- .affine_geometry(gs@nodes, diag(c(1 - 2 * s, 1)), c(s, 0))
+      a <- p$d[2] / D
+      b <- p$n / D
+      gs@nodes$x <- b + a * gs@nodes$x
+      gs@nodes <- .affine_geometry(gs@nodes, diag(c(a, 1)), c(b, 0))
+      gs <- .frame_compose_view(gs, .aff_axes(a, b, 1, 0))
     } else {
-      gs@nodes$y <- scales::rescale(gs@nodes$y, from = c(0,1), to = c(s, 1-s))
-      gs@nodes <- .affine_geometry(gs@nodes, diag(c(1, 1 - 2 * s)), c(0, s))
+      a <- p$d[1] / D
+      b <- (D - p$d[1] - p$n) / D
+      gs@nodes$y <- b + a * gs@nodes$y
+      gs@nodes <- .affine_geometry(gs@nodes, diag(c(1, a)), c(0, b))
+      gs <- .frame_compose_view(gs, .aff_axes(1, 0, a, b))
     }
   }
   gs
@@ -323,6 +347,13 @@ setMethod("transposeGraphSpace", "GraphSpaceInterface",
     gs <- .rotate_gspace_graph(gs, quarter_turns)
   }
   gs@nodes <- .rotate90_node_geometry(gs@nodes, quarter_turns)
+  
+  # record: (x, y) -> (1 - y, x) per quarter turn
+  for (i in seq_len(quarter_turns)) {
+    gs <- .frame_compose_view(gs, .affine3(matrix(c(0, 1, -1, 0), 2, 2), 
+      c(1, 0)))
+  }
+  
   gs
 }
 
@@ -389,6 +420,11 @@ setMethod("transposeGraphSpace", "GraphSpaceInterface",
     gs <- .flip_gspace_graph(gs, vertical)
   }
   gs@nodes <- .flip_node_geometry(gs@nodes, vertical)
+  
+  # record: v -> 1 - v on the flipped axis
+  gs <- .frame_compose_view(gs, if (vertical) .aff_axes(1, 0, -1, 1) 
+    else .aff_axes(-1, 1, 1, 0))
+  
   gs
 }
 
@@ -454,6 +490,9 @@ setMethod("transposeGraphSpace", "GraphSpaceInterface",
     gs@canvas <- .transpose_image(gs@canvas)
   }
   
+  # record: swap x and y
+  gs <- .frame_compose_view(gs, .aff_swap())
+  
   gs
   
 }
@@ -469,9 +508,11 @@ setMethod("transposeGraphSpace", "GraphSpaceInterface",
   }
   # Reverse both dimensions, then transpose (see roxygen @details above
   # for why a plain t() would not match the node swap).
+  # t() does not transpose the pixels of a 'raster': transpose its matrix
   n <- nrow(img); m <- ncol(img)
-  img <- t( img[rev(seq_len(n)), rev(seq_len(m)), drop = FALSE] )
-  img
+  out <- t(as.matrix(img)[rev(seq_len(n)), rev(seq_len(m)), drop = FALSE])
+  if (inherits(img, "raster")) out <- as.raster(out)
+  out
 }
 
 ################################################################################
@@ -531,28 +572,28 @@ setMethod("transposeGraphSpace", "GraphSpaceInterface",
 }
 
 #-------------------------------------------------------------------------------
-# Recursively applies (coord - center) %*% M + center to every coordinate
-# pair inside an sfg object.
-.transform_sfg_coords <- function(g, M, center) {
+# Recursively applies (coord - center) %*% M + center + shift to every 
+# coordinate pair inside an sfg object.
+.transform_sfg_coords <- function(g, M, center, shift = c(0, 0)) {
   if (is.matrix(g)) {
     x <- g[, 1] - center[1]
     y <- g[, 2] - center[2]
     # (x y) %*% M, done column-wise to avoid building an intermediate matrix
-    g[, 1] <- x * M[1, 1] + y * M[2, 1] + center[1]
-    g[, 2] <- x * M[1, 2] + y * M[2, 2] + center[2]
+    g[, 1] <- x * M[1, 1] + y * M[2, 1] + center[1] + shift[1]
+    g[, 2] <- x * M[1, 2] + y * M[2, 2] + center[2] + shift[2]
     return(g)
   }
   if (is.list(g)) {
     for (i in seq_along(g)) {
-      g[[i]] <- .transform_sfg_coords(g[[i]], M, center)
+      g[[i]] <- .transform_sfg_coords(g[[i]], M, center, shift)
     }
     return(g)
   }
   if (is.numeric(g) && length(g) >= 2) {
     x <- g[1] - center[1]
     y <- g[2] - center[2]
-    g[1] <- x * M[1, 1] + y * M[2, 1] + center[1]
-    g[2] <- x * M[1, 2] + y * M[2, 2] + center[2]
+    g[1] <- x * M[1, 1] + y * M[2, 1] + center[1] + shift[1]
+    g[2] <- x * M[1, 2] + y * M[2, 2] + center[2] + shift[2]
     return(g)
   }
   g
@@ -566,9 +607,9 @@ setMethod("transposeGraphSpace", "GraphSpaceInterface",
 # Applies an affine transform to an sfc column. Fast path mutates coordinates in
 # place and reuses the original sfc attributes, avoiding st_sfc()'s O(N) rebuild.
 # Falls back to the slower but always-correct method if the fast path fails.
-.fast_affine_sfc <- function(geom, M, center) {
+.fast_affine_sfc <- function(geom, M, center, shift = c(0, 0)) {
   transformed <- tryCatch(
-    .affine_sfc_fast(geom, M, center),
+    .affine_sfc_fast(geom, M, center, shift),
     error = function(e) NULL)
   
   if (!.affine_result_ok(transformed, geom)) {
@@ -576,7 +617,7 @@ setMethod("transposeGraphSpace", "GraphSpaceInterface",
       "!" = "Fast geometry transform failed; falling back to the slower method.",
       "i" = "Please report this, ideally with a minimal reproducible example."
     ))
-    res <- .affine_sfc_slow(geom, M, center)
+    res <- .affine_sfc_slow(geom, M, center, shift)
     return(res)
   }
   
@@ -584,19 +625,26 @@ setMethod("transposeGraphSpace", "GraphSpaceInterface",
 }
 
 #-------------------------------------------------------------------------------
+# Shifts an sfc column by 'shift', in one pass
+.shift_sfc <- function(geom, shift) {
+  .fast_affine_sfc(geom, diag(2), c(0, 0), shift)
+}
+
+#-------------------------------------------------------------------------------
 # Fast path: transform coordinates in place, reuse attributes, transform bbox.
-.affine_sfc_fast <- function(geom, M, center) {
+.affine_sfc_fast <- function(geom, M, center, shift = c(0, 0)) {
   new_features <- lapply(unclass(geom),
-    .transform_sfg_coords, M = M, center = center)
+    .transform_sfg_coords, M = M, center = center, shift = shift)
   attributes(new_features) <- attributes(geom)
-  attr(new_features, "bbox") <- .transform_bbox(attr(geom, "bbox"), M, center)
+  attr(new_features, "bbox") <- .transform_bbox(attr(geom, "bbox"), M, 
+    center, shift)
   new_features
 }
 
 #-------------------------------------------------------------------------------
 # Slow path: sf's own arithmetic. Always correct; used only as a fallback.
-.affine_sfc_slow <- function(geom, M, center) {
-  (geom - center) * M + center
+.affine_sfc_slow <- function(geom, M, center, shift = c(0, 0)) {
+  (geom - center) * M + center + shift
 }
 
 #-------------------------------------------------------------------------------
@@ -608,15 +656,15 @@ setMethod("transposeGraphSpace", "GraphSpaceInterface",
 
 #-------------------------------------------------------------------------------
 # Transform a bbox by applying the affine map to its 4 corners (O(1)).
-.transform_bbox <- function(bb, M, center) {
+.transform_bbox <- function(bb, M, center, shift = c(0, 0)) {
   corners <- rbind(
     c(bb["xmin"], bb["ymin"]), c(bb["xmin"], bb["ymax"]),
     c(bb["xmax"], bb["ymin"]), c(bb["xmax"], bb["ymax"]))
   corners[, 1] <- corners[, 1] - center[1]
   corners[, 2] <- corners[, 2] - center[2]
   corners <- corners %*% M
-  corners[, 1] <- corners[, 1] + center[1]
-  corners[, 2] <- corners[, 2] + center[2]
+  corners[, 1] <- corners[, 1] + center[1] + shift[1]
+  corners[, 2] <- corners[, 2] + center[2] + shift[2]
   structure(
     c(xmin = min(corners[, 1]), ymin = min(corners[, 2]),
       xmax = max(corners[, 1]), ymax = max(corners[, 2])),

@@ -34,7 +34,7 @@ gs_coords&amp;lt;- replaces them."><style>
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.9.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,6 +73,7 @@ gs_coords&amp;lt;- replaces them."><style>
     <li><a class="dropdown-item" href="../articles/spatial-segmentation2.html">Spatial segmentation</a></li>
     <li><a class="dropdown-item" href="../articles/nested-geometries.html">Nested geometries</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-roi-analysis.html">Spatial region of interest</a></li>
+    <li><a class="dropdown-item" href="../articles/molecules-in-cells.html">Molecules in cells</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Index</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -110,7 +111,13 @@ gs_coords&amp;lt;- replaces them."><style>
 <span><span class="fu">gs_scale_factor</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S4 method for class 'GraphSpaceInterface'</span></span>
-<span><span class="fu">gs_scale_factor</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">value</span></span></code></pre></div>
+<span><span class="fu">gs_scale_factor</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">value</span></span>
+<span></span>
+<span><span class="co"># S4 method for class 'GraphSpaceInterface'</span></span>
+<span><span class="fu">gs_image_origin</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S4 method for class 'GraphSpaceInterface'</span></span>
+<span><span class="fu">gs_image_origin</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">value</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -139,7 +146,8 @@ physical unit are measured from the origin of the plot space.</p></dd>
 two columns (x, y) and one row per node. Columns named <code>x</code> and
 <code>y</code> are matched by name, and rows named after nodes are matched by
 node name; otherwise, both are taken in order. For
-<code>gs_scale_factor&lt;-</code>: a single positive number.</p></dd>
+<code>gs_scale_factor&lt;-</code>: a single positive number. For
+<code>gs_image_origin&lt;-</code>: two numbers (x, y).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -155,7 +163,8 @@ for plotting. Normalization transforms them, and they can be edited with
 <code>gs_coords&lt;-</code>, <code>$</code> or <code>[[</code> without changing the raw
 coordinates.</p></li>
 <li><p><strong>Raw coordinates</strong> (<code>raw = TRUE</code>): the <code>x</code> and
-<code>y</code> vertex attributes of the graph, with the scale factor applied.
+<code>y</code> vertex attributes of the graph, with the image origin and the
+scale factor applied.
 Setting them edits the graph, as <code><a href="GraphSpace-attributes.html">gs_vertex_attr</a></code> does, and
 resets the node positions; a normalized object is denormalized.</p></li>
 </ul><p><code><a href="normalizeGraphSpace-methods.html">normalizeGraphSpace</a></code> recomputes the node positions from the
@@ -165,6 +174,10 @@ the raw coordinates.</p>
 attributes to give the raw coordinates (default <code>1</code>). Setting it
 recomputes the raw coordinates, and rescales geometries to match, and
 resets the node positions; a normalized object is denormalized.</p>
+<p>The image origin (default <code>c(0, 0)</code>) is subtracted from the node
+coordinates before the scale factor applies, for an image that does
+not start at 0. Setting it shifts the raw coordinates and geometries;
+a normalized object is denormalized.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -230,6 +243,10 @@ resets the node positions; a normalized object is denormalized.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Undo scaling </span></span></span>
 <span class="r-in"><span><span class="fu">gs_scale_factor</span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">1</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Shift the image origin, and undo it</span></span></span>
+<span class="r-in"><span><span class="fu">gs_image_origin</span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">gs_image_origin</span><span class="op">(</span><span class="va">gs</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

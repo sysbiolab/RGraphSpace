@@ -1,9 +1,18 @@
 
+# RGraphSpace 1.5.9.9000
+
+* New image origin, to place images that don't start at 0
+* New method to find nodes within the image
+* A new image resets the scale factor and image origin
+* Summary shows whether the graph is directed
+* Added a method to consolidate external resources
+
 # RGraphSpace 1.5.9
 
 * Faster edge building and validation for large graphs
 * Faster large-image handling, with fixes to single-node and crop windows
-* '[' selects edges before nodes, fixing combined selections with parallel edges
+* '[' selects edges first, fixing selections with parallel edges
+* New methods to place external coordinates in the plotted frame
 * New glyph annotation function
 
 # RGraphSpace 1.5.8

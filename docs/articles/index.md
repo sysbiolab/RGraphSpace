@@ -28,6 +28,8 @@
   Layouts](https://sysbiolab.github.io/RGraphSpace/articles/interactive.md):
 - [Mapping Graphs to
   Images](https://sysbiolab.github.io/RGraphSpace/articles/mapping-images.md):
+- [Working with Molecules Inside
+  Cells](https://sysbiolab.github.io/RGraphSpace/articles/molecules-in-cells.md):
 - [Working with Nested Geometries and High-Resolution
   Images](https://sysbiolab.github.io/RGraphSpace/articles/nested-geometries.md):
 - [Physical Scales and Scale

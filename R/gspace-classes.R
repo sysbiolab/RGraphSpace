@@ -187,6 +187,11 @@ setValidity("GraphSpaceInterface", function(object) {
     }
   }
   
+  # A packed image: the object was read by base::readRDS()
+  if (inherits(object@image, "PackedSpatRaster")) {
+    return("The image is packed: read the object with `readGraphSpace()`.")
+  }
+  
   # image/canvas type
   # @image and @canvas are typed 'ANY' so that terra need not be present at
   # class-definition time; enforce the accepted representations here instead.
@@ -259,7 +264,12 @@ setValidity("GraphSpaceInterface", function(object) {
 
 # TRUE when the slot holds a populated image (not NULL, not the 1x1 sentinel).
 .gs_image_has_content <- function(x) {
+  
   if (is.null(x)) return(FALSE)
+  
+  # A lost SpatRaster still counts as an image: the accessors stop on it
+  if (.image_lost(x)) return(TRUE)
+  
   d <- dim(x)
   !is.null(d) && prod(d) > 1
 }
@@ -615,6 +625,11 @@ setMethod("show", "GraphSpace",
 #' @keywords internal
 .unit_summary <- function(object) {
   k <- object@pars$scale.factor %||% 1
+  o <- object@pars$image.origin
+  if (!is.null(o) && any(o != 0)) {
+    o <- paste(format(signif(o, 6), trim = TRUE), collapse = ", ")
+    cat("+ image origin: (", o, ")\n", sep = "")
+  }
   if (k != 1) cat("+ scale factor: ", format(signif(k, 4)), "\n", sep = "")
   m <- object@pars$coord.unit
   if (!is.null(m)) {
@@ -644,6 +659,10 @@ setMethod("show", "GraphSpace",
 #-------------------------------------------------------------------------------
 #' @keywords internal
 .image_coord_summary <- function(object) {
+  if (.gs_image_lost(object)) {
+    cat("+ image: lost (saved without it; see ?saveGraphSpace)\n")
+    return(invisible())
+  }
   if (.has_image(object)) {
     if (.is_image_space(object)){
       cat("+ image spatial boundaries: cropped to graph space\n")
@@ -708,8 +727,11 @@ setMethod("show", "GraphSpace",
     cat(sprintf("%s(%d): %s\n", label, length(values), 
       paste(shown, collapse = " ")))
   }
-  cat(sprintf("+ graph: %d nodes, %d edges\n", igraph::vcount(object@graph),
-    igraph::ecount(object@graph)))
+  
+  dir <- if (igraph::is_directed(object@graph)) "directed" else "undirected"
+  cat(sprintf("+ graph: %d nodes, %d edges, %s\n",
+    igraph::vcount(object@graph), igraph::ecount(object@graph), dir))
+  
   .line("+ node attributes", 
     setdiff(igraph::vertex_attr_names(object@graph), "name"))
   node_only <- setdiff(colnames(object@nodes),
@@ -746,12 +768,13 @@ setMethod("show", "GraphSpace",
 
 #' @keywords internal
 .get_canvas <- function(gs) {
-  if (.has_canvas(gs)) return(gs@canvas)
-  gs@image
+  .abort_image_lost(gs)
+  gs@canvas
 }
 
 #' @keywords internal
 .get_image <- function(gs) {
+  .abort_image_lost(gs)
   gs@image
 }
 

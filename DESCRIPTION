@@ -1,6 +1,6 @@
 Package: RGraphSpace
 Type: Package
-Version: 1.5.9
+Version: 1.5.9.9000
 Title: Rendering Graphs as Coherent Spatial Objects in 'ggplot2'
 Description: An interface for rendering 'igraph' objects as 'ggplot2' graphics 
     within a normalized coordinate space. 'RGraphSpace' implements new 
@@ -54,7 +54,7 @@ Collate:
     'gspace-transform-rawcoords.R'
     'gspace-geometry.R'
     'gspace-features.R'
-    'gspace-coercion.R'
+    'gspace-conversion.R'
     'gspace-distances.R'
     'gspace-themes.R'
     'gspace-misc.R'
@@ -69,6 +69,9 @@ Collate:
     'annotation-gspace-scalebar.R'
     'annotation-gspace-image.R'
     'annotation-gspace-glyph.R'
+    'gspace-frame.R'
+    'gspace-consolidate.R'
+    'gspace-save.R'
     'zzz.R'
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

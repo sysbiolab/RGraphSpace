@@ -12,7 +12,7 @@ accessor works with payloads only.
 # S4 method for class 'GraphSpace,ANY,ANY'
 x[[i, j, ...]]
 
-# S4 method for class 'GraphSpace,ANY,ANY,ANY'
+# S4 method for class 'GraphSpace,ANY,ANY'
 x[[i, j, ...]] <- value
 
 # S4 method for class 'GraphSpace'

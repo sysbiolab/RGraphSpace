@@ -27,7 +27,7 @@ knitr::opts_chunk$set(
 
 ```{r Check required version, eval=TRUE, message=FALSE}
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.9"){
+if (packageVersion("RGraphSpace") < "1.5.9.9000"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -101,7 +101,7 @@ gs <- GraphSpace(g)
 gs_image(gs) <- img
 ```
 
-`normalizeGraphSpace()` builds the canvas image from the window around the nodes. With about 8.5 million pixels in that window, it is downsampled to the default budget of 4 million pixels. The source image is kept in the `@image` slot, and the canvas image in `@canvas`.
+`normalizeGraphSpace()` builds the canvas image from the window around the nodes. With about 8.5 million pixels in the image, it is downsampled to the default budget of 4 million pixels. The source image is kept in the `@image` slot, and the canvas image in `@canvas`.
 
 ```{r Large-image-4, eval=TRUE, message=TRUE}
 # Normalize graph to the image space
@@ -195,7 +195,6 @@ p2 <- ggplot(gs_small_crop) +
 p1 + p2
 ```
 
-
 ```{r Large-image-10, eval=TRUE, message=TRUE}
 # Normalize again: the canvas image is rebuilt from the source image
 
@@ -273,11 +272,63 @@ ggsave(filename = "./vignettes/articles/cards/images_disk.png",
   height=4, width=4, units="in", device="png", dpi=200, plot = p)
 ```
 
+# Saving and loading
+
+A `SpatRaster` points to data held by the R session, so `save()` or `saveRDS()` alone can't save it: read back, the image is no longer valid. Use `saveGraphSpace()` instead, and `readGraphSpace()` to read the object back: a source image read from a file is saved as a reference to that file, which must stay in place, and an image in memory, such as the canvas image, is saved with the object.
+
+```{r , eval=TRUE, message=FALSE}
+# The source image reads from its file
+terra::sources(gs_image(gs_norm_crop, raw = TRUE))
+terra::inMemory(gs_image(gs_norm_crop, raw = TRUE))
+```
+
+```{r , eval=FALSE, message=FALSE}
+# Save the normalized graph; a message lists the data 
+# saved as references to their files
+saveGraphSpace(gs_norm_crop, file = "gs_norm_crop.rds")
+#> Some data were saved as references to their files:
+#> • image
+#> ℹ Keep these files in place to read the object back.
+
+# Read it back
+gs_saved <- readGraphSpace(file = "gs_norm_crop.rds")
+
+# It will still read from disk
+terra::inMemory(gs_image(gs_saved, raw = TRUE))
+#> [1] FALSE
+```
+
+To make the object independent of the source file, run `gs_consolidate()`: it keeps in memory the part of the source image the object needs, and consolidates all transformations into a simplified object, with the same view. Save it with `saveGraphSpace()` as before; reading it back then needs only the saved file, not the source image file.
+
+```{r , eval=FALSE, message=FALSE}
+# Accessor to inform data held on disk
+gs_on_disk(gs_norm_crop)
+#> image
+#> TRUE
+
+# Consolidate transformations
+gs_norm_crop <- gs_consolidate(gs_norm_crop)
+
+# The object is now independent of the source image file
+gs_on_disk(gs_norm_crop)
+#> image
+#> FALSE
+
+# Now it reads from memory
+terra::inMemory(gs_image(gs_norm_crop, raw = TRUE))
+#> [1] TRUE
+
+# Save: the source image is saved with the object
+saveGraphSpace(gs_norm_crop, file = "gs_norm_crop.rds")
+```
+
+This is most useful for a region of interest: only that region of the source image is kept, here about 600 × 600 of the 3480 × 2440 pixels, at full resolution.
+
 # Other on-disk formats
 
 `terra::rast()` opens any raster format supported by GDAL, without reading its pixels, so any such image can be used as a source image. This includes Zarr arrays, as used by *SpatialData* for its images: each resolution level of an image is a Zarr array that `terra::rast()` can open.
 
-```{r Large-image-15, eval=FALSE, message=TRUE}
+```{r , eval=FALSE, message=TRUE}
 # One resolution level of a SpatialData image (Zarr)
 img <- terra::rast("path/to/data.zarr/images/<image>/0")
 gs_image(gs) <- img

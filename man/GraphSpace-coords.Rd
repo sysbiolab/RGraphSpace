@@ -6,10 +6,14 @@
 \alias{gs_coords<-}
 \alias{gs_scale_factor}
 \alias{gs_scale_factor<-}
+\alias{gs_image_origin}
+\alias{gs_image_origin<-}
 \alias{gs_coords,GraphSpaceInterface-method}
 \alias{gs_coords<-,GraphSpaceInterface-method}
 \alias{gs_scale_factor,GraphSpaceInterface-method}
 \alias{gs_scale_factor<-,GraphSpaceInterface-method}
+\alias{gs_image_origin,GraphSpaceInterface-method}
+\alias{gs_image_origin<-,GraphSpaceInterface-method}
 \title{Get or set node coordinates}
 \usage{
 \S4method{gs_coords}{GraphSpaceInterface}(x, raw = FALSE, unit = NULL)
@@ -19,6 +23,10 @@
 \S4method{gs_scale_factor}{GraphSpaceInterface}(x)
 
 \S4method{gs_scale_factor}{GraphSpaceInterface}(x) <- value
+
+\S4method{gs_image_origin}{GraphSpaceInterface}(x)
+
+\S4method{gs_image_origin}{GraphSpaceInterface}(x) <- value
 }
 \arguments{
 \item{x}{A \linkS4class{GraphSpace} object.}
@@ -36,7 +44,8 @@ physical unit are measured from the origin of the plot space.}
 two columns (x, y) and one row per node. Columns named \code{x} and
 \code{y} are matched by name, and rows named after nodes are matched by
 node name; otherwise, both are taken in order. For
-\code{gs_scale_factor<-}: a single positive number.}
+\code{gs_scale_factor<-}: a single positive number. For
+\code{gs_image_origin<-}: two numbers (x, y).}
 }
 \value{
 \code{gs_coords()} returns a numeric matrix with columns \code{x} and
@@ -56,7 +65,8 @@ for plotting. Normalization transforms them, and they can be edited with
 \code{gs_coords<-}, \code{$} or \code{[[} without changing the raw
 coordinates.
 \item \strong{Raw coordinates} (\code{raw = TRUE}): the \code{x} and
-\code{y} vertex attributes of the graph, with the scale factor applied.
+\code{y} vertex attributes of the graph, with the image origin and the
+scale factor applied.
 Setting them edits the graph, as \code{\link{gs_vertex_attr}} does, and
 resets the node positions; a normalized object is denormalized.
 }
@@ -68,6 +78,11 @@ The scale factor multiplies the graph's \code{x} and \code{y}
 attributes to give the raw coordinates (default \code{1}). Setting it
 recomputes the raw coordinates, and rescales geometries to match, and
 resets the node positions; a normalized object is denormalized.
+
+The image origin (default \code{c(0, 0)}) is subtracted from the node
+coordinates before the scale factor applies, for an image that does
+not start at 0. Setting it shifts the raw coordinates and geometries;
+a normalized object is denormalized.
 }
 \examples{
 library(RGraphSpace)
@@ -99,6 +114,10 @@ gs_scale_factor(gs) <- 0.1
 
 # Undo scaling 
 gs_scale_factor(gs) <- 1
+
+# Shift the image origin, and undo it
+gs_image_origin(gs) <- c(10, 10)
+gs_image_origin(gs) <- c(0, 0)
 
 }
 \seealso{

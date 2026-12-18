@@ -2,12 +2,12 @@
 
 \
 
-**Package**: RGraphSpace 1.5.9
+**Package**: RGraphSpace 1.5.9.9000
 
 ``` r
 
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.9"){
+if (packageVersion("RGraphSpace") < "1.5.9.9000"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -120,9 +120,9 @@ gs_image(gs) <- img
 
 [`normalizeGraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/normalizeGraphSpace-methods.md)
 builds the canvas image from the window around the nodes. With about 8.5
-million pixels in that window, it is downsampled to the default budget
-of 4 million pixels. The source image is kept in the `@image` slot, and
-the canvas image in `@canvas`.
+million pixels in the image, it is downsampled to the default budget of
+4 million pixels. The source image is kept in the `@image` slot, and the
+canvas image in `@canvas`.
 
 ``` r
 
@@ -364,6 +364,81 @@ p1 + p2
 
 ![](images-disk_files/figure-html/Large-image-14-1.png)
 
+## Saving and loading
+
+A `SpatRaster` points to data held by the R session, so
+[`save()`](https://rdrr.io/r/base/save.html) or
+[`saveRDS()`](https://rspatial.github.io/terra/reference/serialize.html)
+alone can’t save it: read back, the image is no longer valid. Use
+[`saveGraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/saveGraphSpace.md)
+instead, and
+[`readGraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/saveGraphSpace.md)
+to read the object back: a source image read from a file is saved as a
+reference to that file, which must stay in place, and an image in
+memory, such as the canvas image, is saved with the object.
+
+``` r
+
+# The source image reads from its file
+terra::sources(gs_image(gs_norm_crop, raw = TRUE))
+#> [1] "/tmp/Rtmpn1aBx3/volcano_large.tif"
+terra::inMemory(gs_image(gs_norm_crop, raw = TRUE))
+#> [1] FALSE
+```
+
+``` r
+
+# Save the normalized graph; a message lists the data 
+# saved as references to their files
+saveGraphSpace(gs_norm_crop, file = "gs_norm_crop.rds")
+#> Some data were saved as references to their files:
+#> • image
+#> ℹ Keep these files in place to read the object back.
+
+# Read it back
+gs_saved <- readGraphSpace(file = "gs_norm_crop.rds")
+
+# It will still read from disk
+terra::inMemory(gs_image(gs_saved, raw = TRUE))
+#> [1] FALSE
+```
+
+To make the object independent of the source file, run
+[`gs_consolidate()`](https://sysbiolab.github.io/RGraphSpace/reference/gs_consolidate.md):
+it keeps in memory the part of the source image the object needs, and
+consolidates all transformations into a simplified object, with the same
+view. Save it with
+[`saveGraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/saveGraphSpace.md)
+as before; reading it back then needs only the saved file, not the
+source image file.
+
+``` r
+
+# Accessor to inform data held on disk
+gs_on_disk(gs_norm_crop)
+#> image
+#> TRUE
+
+# Consolidate transformations
+gs_norm_crop <- gs_consolidate(gs_norm_crop)
+
+# The object is now independent of the source image file
+gs_on_disk(gs_norm_crop)
+#> image
+#> FALSE
+
+# Now it reads from memory
+terra::inMemory(gs_image(gs_norm_crop, raw = TRUE))
+#> [1] TRUE
+
+# Save: the source image is saved with the object
+saveGraphSpace(gs_norm_crop, file = "gs_norm_crop.rds")
+```
+
+This is most useful for a region of interest: only that region of the
+source image is kept, here about 600 × 600 of the 3480 × 2440 pixels, at
+full resolution.
+
 ## Other on-disk formats
 
 [`terra::rast()`](https://rspatial.github.io/terra/reference/rast.html)
@@ -428,8 +503,8 @@ cell and nucleus geometries.
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] patchwork_1.3.2   terra_1.9-60      igraph_2.3.4      RGraphSpace_1.5.9
-    #> [5] ggplot2_4.0.5    
+    #> [1] patchwork_1.3.2        terra_1.9-60           igraph_2.3.4          
+    #> [4] RGraphSpace_1.5.9.9000 ggplot2_4.0.5         
     #> 
     #> loaded via a namespace (and not attached):
     #>  [1] sass_0.5.0         generics_0.1.4     tidyr_1.3.2        class_7.3-24      
@@ -440,11 +515,11 @@ cell and nucleus geometries.
     #> [21] textshaping_1.1.0  jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0       
     #> [25] units_1.0-1        tidygraph_1.3.1    withr_3.0.3        cachem_1.1.0      
     #> [29] yaml_2.3.12        otel_0.3.0         ggbeeswarm_0.7.3   tools_4.6.2       
-    #> [33] dplyr_1.2.1        vctrs_0.7.3        R6_2.6.1           proxy_0.4-29      
+    #> [33] dplyr_1.2.1        vctrs_0.7.4        R6_2.6.1           proxy_0.4-29      
     #> [37] classInt_0.4-11    lifecycle_1.0.5    fs_2.1.0           htmlwidgets_1.6.4 
-    #> [41] vipor_0.4.7        ragg_1.5.2         pkgconfig_2.0.3    beeswarm_0.4.0    
+    #> [41] vipor_0.4.7        ragg_1.6.0         pkgconfig_2.0.3    beeswarm_0.4.0    
     #> [45] desc_1.4.3         pkgdown_2.2.1      pillar_1.11.1      bslib_0.12.0      
     #> [49] gtable_0.3.6       Rcpp_1.1.2         glue_1.8.1         sf_1.1-4          
-    #> [53] systemfonts_1.3.5  xfun_0.63          tibble_3.3.1       tidyselect_1.2.1  
+    #> [53] systemfonts_1.3.6  xfun_0.63          tibble_3.3.1       tidyselect_1.2.1  
     #> [57] rstudioapi_0.19.0  knitr_1.52         dichromat_2.0-1    farver_2.1.2      
     #> [61] htmltools_0.5.9    rmarkdown_2.32     compiler_4.6.2     S7_1.0.1

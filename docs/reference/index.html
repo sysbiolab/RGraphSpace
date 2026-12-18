@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.9.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,7 @@
     <li><a class="dropdown-item" href="../articles/spatial-segmentation2.html">Spatial segmentation</a></li>
     <li><a class="dropdown-item" href="../articles/nested-geometries.html">Nested geometries</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-roi-analysis.html">Spatial region of interest</a></li>
+    <li><a class="dropdown-item" href="../articles/molecules-in-cells.html">Molecules in cells</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Index</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -130,6 +131,13 @@
 
         </dt>
         <dd>Update a GraphSpace object</dd>
+
+        <dt>
+
+          <code><a href="saveGraphSpace.html">saveGraphSpace(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="saveGraphSpace.html">readGraphSpace()</a></code>
+
+        </dt>
+        <dd>Save and read a GraphSpace</dd>
 
         <dt>
 
@@ -222,6 +230,27 @@
 
         </dt>
         <dd>Get or set the image of a GraphSpace object</dd>
+
+        <dt>
+
+          <code><a href="gs_consolidate.html">gs_consolidate(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Consolidate a GraphSpace on the view it shows</dd>
+
+        <dt>
+
+          <code><a href="gs_in_image.html">gs_in_image(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Find nodes within the image of a GraphSpace</dd>
+
+        <dt>
+
+          <code><a href="gs_on_disk.html">gs_on_disk(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Find the data of a GraphSpace held on disk</dd>
       </dl></div><div class="section level2">
       <h2 id="payload-and-geometry-accessors">Payload and geometry accessors<a class="anchor" aria-label="anchor" href="#payload-and-geometry-accessors"></a></h2>
 
@@ -264,7 +293,7 @@
 
         <dt>
 
-          <code><a href="GraphSpace-extraction.html">`[[`(<i>&lt;GraphSpace&gt;</i>,<i>&lt;ANY&gt;</i>,<i>&lt;ANY&gt;</i>)</a></code> <code><a href="GraphSpace-extraction.html">`[[&lt;-`(<i>&lt;GraphSpace&gt;</i>,<i>&lt;ANY&gt;</i>,<i>&lt;ANY&gt;</i>,<i>&lt;ANY&gt;</i>)</a></code> <code><a href="GraphSpace-extraction.html">`$`(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-extraction.html">`$&lt;-`(<i>&lt;GraphSpace&gt;</i>)</a></code>
+          <code><a href="GraphSpace-extraction.html">`[[`(<i>&lt;GraphSpace&gt;</i>,<i>&lt;ANY&gt;</i>,<i>&lt;ANY&gt;</i>)</a></code> <code><a href="GraphSpace-extraction.html">`[[&lt;-`(<i>&lt;GraphSpace&gt;</i>,<i>&lt;ANY&gt;</i>,<i>&lt;ANY&gt;</i>)</a></code> <code><a href="GraphSpace-extraction.html">`$`(<i>&lt;GraphSpace&gt;</i>)</a></code> <code><a href="GraphSpace-extraction.html">`$&lt;-`(<i>&lt;GraphSpace&gt;</i>)</a></code>
 
         </dt>
         <dd>Extraction operators for node attributes and payloads</dd>
@@ -317,7 +346,7 @@
 
       <dl><dt>
 
-          <code><a href="GraphSpace-coords.html">gs_coords(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-coords.html">`gs_coords&lt;-`(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-coords.html">gs_scale_factor(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-coords.html">`gs_scale_factor&lt;-`(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
+          <code><a href="GraphSpace-coords.html">gs_coords(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-coords.html">`gs_coords&lt;-`(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-coords.html">gs_scale_factor(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-coords.html">`gs_scale_factor&lt;-`(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-coords.html">gs_image_origin(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code> <code><a href="GraphSpace-coords.html">`gs_image_origin&lt;-`(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
 
         </dt>
         <dd>Get or set node coordinates</dd>
@@ -328,6 +357,29 @@
 
         </dt>
         <dd>Get or set the physical unit of a GraphSpace object</dd>
+      </dl></div><div class="section level2">
+      <h2 id="coordinate-frame">Coordinate frame<a class="anchor" aria-label="anchor" href="#coordinate-frame"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="gs_frame.html">gs_frame(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Get the frame of a GraphSpace</dd>
+
+        <dt>
+
+          <code><a href="gs_frame_map.html">gs_frame_map(<i>&lt;GraphSpaceInterface&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Map coordinates into the plotted frame of a GraphSpace</dd>
       </dl></div><div class="section level2">
       <h2 id="ggplot-integration">ggplot2 integration<a class="anchor" aria-label="anchor" href="#ggplot-integration"></a></h2>
 

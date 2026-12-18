@@ -99,7 +99,7 @@ setGeneric("gs_edges", function(x, ...)
   package = "RGraphSpace"
 )
 
-setGeneric("gs_image", function(x) 
+setGeneric("gs_image", function(x, ...) 
   standardGeneric("gs_image"),
   package = "RGraphSpace"
 )
@@ -236,6 +236,46 @@ setGeneric("gs_set_edges",  function(x, value, ...)
 
 setGeneric("gs_set_edges<-", function(x, ..., value)
   standardGeneric("gs_set_edges<-"),
+  package = "RGraphSpace"
+)
+
+setGeneric("gs_frame_map", function(x, coords, ...)
+  standardGeneric("gs_frame_map"),
+  package = "RGraphSpace"
+)
+
+setGeneric("gs_frame", function(x, ...)
+  standardGeneric("gs_frame"),
+  package = "RGraphSpace"
+)
+
+setGeneric("gs_in_image", function(x, ...)
+  standardGeneric("gs_in_image"),
+  package = "RGraphSpace"
+)
+
+setGeneric("gs_image_origin", function(x) 
+  standardGeneric("gs_image_origin"),
+  package = "RGraphSpace"
+)
+
+setGeneric("gs_image_origin<-", function(x, value) 
+  standardGeneric("gs_image_origin<-"),
+  package = "RGraphSpace"
+)
+
+setGeneric("saveGraphSpace", function(gs, file, ...) 
+  standardGeneric("saveGraphSpace"),
+  package = "RGraphSpace"
+)
+
+setGeneric("gs_consolidate", function(x, ...) 
+  standardGeneric("gs_consolidate"),
+  package = "RGraphSpace"
+)
+
+setGeneric("gs_on_disk", function(x, ...) 
+  standardGeneric("gs_on_disk"),
   package = "RGraphSpace"
 )
 

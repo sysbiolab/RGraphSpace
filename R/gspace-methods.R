@@ -619,10 +619,10 @@ setMethod("getGraphSpace", "GraphSpace", function(gs, what = "graph") {
     obj <- gs@misc
   } else if (what == "image") {
     .check_outdated_gs(gs, c("image", "canvas"), type = "abort")
-    obj <- gs@image
+    obj <- .get_image(gs)
   } else if (what == "canvas") {
     .check_outdated_gs(gs, c("image", "canvas"), type = "abort")
-    obj <- gs@canvas
+    obj <- .get_canvas(gs)
   } else if (what == "fdata") {
     .check_outdated_gs(gs, "fdata", type = "abort")
     obj <- gs@fdata

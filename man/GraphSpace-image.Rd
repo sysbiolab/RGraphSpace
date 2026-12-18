@@ -12,7 +12,7 @@
 \alias{gs_image_maxpixels<-,GraphSpaceInterface-method}
 \title{Get or set the image of a GraphSpace object}
 \usage{
-\S4method{gs_image}{GraphSpaceInterface}(x)
+\S4method{gs_image}{GraphSpaceInterface}(x, raw = FALSE)
 
 \S4method{gs_image}{GraphSpaceInterface}(x) <- value
 
@@ -22,6 +22,8 @@
 }
 \arguments{
 \item{x}{A \linkS4class{GraphSpace} object.}
+
+\item{raw}{For \code{gs_image()}: if \code{TRUE}, return the source image.}
 
 \item{value}{For \code{gs_image<-}: a \code{raster}, a numeric matrix, or
 a \code{SpatRaster} (requires the \pkg{terra} package). For
@@ -45,7 +47,9 @@ matrices are rescaled to \eqn{[0, 1]} when needed and converted to a
 (see \code{\link{normalizeGraphSpace}}), \code{gs_image()}
 returns the region around the nodes, aligned with their positions.
 Setting a new image on an object normalized to image space denormalizes
-it, since its node positions derive from the previous image.
+it, since its node positions derive from the previous image. A new image
+replacing another also resets the scale factor and the image origin set
+for it (see \code{\link{gs_scale_factor}}).
 
 For large images, \code{gs_image<-} also accepts a \code{SpatRaster},
 which is stored as it is, so an image read from a file stays on disk.
@@ -58,7 +62,7 @@ nodes, aligned with their positions.
 }
 
 \code{gs_image()} returns the canvas image when available, otherwise
-the source image.
+the source image; with \code{raw = TRUE}, the source image.
 
 \code{gs_image_maxpixels()} limits the size of \code{SpatRaster} images:
 when an image is normalized or plotted, it is downsampled to about that
@@ -92,5 +96,6 @@ gs_image_maxpixels(gs1) <- 1e6
 }
 \seealso{
 \code{\link{normalizeGraphSpace}}, \code{\link{plotGraphSpace}},
-\code{\link{as_colorraster}}, \code{\link{GraphSpace-accessors}}
+\code{\link{as_colorraster}}, \code{\link{GraphSpace-accessors}},
+\code{\link{gs_image_origin}}
 }

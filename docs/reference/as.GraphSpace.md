@@ -1,6 +1,6 @@
 # Convert objects to GraphSpace
 
-S3 generic function for coercing objects into a `GraphSpace` object.
+S3 generic function for creating `GraphSpace` from other objects.
 
 ## Usage
 

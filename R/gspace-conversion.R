@@ -2,7 +2,7 @@
 #-------------------------------------------------------------------------------
 #' Convert objects to GraphSpace
 #' 
-#' S3 generic function for coercing objects into a \code{GraphSpace} object.
+#' S3 generic function for creating \code{GraphSpace} from other objects.
 #' 
 #' @details
 #' Unified entry point for converting graph, spatial, and high-dimensional 
@@ -169,7 +169,7 @@ as.GraphSpace.data.frame <- function(x, ...) {
 #' @export
 as.GraphSpace.DFrame <- function(x, ...) {
   rlang::inform(
-    "Coercing 'DFrame' to 'GraphSpace' via 'as.data.frame()'..."
+    "Creating 'GraphSpace' from 'DFrame' via 'as.data.frame()'..."
   )
   x <- as.data.frame(x)
   GraphSpace(x, ...)
@@ -180,7 +180,7 @@ as.GraphSpace.DFrame <- function(x, ...) {
 #' @export
 as.GraphSpace.matrix <- function(x, ...) {
   rlang::inform(
-    "Coercing 'matrix' to 'GraphSpace' via 'as.data.frame()'..."
+    "Creating 'GraphSpace' from 'matrix' via 'as.data.frame()'..."
   )
   x <- as.data.frame(x)
   GraphSpace(x, ...)
@@ -194,7 +194,7 @@ as.GraphSpace.matrix <- function(x, ...) {
 #' @export
 as.GraphSpace.SummarizedExperiment <- function(x, assay = "counts", ...) {
   
-  rlang::inform("Coercing 'SummarizedExperiment' to 'GraphSpace'...")
+  rlang::inform("Creating 'GraphSpace' from 'SummarizedExperiment'...")
   
   if (!requireNamespace("SummarizedExperiment", quietly = TRUE)) {
     rlang::abort("Package 'SummarizedExperiment' is required for conversion.")
@@ -244,7 +244,7 @@ as.GraphSpace.SummarizedExperiment <- function(x, assay = "counts", ...) {
 as.GraphSpace.SingleCellExperiment <- function(x, assay = "counts", 
   reduction = NULL, graph = NULL, directed = FALSE, simplify = TRUE, ...) {
   
-  rlang::inform("Coercing 'SingleCellExperiment' to 'GraphSpace'...")
+  rlang::inform("Creating 'GraphSpace' from 'SingleCellExperiment'...")
   
   if (!requireNamespace("SingleCellExperiment", quietly = TRUE)) {
     rlang::abort("Package 'SingleCellExperiment' is required for conversion.")
@@ -273,11 +273,15 @@ as.GraphSpace.SpatialExperiment <- function(x, assay = "counts",
   
   space <- rlang::arg_match(space)
   
-  rlang::inform("Coercing 'SpatialExperiment' to 'GraphSpace'...")
+  rlang::inform(sprintf("Creating 'GraphSpace' from '%s'...", class(x)[1]))
   
   if (!requireNamespace("SpatialExperiment", quietly = TRUE)) {
     rlang::abort("Package 'SpatialExperiment' is required for conversion.")
   }
+  
+  # One sample first: repeated cell names often come from several samples 
+  # (e.g. Visium sections sharing barcodes)
+  if (space == "spatial") .gs_check_one_sample(x)
   .gs_check_se_names(x)
   
   # Embedding: the first two dimensions of a reduction, as for a
@@ -292,13 +296,10 @@ as.GraphSpace.SpatialExperiment <- function(x, assay = "counts",
   }
   
   # Spatial: tissue coordinates of one sample. spatialCoords are stored 
-  # column-aligned in int_colData; without row names, position is 
-  # authoritative
-  .gs_check_one_sample(x)
+  # column-aligned in int_colData, so position is authoritative (row 
+  # names, when present, may be left over from the reader)
   coordinates <- SpatialExperiment::spatialCoords(x)
-  if (is.null(rownames(coordinates))) {
-    rownames(coordinates) <- colnames(x)
-  }
+  rownames(coordinates) <- colnames(x)
   coordinates <- .gs_spatial_xy(coordinates)
   
   gs <- .gs_from_se(x, coordinates, assay, 
@@ -331,6 +332,8 @@ as.GraphSpace.SpatialFeatureExperiment <- function(x, assay = "counts",
   for (nm in SpatialFeatureExperiment::colGeometryNames(x)) {
     g <- sf::st_geometry(SpatialFeatureExperiment::colGeometry(x, nm))
     if (nm == "centroids" && all(sf::st_geometry_type(g) == "POINT")) next
+    rlang::inform(
+      sprintf("Adding geometry '%s' from 'colGeometries()'...", nm))
     gs_geometry(gs, nm) <- g
   }
   
@@ -368,7 +371,7 @@ as.GraphSpace.Seurat <- function(x, layer = NULL,
   space = NULL, reduction = NULL, fov = NULL, 
   graph = NULL, directed = FALSE, simplify = TRUE, ...) {
   
-  rlang::inform("Coercing 'Seurat' to 'GraphSpace'...")
+  rlang::inform("Creating 'GraphSpace' from 'Seurat'...")
   
   if (!requireNamespace("SeuratObject", quietly = TRUE)) {
     rlang::abort("Package 'SeuratObject' is required for Seurat conversion.")
@@ -560,6 +563,10 @@ as.GraphSpace.Seurat <- function(x, layer = NULL,
       "i" = sprintf("Available assays: %s.", .gs_preview(anames))))
   }
   rlang::inform("Adding 'assay' data to the 'GraphSpace' object...")
+  if (nrow(x) > 0 && is.null(rownames(x))) {
+    rlang::abort(c("Genes have no names.",
+      "*" = "Set `rownames(x)` first (e.g. gene IDs or symbols)."))
+  }
   fdata <- as(SummarizedExperiment::assay(x, assay), "dgCMatrix")
   .check_id_alignment(
     ids = colnames(fdata), ref_ids = colnames(x),
@@ -786,10 +793,16 @@ as.GraphSpace.Seurat <- function(x, layer = NULL,
     rlang::abort("No valid spatial coordinates found.")
   }
   if (!all(c("x", "y") %in% colnames(coordinates))) {
-    if (ncol(coordinates) != 2L) {
+    # 'X' and 'Y' (any case) are x and y; other columns (e.g. 'Z') stay 
+    # as node attributes, not coordinates
+    xy <- match(c("x", "y"), tolower(colnames(coordinates)))
+    if (!anyNA(xy)) {
+      colnames(coordinates)[xy] <- c("x", "y")
+    } else if (ncol(coordinates) == 2L) {
+      colnames(coordinates) <- c("x", "y")
+    } else {
       rlang::abort("Spatial coordinates must contain 'x' and 'y' columns.")
     }
-    colnames(coordinates) <- c("x", "y")
   }
   coordinates
 }
@@ -988,7 +1001,7 @@ gs_to_spe <- function(x, fdata.type = NULL, raw = TRUE, unit = NULL, ...) {
     rlang::abort("'x' must be a GraphSpace object.")
   }
   
-  rlang::inform("Coercing 'GraphSpace' to 'SpatialExperiment'...")
+  rlang::inform("Creating 'SpatialExperiment' from 'GraphSpace'...")
   
   if (!requireNamespace("SpatialExperiment", quietly = TRUE)) {
     rlang::abort("Package 'SpatialExperiment' is required for conversion.")
@@ -1010,7 +1023,7 @@ gs_to_sfe <- function(x, fdata.type = NULL, raw = TRUE, unit = NULL, ...) {
     rlang::abort("'x' must be a GraphSpace object.")
   }
   
-  rlang::inform("Coercing 'GraphSpace' to 'SpatialFeatureExperiment'...")
+  rlang::inform("Creating 'SpatialFeatureExperiment' from 'GraphSpace'...")
   
   if (!requireNamespace("SpatialFeatureExperiment", quietly = TRUE)) {
     rlang::abort(
@@ -1048,7 +1061,7 @@ gs_to_sce <- function(x, fdata.type = NULL, raw = TRUE, unit = NULL, ...) {
     rlang::abort("'x' must be a GraphSpace object.")
   }
   
-  rlang::inform("Coercing 'GraphSpace' to 'SingleCellExperiment'...")
+  rlang::inform("Creating 'SingleCellExperiment' from 'GraphSpace'...")
   
   if (!requireNamespace("SingleCellExperiment", quietly = TRUE)) {
     rlang::abort("Package 'SingleCellExperiment' is required for conversion.")
@@ -1096,7 +1109,7 @@ gs_to_seurat <- function(x, fdata.type = NULL, raw = TRUE, unit = NULL, ...) {
     rlang::abort("'x' must be a GraphSpace object.")
   }
   
-  rlang::inform("Coercing 'GraphSpace' to 'Seurat'...")
+  rlang::inform("Creating 'Seurat' from 'GraphSpace'...")
   
   if (!requireNamespace("SeuratObject", quietly = TRUE)) {
     rlang::abort("Package 'SeuratObject' is required for Seurat conversion.")

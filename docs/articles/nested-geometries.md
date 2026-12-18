@@ -1,6 +1,6 @@
 # Working with Nested Geometries and High-Resolution Images
 
-**Packages**: RGraphSpace 1.5.9; RGraphSpaceExperiment 0.1.3
+**Packages**: RGraphSpace 1.5.9.9000; RGraphSpaceExperiment 0.1.4
 
 \
 
@@ -55,14 +55,14 @@ are installed.
 ``` r
 
 # Check versions
-if (packageVersion("RGraphSpace") < "1.5.9"){
+if (packageVersion("RGraphSpace") < "1.5.9.9000"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
 if (!requireNamespace("RGraphSpaceExperiment", quietly = TRUE)){
   remotes::install_github("sysbiolab/RGraphSpaceExperiment")
 }
-if (packageVersion("RGraphSpaceExperiment") < "0.1.2"){
+if (packageVersion("RGraphSpaceExperiment") < "0.1.4"){
   message("Need to update 'RGraphSpaceExperiment' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpaceExperiment")
 }
@@ -110,20 +110,37 @@ gene symbols to the row names.
 localdir <- "path/to/data/directory"
 
 # Load data from 'localdir'
-sfe <- readXenium(localdir, 
-  segmentations = c("cell", "nucleus"), 
-  flip = "none")
+sfe <- readXenium(localdir, flip = "none")
 
 # Assign unique symbols to rownames
 rownames(sfe) <-  make.unique(rowData(sfe)$Symbol)
 ```
 
+## Creating a *GraphSpaceExperiment* object
+
+Create a `GraphSpaceExperiment` from the `SpatialFeatureExperiment`. The
+object keeps the Bioconductor data (assays,
+[`colData()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html))
+and adds the spatial graph used by *RGraphSpace*: each cell becomes a
+node, and the cell and nucleus outlines become part of the graph. The
+tissue image and the molecules are also added from the Xenium output
+folder, and are kept on disk.
+
+``` r
+
+# Create a GraphSpaceExperiment from the SpatialFeatureExperiment
+gse <- GraphSpaceExperiment(sfe, image_level = 4)
+```
+
 The Xenium image is a four-channel fluorescence stack, where each
 channel captures a different aspect of tissue morphology: DAPI (nuclei),
 membrane markers (cell boundaries), 18S rRNA (cytoplasm), and
-αSMA/Vimentin (stroma). To use it as a spatial background, we load the
-stack as a *SpatRaster* object, which lets us combine channels into a
-false-color RGB image.
+αSMA/Vimentin (stroma). It is stored as an OME-TIFF pyramid, with the
+same image at several resolutions.
+[`GraphSpaceExperiment()`](https://rdrr.io/pkg/RGraphSpaceExperiment/man/GraphSpaceExperiment.html)
+reads one level of it (`image_level`) and keeps it on disk as a
+*SpatRaster* object, which lets us combine channels into a false-color
+RGB image.
 
 ``` r
 
@@ -148,16 +165,26 @@ RBioFormats::read.metadata(imgSource(bfi))
 #> 1      4   3924  4278  4     1     1     4 
 #> ...
 
-# Extract one pyramid level and write it to disk at 4L
-# (we used 2L resolution for the plots in this tutorial)
-sri <- toSpatRasterImage(bfi, resolution = 4L)
+# Data kept on disk, read when needed: the image, molecules and assays
+gs_on_disk(gse)
+#>  image   molecules    assays
+#>   TRUE        TRUE      TRUE 
 
-# Read the extracted level as a SpatRaster, keeping the raster 
-# data on disk until accessed
-r_spat <- terra::rast(imgSource(sri))
+# The level read by GraphSpaceExperiment(): a SpatRaster on disk
+r_spat <- gs_image(gse, raw = TRUE)
+r_spat
+#> class       : SpatRaster
+#> size        : 4278, 3924, 4  (nrow, ncol, nlyr)
+#> resolution  : 1.7, 1.7  (x, y)
+#> extent      : 0, 6670.8, 0, 7272.6  (xmin, xmax, ymin, ymax)
+#> coord. ref. : 
+#> source      : morphology_focus_0000_res4.tiff
+#> names       : lyr.1, lyr.2, lyr.3, lyr.4
+#> min values  :     0,     0,     0,     0
+#> max values  :  5264, 10819, 10745,  9458
 
-# Quick visual check, rotated 90° clockwise. 
-# We down-sample BEFORE rotating: Transforming the full-resolution 
+# Quick visual check, rotated 90° clockwise.
+# We down-sample BEFORE rotating: transforming the full-resolution 
 # raster can cause a crash or memory overflow.
 r_small <- terra::spatSample(r_spat, size = 4e5, 
   method = "regular", as.raster = TRUE)
@@ -170,65 +197,44 @@ in red, ‘cell boundaries’ in green, and ‘nuclei’ in blue.
 
 ![](figs_dev/spe2_main.png)
 
-## Creating a *GraphSpaceExperiment* object
-
-Create a `GraphSpaceExperiment` from the `SpatialFeatureExperiment`. The
-object keeps the Bioconductor data (assays,
-[`colData()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html))
-and adds the spatial graph used by *RGraphSpace*: each cell becomes a
-node, and the cell and nucleus outlines become part of the graph. The
-tissue image of a `SpatialFeatureExperiment` is not imported, so it is
-attached next.
-
-``` r
-
-# Create a GraphSpaceExperiment from the SpatialFeatureExperiment
-gse <- GraphSpaceExperiment(sfe)
-```
-
-### Attach tissue image
-
-``` r
-
-# Add tissue image
-gs_image(gse) <- r_spat
-```
-
-### Set the scale factor
+### Scale factor
 
 Unlike datasets with pre-aligned image and coordinates, the tissue image
 of this Xenium dataset comes in pixels at several resolutions (the
-pyramid levels shown above), so the node coordinates, in micrometers,
-must be rescaled to the extracted level.
-
-The extracted image keeps its physical extent, so *terra* reports the
-size of a pixel in micrometers; two alternative derivations are shown in
-[other scale factor options](#supp-scale-factor).
+pyramid levels shown above), while the node coordinates are in
+micrometers.
+[`GraphSpaceExperiment()`](https://rdrr.io/pkg/RGraphSpaceExperiment/man/GraphSpaceExperiment.html)
+sets the scale factor from the extracted level: the image keeps its
+physical extent, so the size of a pixel in micrometers is known; two
+alternative derivations are shown in [other scale factor
+options](#supp-scale-factor).
 
 ``` r
 
-# Micrometers per image pixel, from the image resolution
-um_per_px <- terra::xres(r_spat)
-
-# Image pixels per coordinate unit (coordinates are in micrometers)
-px_per_um <- 1 / um_per_px
-px_per_um
+# Scale factor: image pixels per coordinate unit (micrometers), 
+# set by GraphSpaceExperiment() from the image resolution
+gs_scale_factor(gse)
 #> [1] 0.5882353
 
-# Scale factor: image pixels per coordinate unit
-gs_scale_factor(gse) <- px_per_um
+# The same, from the pixel size in micrometers
+1 / terra::xres(r_spat)
+#> [1] 0.5882353
 ```
 
-### Set the physical unit
+### Physical unit
 
-Optionally, set the physical unit, used to draw scale bars. Xenium
-coordinates are already provided in micrometers ([Xenium output
+The physical unit refers to the raw coordinates. Xenium coordinates are
+already provided in micrometers ([Xenium output
 documentation](https://www.10xgenomics.com/support/software/xenium-onboard-analysis/1.9/analysis/outputs/xoa-output-understanding-outputs)).
+The unit is kept through normalization, cropping and other
+transformations, and scale bars follow them.
 
 ``` r
 
 # For this dataset, one coordinate unit is one micrometer
-gs_coords_unit(gse) <- c(um = 1)
+gs_coords_unit(gse)
+#> um 
+#>  1 
 ```
 
 See [defining coordinate
@@ -254,7 +260,8 @@ gse
 #> reducedDimNames(0):
 #> mainExpName: NULL
 #> altExpNames(0):
-#> + graph: 340837 nodes, 0 edges
+#> molecules: on disk (transcripts.parquet)
+#> + graph: 340837 nodes, 0 edges, undirected
 #> + node attributes(4): x y nodeLabel nodeSize
 #> + geometries(2): cellSeg nucSeg
 #> + feature source: counts
@@ -264,6 +271,7 @@ gse
 #> + image spatial boundaries: raw image
 #> | x: [1, 3924] (cols)
 #> | y: [1, 4278] (rows)
+#> + image origin: (-0.85, -0.85)
 #> + scale factor: 0.5882
 #> + coordinate unit: 1 um
 ```
@@ -288,10 +296,10 @@ gse <- rotateGraphSpace(gse, clockwise = TRUE)
 ``` r
 
 # Inspect the data range
-# log2(range(gs_fdata(gse)) + 1)
+# log2(range(counts(gse)) + 1)
 
 # Set color palette and data range for use across plots
-cpal <- hcl.colors(100, palette = "Spectral", rev = T)
+cpal <- hcl.colors(100, palette = "Spectral", rev = TRUE)
 data_range <- c(0, 7)
 
 # Set a reusable theme
@@ -336,7 +344,7 @@ yields progressively finer detail. The default works well in most cases.
 
 # Current pixel budget for the display canvas (adjustable if needed)
 gs_image_maxpixels(gse)
-#> 4e+06
+#> [1] 4e+06
 
 # Crop to the marked region and re-normalize coordinates to the new space
 gse_crop1 <- cropGraphSpace(gse, 
@@ -398,7 +406,7 @@ green, and ‘nuclei’ in blue.
 
 p1 <- ggplot(gse_crop2) + 
   annotation_gspace_image(gse_crop2, rgb_channels = c(3, 2, 1)) + 
-    annotation_gspace_scalebar(box = TRUE, 
+  annotation_gspace_scalebar(box = TRUE, 
     position = "topright") + my_theme
 
 p2 <- ggplot(gse_crop2) + 
@@ -421,10 +429,17 @@ p1 + p2
 
 ``` r
 
-# Crop to the smaller region and re-normalize coordinates
+# Crop to the region marked in red and re-normalize coordinates
 gse_crop3 <- cropGraphSpace(gse_crop2, 
   xmin = 0.2, xmax = 0.7, 
   ymin = 0.2, ymax = 0.7)
+
+# Increase image resolution by reading
+# another level of the OME-TIFF pyramid
+gse_crop3 <- switchImageLevel(gse_crop3, level = 1)
+#> Reading pyramid level 1 (2166 x 2165 pixels, 4 channel(s))...
+
+# Re-normalize
 gse_crop3 <- normalizeGraphSpace(gse_crop3, 
   mar = 0, norm.geometry = TRUE)
 gse_crop3 <- rotateGraphSpace(gse_crop3, 
@@ -514,10 +529,74 @@ for an overview of the available graph transformations). For edges with
 a biological meaning, inferred from cell-cell communication, see
 [*spatial-roi-analysis*](https://sysbiolab.github.io/RGraphSpace/articles/spatial-roi-analysis.md).
 
+## Save the region of interest
+
+A cropped object still reads its image, molecules and assays from the
+files of the full dataset.
+[`gs_consolidate()`](https://sysbiolab.github.io/RGraphSpace/reference/gs_consolidate.md)
+brings what the region needs into memory, so a saved file no longer
+depends on those files. It is then saved with
+[`saveGraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/saveGraphSpace.md)
+for downstream analysis and loaded with
+[`readGraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/saveGraphSpace.md).
+
+``` r
+
+gs_on_disk(gse_crop3)
+#>  image   molecules    assays
+#>  FALSE        TRUE     TRUE
+
+# Make the region of interest independent of files on disk
+gse_roi3 <- gs_consolidate(gse_crop3)
+
+gs_on_disk(gse_roi3)
+#>  image   molecules    assays
+#>  FALSE       FALSE     FALSE
+
+# Save the region of interest
+saveGraphSpace(gse_roi3, file = "gse_roi3.rds")
+
+# Read it back, e.g. in another session
+gse_roi3 <- readGraphSpace("gse_roi3.rds")
+```
+
+### Molecules
+
+The
+[`GraphSpaceExperiment()`](https://rdrr.io/pkg/RGraphSpaceExperiment/man/GraphSpaceExperiment.html)
+constructor added the Xenium molecules as a store: a reference to
+`transcripts.parquet`, kept on disk.
+[`gs_consolidate()`](https://sysbiolab.github.io/RGraphSpace/reference/gs_consolidate.md)
+then brought the molecules of the region into memory, so `gse_roi3` now
+holds them. We can use
+[`moleculeData()`](https://rdrr.io/pkg/RGraphSpaceExperiment/man/moleculeData.html)
+to access the molecules in the current view, with positions in the
+normalized space of the nodes. We will use this molecule data in later
+tutorials.
+
+``` r
+
+# Molecules in the current view: position, gene, cell and status
+mol <- moleculeData(gse_roi3)
+head(mol)
+#>           x         y   gene       cell   status
+#> 1 0.9701508 0.9947909 RNASE1 nlgkgmgm-1 assigned
+#> 2 0.6789760 0.9932470  DEPP1 bjoigodo-1 assigned
+#> 3 0.6422495 0.9884383  DEPP1 obnoccdd-1 assigned
+#> 4 0.6752431 0.9865202  CRYAB bjoigodo-1 assigned
+#> 5 0.6693554 0.9865342  TRBC2 bjoigodo-1 assigned
+#> 6 0.6728320 0.9822485  MMP12 bjoigodo-1 assigned
+
+# Molecules in a cell and outside any cell
+table(mol$status)
+#> assigned   no_cell
+#>   244726     55882
+```
+
 ## Other scale factor options
 
-The scale factor used in [set the scale factor](#set-the-scale-factor)
-can also be derived in two other ways, which give the same value.
+The scale factor (see [scale factor](#scale-factor)) can also be derived
+in two other ways, which give the same value.
 
 **From the Xenium manifest**: the `experiment.xenium` file records the
 pixel size of the full-resolution image; each pyramid level halves the
@@ -532,7 +611,7 @@ xe_manifest <- jsonlite::fromJSON(file.path(localdir, "experiment.xenium"))
 xe_manifest$pixel_size
 #> [1] 0.2125
 
-# Set the pyramid level used in toSpatRasterImage()
+# Set the pyramid level read by GraphSpaceExperiment()
 level <- 4
 
 # Pixel size at that level, in micrometers
@@ -591,9 +670,9 @@ px_per_um
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] patchwork_1.3.2                 terra_1.9-60                   
-    #> [3] sf_1.1-4                        SpatialFeatureExperiment_1.15.1
-    #> [5] RGraphSpaceExperiment_0.1.3     RGraphSpace_1.5.9              
+    #> [1] patchwork_1.3.2                 sf_1.1-4                       
+    #> [3] SpatialFeatureExperiment_1.15.1 RGraphSpaceExperiment_0.1.4    
+    #> [5] terra_1.9-60                    RGraphSpace_1.5.9.9000         
     #> [7] ggplot2_4.0.5                  
     #> 
     #> loaded via a namespace (and not attached):
@@ -602,13 +681,13 @@ px_per_um
     #>   [5] magrittr_2.0.5              TH.data_1.1-5              
     #>   [7] ggbeeswarm_0.7.3            magick_2.9.1               
     #>   [9] farver_2.1.2                rmarkdown_2.32             
-    #>  [11] fs_2.1.0                    ragg_1.5.2                 
-    #>  [13] vctrs_0.7.3                 spdep_1.4-3                
+    #>  [11] fs_2.1.0                    ragg_1.6.0                 
+    #>  [13] vctrs_0.7.4                 spdep_1.4-3                
     #>  [15] DelayedMatrixStats_1.36.0   RCurl_1.98-1.20            
     #>  [17] htmltools_0.5.9             S4Arrays_1.14.0            
     #>  [19] BiocNeighbors_2.8.0         Rhdf5lib_2.2.0             
-    #>  [21] s2_1.1.13                   SparseArray_1.13.5         
-    #>  [23] rhdf5_2.58.0                LearnBayes_2.15.2          
+    #>  [21] s2_1.1.13                   SparseArray_1.14.0         
+    #>  [23] rhdf5_2.58.1                LearnBayes_2.15.2          
     #>  [25] sass_0.5.0                  spData_2.3.5               
     #>  [27] KernSmooth_2.23-27          bslib_0.12.0               
     #>  [29] htmlwidgets_1.6.4           desc_1.4.3                 
@@ -654,7 +733,7 @@ px_per_um
     #> [109] fftwtools_0.9-11            yaml_2.3.12                
     #> [111] boot_1.3-32                 evaluate_1.0.5             
     #> [113] codetools_0.2-20            tibble_3.3.1               
-    #> [115] cli_3.6.6                   systemfonts_1.3.5          
+    #> [115] cli_3.6.6                   systemfonts_1.3.6          
     #> [117] jquerylib_0.1.4             dichromat_2.0-1            
     #> [119] Rcpp_1.1.2                  zeallot_0.2.0              
     #> [121] coda_0.19-4.1               png_0.1-9                  

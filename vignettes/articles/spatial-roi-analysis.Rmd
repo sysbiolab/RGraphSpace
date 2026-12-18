@@ -64,14 +64,14 @@ This vignette assumes familiarity with the [previous vignette](spatial-segmentat
 
 ```{r Check required versions, eval=TRUE, message=FALSE}
 # Check versions
-if (packageVersion("RGraphSpace") < "1.5.9"){
+if (packageVersion("RGraphSpace") < "1.5.9.9000"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
 if (!requireNamespace("RGraphSpaceExperiment", quietly = TRUE)){
   remotes::install_github("sysbiolab/RGraphSpaceExperiment")
 }
-if (packageVersion("RGraphSpaceExperiment") < "0.1.2"){
+if (packageVersion("RGraphSpaceExperiment") < "0.1.4"){
   message("Need to update 'RGraphSpaceExperiment' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpaceExperiment")
 }
@@ -97,37 +97,37 @@ The ROI is available from the [RGraphSpace-data](https://github.com/sysbiolab/RG
 ```{r Download ROI data, eval=FALSE}
 # Download the demonstration data
 url <- paste0("https://github.com/sysbiolab/RGraphSpace-data/releases/download/",
-  "v1/gs_spatial_roi2.RData")
-f <- tempfile(fileext = ".RData")
+  "v2/gse_roi2.rds")
+f <- tempfile(fileext = ".rds")
 download.file(url, f, mode = "wb")
 
 # Load 'gse_roi2'
-load(f)
+gse_roi2 <- readGraphSpace(f)
 ```
 
 ```{r, eval=FALSE}
 gse_roi2
 #> class: GraphSpaceExperiment 
-#> dim: 18132 8771 
+#> dim: 18132 8753 
 #> metadata(6): resouces spatialList ... scalefactors PCA
 #> assays(2): counts logcounts
 #> rownames(18132): SAMD11 NOC2L ... MT-ND6 MT-CYB
 #> rowData names(3): ID Symbol Type
-#> colnames(8771): cellid_000004100-1 cellid_000004316-1 ... cellid_000106479-1
+#> colnames(8753): cellid_000004100-1 cellid_000004316-1 ... cellid_000106479-1
 #> colData names(5): map sample_id celltype celltype_detailed clusters
 #> reducedDimNames(2): PCA UMAP
 #> mainExpName: NULL
 #> altExpNames(0):
-#> + graph: 8771 nodes, 0 edges
+#> + graph: 8753 nodes, 0 edges, undirected
 #> + node attributes(4): x y nodeLabel nodeSize
 #> + geometries(1): cellseg
 #> + feature source: counts
 #> + node spatial boundaries: normalized to image space
-#> | x: [4511, 4807] -> [0, 1] (cols)
-#> | y: [315, 611] -> [0, 1] (rows)
+#> | x: [38, 333] -> [0, 1] (cols)
+#> | y: [38, 333] -> [0, 1] (rows)
 #> + image spatial boundaries: cropped to graph space
-#> | x: [1, 6000] -> [1, 297] (cols)
-#> | y: [1, 3886] -> [1, 297] (rows)
+#> | x: [1, 370] -> [1, 296] (cols)
+#> | y: [1, 370] -> [1, 296] (rows)
 #> + scale factor: 0.07973
 #> + coordinate unit: 0.2737 um
 ```
@@ -140,7 +140,7 @@ The ROI covers about 1 × 1 mm of the tissue section described in the [previous 
 # Size of the ROI (width and height), in millimeters
 gs_coords_extent(gse_roi2, unit = "mm")
 #>    width   height
-#> 1.019503 1.019503
+#>  1.01607 1.01607
 ```
 
 We first plot the cells, each outline filled by its annotated cell type.
@@ -451,17 +451,17 @@ gs_set_edges(gse_roi2, directed = TRUE,
 
 # The graph now holds the signals as directed, weighted edges
 gs_graph(gse_roi2)
-#> IGRAPH 9ed5e21 DNW- 8771 2168 -- 
+#> IGRAPH 9ed5e21 DNW- 8736 2162 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize
 #> | (v/n), arrowType (e/c), weight (e/n), sender_type (e/x),
 #> | receiver_type (e/x)
-#> + edges from dbc9510 (vertex names):
-#>  [1] cellid_000006823-1->cellid_000007979-1
-#>  [2] cellid_000006823-1->cellid_000047132-1
-#>  [3] cellid_000006823-1->cellid_000048513-1
-#>  [4] cellid_000006823-1->cellid_000049922-1
-#>  [5] cellid_000006823-1->cellid_000049976-1
-#>  [6] cellid_000006823-1->cellid_000054938-1
+#> + edges from de612e4 (vertex names):
+#> [1] cellid_000007137-1->cellid_000048212-1
+#> [2] cellid_000007137-1->cellid_000052835-1
+#> [3] cellid_000007137-1->cellid_000054012-1
+#> [4] cellid_000007137-1->cellid_000055027-1
+#> [5] cellid_000007781-1->cellid_000007781-1
+#> [6] cellid_000007781-1->cellid_000050042-1
 #> + ... omitted several edges
 ```
 
@@ -488,9 +488,9 @@ p
 ```
 
 ```{r gs_roi3.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
-# ggsave(filename = "./vignettes/articles/cards/gs_ccc_roi.png",
-#   height=3.5, width=3.5, units="in", device="png", dpi=200, 
-#   plot=p + theme(legend.position = "none"))
+ggsave(filename = "./vignettes/articles/cards/gs_ccc_roi.png",
+  height=3.5, width=3.5, units="in", device="png", dpi=200,
+  plot=p + theme(legend.position = "none"))
 
 ggsave(filename = "./vignettes/articles/figs_dev/gs_roi3.png",
   height=6, width=7, units="in", device="png", dpi=200, plot=p)
@@ -800,10 +800,11 @@ Together with the previous map, the arrows show both where the signal goes and w
 
 ## How far the signal reaches
 
-Within the signaling range, *COMMOT* weighs each transfer by distance: the signal decays exponentially, over a length of about a tenth of the range (here, about 25 µm). We check this on the cell-to-cell signals, with distances in micrometers.
+Within the signaling range, *COMMOT* weighs each transfer by distance, so signals between distant cells are weaker. We measure how fast the signal falls with distance on the cell-to-cell signals, with distances in micrometers.
 
 ```{r , eval=FALSE}
-# Signals sent from cell to cell for the pathway: senders (rows) to receivers (columns)
+# Signals sent from cell to cell for the pathway:
+# senders (rows) to receivers (columns)
 P <- colPair(gse_roi2, pathway, asSparse = TRUE)
 
 # One row per signal: sender (i), receiver (j) and signal (x)
@@ -813,10 +814,15 @@ sig <- Matrix::summary(P)
 xy_um <- gs_coords(gse_roi2, unit = "um")
 sig$distance <- sqrt(rowSums((xy_um[sig$j, ] - xy_um[sig$i, ])^2))
 
-# Decay length: distance over which the signal falls by a factor e (~2.7)
+# Decay length: distance over which the signal falls by a factor of e (~2.7)
 fit <- lm(log(x) ~ distance, data = sig)
--1 / coef(fit)[["distance"]]
-#> [1] 27.77096
+lambda <- -1 / coef(fit)[["distance"]]
+lambda
+#> [1] 33.99241
+
+# The factor over one decay length
+exp(-coef(fit)[["distance"]] * lambda)
+#> [1] 2.718282
 ```
 
 ```{r , eval=FALSE}
@@ -843,7 +849,7 @@ ggsave(filename = "./vignettes/articles/figs_dev/gs_roi10.png",
 knitr::include_graphics("figs_dev/gs_roi10.png")
 ```
 
-The signal falls about threefold every 28 µm, close to the expected 25 µm, so most of it reaches cells within about 50 µm, well inside the 250 µm range. The arrows in the previous sections therefore mostly reflect nearby receivers and senders.
+The signal falls by a factor of *e* (about 2.7) every 34 µm, so most of it reaches cells within about 70 µm, well inside the 250 µm range. The arrows in the previous sections therefore mostly reflect nearby receivers and senders.
 
 # Session information
 

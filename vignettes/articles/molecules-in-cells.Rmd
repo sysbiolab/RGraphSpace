@@ -1,0 +1,353 @@
+---
+title: "Working with Molecules Inside Cells"
+author: "Sysbiolab Team"
+date: "`r Sys.Date()`"
+bibliography: ../bibliography.bib
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+---
+
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  collapse = TRUE,
+  comment = "#>",
+  fig.align = "center",
+  fig.width = 7,
+  fig.height = 5
+  )
+```
+
+**Packages**: RGraphSpace `r packageVersion('RGraphSpace')`; RGraphSpaceExperiment `r packageVersion('RGraphSpaceExperiment')`
+
+<br/>
+
+# Overview
+
+Imaging-based platforms such as Xenium detect each transcript as a single molecule, with its position in the tissue. This tutorial shows how *RGraphSpaceExperiment* gives access to these molecules and draws them inside the cells, alongside the cell and nucleus outlines. We use a region of interest from the Xenium In Situ dataset of human colorectal cancer (CRC) tissue [@oliveira2025], prepared in our [*nested-geometries*](nested-geometries.html) tutorial and saved with its molecules.
+
+# Before you start
+
+This tutorial continues the [*nested-geometries*](nested-geometries.html) tutorial, where the region of interest used here is cropped from the full Xenium section and saved. Reading that tutorial first is recommended, but not required: the region is available for download below.
+
+# Required packages
+
+`r fontawesome::fa("exclamation-triangle", fill = "orange")` Before proceeding, ensure that all packages described in the [*installation instructions*](install.html) are installed.
+
+```{r Check required versions, eval=TRUE, message=FALSE}
+# Check versions
+if (packageVersion("RGraphSpace") < "1.5.9.9000"){
+  message("Need to update 'RGraphSpace' for this vignette")
+  remotes::install_github("sysbiolab/RGraphSpace")
+}
+if (!requireNamespace("RGraphSpaceExperiment", quietly = TRUE)){
+  remotes::install_github("sysbiolab/RGraphSpaceExperiment")
+}
+if (packageVersion("RGraphSpaceExperiment") < "0.1.4"){
+  message("Need to update 'RGraphSpaceExperiment' for this vignette")
+  remotes::install_github("sysbiolab/RGraphSpaceExperiment")
+}
+```
+
+# Setting input data
+
+```{r Load packages, eval=TRUE, message=FALSE}
+# Load packages
+library("RGraphSpaceExperiment")
+library("SpatialExperiment")
+library("sf")
+library("patchwork")
+```
+
+## Load the region of interest
+
+The region of interest is available from the [RGraphSpace-data](https://github.com/sysbiolab/RGraphSpace-data/releases/tag/v2){target="_blank" rel="noopener"} repository. It holds a tissue image, cell and nucleus outlines, counts and molecules.
+
+```{r , eval=FALSE, message=FALSE, results='hide'}
+# Download the region of interest and read it back
+url <- paste0("https://github.com/sysbiolab/RGraphSpace-data/releases/download/",
+  "v2/gse_roi3.rds")
+f <- tempfile(fileext = ".rds")
+download.file(url, f, mode = "wb")
+gse_roi3 <- readGraphSpace(f)
+```
+
+The `molecules(n)` line of `show()` gives the number of molecules held by the object, now in memory.
+
+```{r , eval=FALSE, message=FALSE, results='hide'}
+gse_roi3
+#> class: GraphSpaceExperiment 
+#> dim: 541 1817 
+#> metadata(1): Samples
+#> assays(1): counts
+#> rownames(541): ABCC8 ACP5 ... UnassignedCodeword_0330 UnassignedCodeword_0338
+#> rowData names(3): ID Symbol Type
+#> colnames(1817): anmnfeml-1 anmnhcgc-1 ... oijolgpo-1 oijpfaoe-1
+#> colData names(9): transcript_counts control_probe_counts ... nucleus_area sample_id
+#> reducedDimNames(0):
+#> mainExpName: NULL
+#> altExpNames(0):
+#> molecules(316439): FKBP11 RNASE1 ... DMBT1 CD24
+#> + graph: 1817 nodes, 0 edges, undirected
+#> + node attributes(4): x y nodeLabel nodeSize
+#> + geometries(2): cellSeg nucSeg
+#> + feature source: counts
+#> + node spatial boundaries: normalized to image space
+#> | x: [181, 1986] -> [0, 1] (cols)
+#> | y: [182, 1986] -> [0, 1] (rows)
+#> + image spatial boundaries: cropped to graph space
+#> | x: [1, 2165] -> [1, 1806] (cols)
+#> | y: [1, 2166] -> [1, 1806] (rows)
+#> + scale factor: 4.706
+#> + coordinate unit: 1 um
+```
+
+# Accessing the molecules
+
+The molecules are kept as a store, a table with one row per molecule and the columns of the Xenium file. `moleculeData()` reads molecules from the store in the current view, with positions in the same normalized space as the nodes and outlines, and each molecule's gene, cell and status: `"assigned"` for molecules in a cell, and `"no_cell"` for those outside any cell.
+
+```{r , eval=FALSE, message=FALSE, results='hide'}
+# Molecules in the current view: position, gene, cell and status
+mol <- moleculeData(gse_roi3)
+head(mol)
+#>           x         y   gene       cell   status
+#> 1 0.9701508 0.9947909 RNASE1 nlgkgmgm-1 assigned
+#> 2 0.6789760 0.9932470  DEPP1 bjoigodo-1 assigned
+#> 3 0.6422495 0.9884383  DEPP1 obnoccdd-1 assigned
+#> 4 0.6752431 0.9865202  CRYAB bjoigodo-1 assigned
+#> 5 0.6693554 0.9865342  TRBC2 bjoigodo-1 assigned
+#> 6 0.6728320 0.9822485  MMP12 bjoigodo-1 assigned
+
+# Molecules in a cell and outside any cell
+table(mol$status)
+#> assigned  no_cell 
+#>   244726    55882 
+  
+# The most frequent genes among the molecules
+head(sort(table(mol$gene), decreasing = TRUE))
+#>    PIGR   REG1A   OLFM4 HLA-DRA    GPX2    LCN2 
+#>   14692   11800   11365    8137    7376    6733
+```
+
+With `all = TRUE`, `moleculeData()` also returns the other columns of the Xenium file, such as the molecule ID (`transcript_id`), whether the molecule overlaps the nucleus (`overlaps_nucleus`), and its quality value (`qv`).
+
+```{r , eval=FALSE, message=FALSE, results='hide'}
+# Molecules with all columns of the Xenium file
+mol <- moleculeData(gse_roi3, all = TRUE)
+names(mol)
+#> [1] "x"                "y"                "gene"             "cell"            
+#> [5] "transcript_id"    "overlaps_nucleus" "z_location"       "qv"              
+#> [9] "fov_name"         "nucleus_distance" "codeword_index"   "status"
+```
+
+# Molecules inside the cells
+
+We now draw the molecules over the cell outlines. To keep the plot readable, we show the four most frequent genes, with each molecule colored by its gene.
+
+```{r , eval=FALSE, message=FALSE, results='hide'}
+# Set a reusable theme
+my_theme <- theme_gspace_coords(theme = "th3", is_norm = TRUE,
+  xlab = "Tissue coordinates 1", ylab = "Tissue coordinates 2")
+
+# Molecules of the four most frequent genes
+top_genes <- names(sort(table(mol$gene), decreasing = TRUE))[1:4]
+mol_top <- mol[mol$gene %in% top_genes, ]
+
+# Cell outlines, with the molecules of the selected genes
+p <- ggplot(gse_roi3) +
+  geom_sf(aes(geometry = cellSeg), fill = NA, colour = "grey40") +
+  geom_point(data = mol_top, aes(x = x, y = y, colour = gene),
+    size = 0.3, inherit.aes = FALSE) +
+  scale_colour_brewer(palette = "Set1") +
+  guides(colour = guide_legend(override.aes = list(size = 2))) +
+  annotation_gspace_scalebar(box = TRUE, position = "topright") +
+  my_theme
+
+p
+```
+
+```{r mol_fig1.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+ggsave(filename = "./vignettes/articles/figs_dev/mol_fig1.png",
+  height=6, width=7, units="in", device="png", dpi=200, plot=p)
+```
+
+```{r mol_fig1, echo=FALSE, out.width = '90%', purl=FALSE}
+knitr::include_graphics("figs_dev/mol_fig1.png")
+```
+
+Each gene concentrates in its own group of cells, and the molecules of a cell fall within its outline, since positions, outlines and nodes share the same space.
+
+## A closer view of a few cells
+
+To see the molecules of single cells, we crop a small window in the center of the region and re-normalize it. `moleculeData()` then returns only the molecules in the new view.
+
+```{r , eval=FALSE, message=FALSE, results='hide'}
+# Crop a small window and re-normalize coordinates
+gse_zoom <- cropGraphSpace(gse_roi3,
+  xmin = 0.2, xmax = 0.5,
+  ymin = 0.7, ymax = 1)
+gse_zoom <- normalizeGraphSpace(gse_zoom,
+  mar = 0, norm.geometry = TRUE)
+
+# Molecules in the new view, with all columns
+mol_zoom <- moleculeData(gse_zoom, all = TRUE)
+```
+
+At this scale, the tissue image, the cell and nucleus outlines, and the molecules can be drawn together. The molecules of the four genes selected above are colored by gene, and all other molecules are shown in grey.
+
+```{r , eval=FALSE, message=FALSE, results='hide'}
+mol_zoom_top <- mol_zoom[mol_zoom$gene %in% top_genes, ]
+
+p1 <- ggplot(gse_zoom) +
+  annotation_gspace_image(gse_zoom, rgb_channels = c(3, 2, 1)) +
+  annotation_gspace_scalebar(box = TRUE, position = "topright") +
+  my_theme
+
+p2 <- ggplot(gse_zoom) +
+  geom_sf(aes(geometry = cellSeg), fill = NA, colour = "grey40") +
+  geom_sf(aes(geometry = nucSeg), fill = "grey85", colour = NA) +
+  geom_point(data = mol_zoom_top, aes(x = x, y = y, colour = gene),
+    size = 0.5, inherit.aes = FALSE) +
+  scale_colour_brewer(palette = "Set1") +
+  guides(colour = guide_legend(override.aes = list(size = 2))) +
+  annotation_gspace_scalebar(box = TRUE, position = "topright") +
+  my_theme
+
+p1 + p2
+```
+
+```{r mol_fig2.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+ggsave(filename = "./vignettes/articles/figs_dev/mol_fig2.png",
+  height=6, width=12, units="in", device="png", dpi=200, plot=p1 + p2)
+```
+
+```{r mol_fig2, echo=FALSE, out.width = '100%', purl=FALSE}
+knitr::include_graphics("figs_dev/mol_fig2.png")
+```
+
+## Nucleus and cytoplasm
+
+Xenium records whether each molecule overlaps the nucleus of its cell (`overlaps_nucleus`). Drawn over the nested cell and nucleus outlines, molecules inside the nucleus and in the cytoplasm can be told apart.
+
+```{r , eval=FALSE, message=FALSE, results='hide'}
+# Molecules in a cell, by nuclear overlap
+mol_cell <- mol_zoom[mol_zoom$status == "assigned", ]
+mol_cell$compartment <- ifelse(mol_cell$overlaps_nucleus == 1,
+  "nucleus", "cytoplasm")
+
+p <- ggplot(gse_zoom) +
+  geom_sf(aes(geometry = cellSeg), fill = NA, colour = "grey40") +
+  geom_sf(aes(geometry = nucSeg), fill = "grey90", colour = "grey60") +
+  geom_point(data = mol_cell, aes(x = x, y = y, colour = compartment),
+    size = 0.1, inherit.aes = FALSE) +
+  scale_colour_manual(values = c(nucleus = "#377EB8",
+    cytoplasm = "#E41A1C")) +
+  guides(colour = guide_legend(override.aes = list(size = 2))) +
+  annotation_gspace_scalebar(box = TRUE, position = "topright") +
+  my_theme
+
+p
+```
+
+```{r mol_fig3.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+ggsave(filename = "./vignettes/articles/figs_dev/mol_fig3.png",
+  height=6, width=7, units="in", device="png", dpi=200, plot=p)
+```
+
+```{r mol_fig3, echo=FALSE, out.width = '90%', purl=FALSE}
+knitr::include_graphics("figs_dev/mol_fig3.png")
+```
+
+Over the whole region, the fraction of molecules in the nucleus varies by gene. Genes with high fractions are candidates for nuclear-retained transcripts, while most transcripts are found mainly in the cytoplasm.
+
+```{r , eval=FALSE, message=FALSE, results='hide'}
+# Fraction of each gene's molecules in the nucleus, for genes
+# with at least 200 molecules in a cell
+mol_in <- mol[mol$status == "assigned", ]
+n_gene <- table(mol_in$gene)
+frac_nuc <- tapply(mol_in$overlaps_nucleus == 1, mol_in$gene, mean)
+frac_nuc <- sort(frac_nuc[names(n_gene)[n_gene >= 200]], decreasing = TRUE)
+
+# Most nuclear and most cytoplasmic genes
+head(frac_nuc)
+tail(frac_nuc)
+```
+
+# Molecules outside the cells
+
+Molecules with status `"no_cell"` were detected in the tissue but fall outside every segmented cell. Drawing them with the cell outlines shows where the segmentation leaves transcripts unassigned, for example in the spaces between cells.
+
+```{r , eval=FALSE, message=FALSE, results='hide'}
+p <- ggplot(gse_roi3) +
+  geom_sf(aes(geometry = cellSeg), fill = "grey95", colour = "grey60") +
+  geom_point(data = mol[mol$status == "no_cell", ],
+    aes(x = x, y = y), colour = "#E41A1C", size = 0.1, alpha = 0.3,
+    inherit.aes = FALSE) +
+  annotation_gspace_scalebar(box = TRUE, position = "topright") +
+  my_theme
+
+p
+```
+
+```{r mol_fig4.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+ggsave(filename = "./vignettes/articles/figs_dev/mol_fig4.png",
+  height=6, width=6, units="in", device="png", dpi=200, plot=p)
+```
+
+```{r mol_fig4, echo=FALSE, out.width = '90%', purl=FALSE}
+knitr::include_graphics("figs_dev/mol_fig4.png")
+```
+
+# Molecules and counts
+
+The `counts` assay of a Xenium dataset is built from its molecules: each count is the number of molecules of a gene assigned to a cell. Only molecules with a quality value of at least 20 are counted, so the same filter brings the molecules close to the counts.
+
+```{r , eval=FALSE, message=FALSE, results='hide'}
+# Molecules per cell: all, and those with quality value >= 20
+cells <- colnames(gse_roi3)
+n_all <- table(factor(mol$cell, levels = cells))
+n_q20 <- table(factor(mol$cell[mol$qv >= 20], levels = cells))
+
+# Counts per cell, from the assay
+n_counts <- colSums(assay(gse_roi3, "counts"))
+
+# Agreement of molecules and counts per cell
+summary(as.numeric(n_q20) - n_counts)
+cor(as.numeric(n_q20), n_counts)
+```
+
+```{r , eval=FALSE, message=FALSE, results='hide'}
+# Molecules (quality value >= 20) against counts, per cell
+df <- data.frame(counts = n_counts, molecules = as.numeric(n_q20))
+p <- ggplot(df, aes(counts, molecules)) +
+  geom_abline(linetype = "dashed", colour = "grey50") +
+  geom_point(alpha = 0.3, size = 0.6) +
+  labs(x = "Counts per cell (assay)",
+    y = "Molecules per cell (quality value >= 20)") +
+  theme_bw() + theme(aspect.ratio = 1)
+
+p
+```
+
+```{r mol_fig5.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+ggsave(filename = "./vignettes/articles/figs_dev/mol_fig5.png",
+  height=4.5, width=4.5, units="in", device="png", dpi=200, plot=p)
+```
+
+```{r mol_fig5, echo=FALSE, out.width = '70%', purl=FALSE}
+knitr::include_graphics("figs_dev/mol_fig5.png")
+```
+
+Cells on the dashed line have as many molecules as counts. Cells below it are at the edge of the view: part of their molecules fall just outside it, and `moleculeData()` returns only those in view. The object keeps all their molecules, so a wider view (e.g. re-normalizing with a margin, `mar`) shows them too.
+
+# Session information
+
+```{r label='Session information', eval=TRUE, echo=FALSE}
+sessionInfo()
+```
+
+# References
+

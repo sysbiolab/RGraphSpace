@@ -8,6 +8,7 @@
 #' sets a pixel budget for large \code{SpatRaster} images.
 #'
 #' @param x A \linkS4class{GraphSpace} object.
+#' @param raw For \code{gs_image()}: if \code{TRUE}, return the source image.
 #' @param value For \code{gs_image<-}: a \code{raster}, a numeric matrix, or
 #' a \code{SpatRaster} (requires the \pkg{terra} package). For
 #' \code{gs_image_maxpixels<-}: a single number of at least 1; \code{Inf}
@@ -20,7 +21,9 @@
 #' (see \code{\link{normalizeGraphSpace}}), \code{gs_image()}
 #' returns the region around the nodes, aligned with their positions.
 #' Setting a new image on an object normalized to image space denormalizes
-#' it, since its node positions derive from the previous image.
+#' it, since its node positions derive from the previous image. A new image 
+#' replacing another also resets the scale factor and the image origin set 
+#' for it (see \code{\link{gs_scale_factor}}).
 #' 
 #' For large images, \code{gs_image<-} also accepts a \code{SpatRaster},
 #' which is stored as it is, so an image read from a file stays on disk.
@@ -33,7 +36,7 @@
 #' }
 #' 
 #' \code{gs_image()} returns the canvas image when available, otherwise
-#' the source image.
+#' the source image; with \code{raw = TRUE}, the source image.
 #' 
 #' \code{gs_image_maxpixels()} limits the size of \code{SpatRaster} images:
 #' when an image is normalized or plotted, it is downsampled to about that
@@ -47,7 +50,8 @@
 #'
 #' @seealso
 #' \code{\link{normalizeGraphSpace}}, \code{\link{plotGraphSpace}},
-#' \code{\link{as_colorraster}}, \code{\link{GraphSpace-accessors}}
+#' \code{\link{as_colorraster}}, \code{\link{GraphSpace-accessors}},
+#' \code{\link{gs_image_origin}}
 #'
 #' @examples
 #' library(RGraphSpace)
@@ -82,13 +86,13 @@ NULL
 
 #' @rdname GraphSpace-image
 #' @export
-setMethod("gs_image", "GraphSpaceInterface", function(x) {
+setMethod("gs_image", "GraphSpaceInterface", function(x, raw = FALSE) {
   
   .check_outdated_gs(x, c("image", "canvas"), type = "abort")
   
-  # NOTE: returns the CANVAS (materialized window via .get_canvas),
-  # not @image. The `gs_image<-` setter writes @image -- getter/setter are
-  # intentionally asymmetric: the "image" a caller sees is the rendered canvas
+  .validate_gs_args("singleLogical", "raw", raw)
+  
+  if (raw || !.has_canvas(x)) return(.get_image(x))
   .get_canvas(x)
   
 })
@@ -98,6 +102,12 @@ setMethod("gs_image", "GraphSpaceInterface", function(x) {
 setReplaceMethod("gs_image", "GraphSpaceInterface", function(x, value) {
 
   .check_outdated_gs(x, c("image", "canvas"), type = "abort")
+  
+  had <- .has_image(x)
+  same <- identical(value, x@image)
+  
+  # NULL removes the image (e.g. one lost)
+  if (is.null(value)) value <- as.raster(matrix())
   
   # Lazy image: a terra SpatRaster is stored as-is;
   # The canvas is built from it during normalizeGraphSpace().
@@ -129,6 +139,19 @@ setReplaceMethod("gs_image", "GraphSpaceInterface", function(x, value) {
     x <- .denormalize_graph_space(x)
   }
   
+  # A new image replacing another doesn't take its placement: reset the 
+  # scale factor and the image origin, when set
+  sf <- gs_scale_factor(x)
+  o <- gs_image_origin(x)
+  if (had && !same && sf != 1) {
+    gs_scale_factor(x) <- 1
+    rlang::inform("Scale factor reset for the new image.")
+  }
+  if (had && !same && any(o != 0)) {
+    gs_image_origin(x) <- c(0, 0)
+    rlang::inform("Image origin reset for the new image.")
+  }
+  
   x
   
 })
@@ -151,4 +174,57 @@ setReplaceMethod("gs_image_maxpixels", "GraphSpaceInterface",
   x@pars$image.maxpixels <- value
   x
 })
+
+#-------------------------------------------------------------------------------
+#' @title Find nodes within the image of a GraphSpace
+#'
+#' @description
+#' \code{gs_in_image()} tells which nodes of a \linkS4class{GraphSpace} 
+#' object fall within its image, in image pixels: their coordinates, 
+#' multiplied by the scale factor, must lie within the image columns and 
+#' rows. This is what \code{\link{normalizeGraphSpace}} requires to place 
+#' nodes on the image; nodes outside it (e.g. beyond the tissue borders) can 
+#' be removed with this result.
+#'
+#' @param x A \linkS4class{GraphSpace} object with an image.
+#' @param swap.xy A single logical value; whether x coordinates are compared 
+#' with image rows, and y coordinates with image columns, as with 
+#' \code{swap.xy = TRUE} in \code{\link{normalizeGraphSpace}}.
+#'
+#' @return A logical vector, one value per node, named by node.
+#'
+#' @seealso
+#' \code{\link{gs_image}}, \code{\link{gs_scale_factor}}, 
+#' \code{\link{normalizeGraphSpace}}
+#'
+#' @examples
+#' library(RGraphSpace)
+#' 
+#' data("gs_image_toy", package = "RGraphSpace")
+#' 
+#' # Nodes within the image
+#' gs_in_image(gs_image_toy)
+#' 
+#' # Keep only nodes within the image, before normalizing
+#' gs <- gs_image_toy[gs_in_image(gs_image_toy), ]
+#' 
+#' @aliases gs_in_image
+#' @name gs_in_image
+NULL
+
+#' @rdname gs_in_image
+#' @export
+setMethod("gs_in_image", "GraphSpaceInterface", 
+  function(x, swap.xy = FALSE) {
+    .validate_gs_args("singleLogical", "swap.xy", swap.xy)
+    if (!.has_image(x)) rlang::abort("'x' has no image.")
+    # The raw image, not the canvas of gs_image(), as in normalizeGraphSpace()
+    d <- dim(.get_image(x))[1:2]
+    # Raw coordinates with the scale factor applied, i.e. in image pixels
+    xy <- gs_coords(x, raw = TRUE)
+    if (swap.xy) xy <- xy[, c("y", "x")]
+    inside <- xy[, 1] >= 1 & xy[, 1] <= d[2] & xy[, 2] >= 1 & xy[, 2] <= d[1]
+    inside[is.na(inside)] <- FALSE
+    stats::setNames(inside, rownames(xy))
+  })
 

@@ -275,10 +275,16 @@
 ################################################################################
 .validate_vatt <- function(atts) {
   if (!is.null(atts$x)) {
-    .validate_gs_args("numeric_vec", "x", atts$x)
+    p <- atts$x
+    if (!is.vector(p) || !.all_numericValues(p)){
+      rlang::abort("Node coordinates 'xy' must be numeric, without NAs.")
+    }
   }
   if (!is.null(atts$y)) {
-    .validate_gs_args("numeric_vec", "y", atts$y)
+    p <- atts$y
+    if (!is.vector(p) || !.all_numericValues(p)){
+      rlang::abort("Node coordinates 'xy' must be numeric, without NAs.")
+    }
   }
   if (!is.null(atts$name)) {
     .validate_gs_args("allCharacter", "name", atts$name)

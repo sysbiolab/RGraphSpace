@@ -311,8 +311,10 @@ setMethod("gs_edge_attr<-", "GraphSpaceInterface", function(x, name, value) {
   idx <- match(nodes$name, x@nodes$name)
   for (col in keep) nodes[[col]] <- .reindex_column(x@nodes[[col]], idx)
   
-  # Apply the scale_factor to raw coordinates
-  nodes[, c("x", "y")] <- nodes[, c("x", "y")] * gs_scale_factor(x)
+  # Apply the image origin and the scale_factor to raw coordinates
+  o <- gs_image_origin(x)
+  nodes$x <- (nodes$x - o[["x"]]) * gs_scale_factor(x)
+  nodes$y <- (nodes$y - o[["y"]]) * gs_scale_factor(x)
   
   # Rebuild @coords from scaled raw coordinates
   # Preserve raw geometries when available
@@ -338,6 +340,7 @@ setMethod("gs_edge_attr<-", "GraphSpaceInterface", function(x, name, value) {
     x@pars$is.normalized <- FALSE
     x@pars$image.space   <- FALSE
     x@canvas <- as.raster(matrix())
+    x <- .frame_reset_view(x)
     # node geometry back to raw, consistent with the raw x/y
     for (col in .gs_geometry_cols(coords)) nodes[[col]] <- coords[[col]]
   }

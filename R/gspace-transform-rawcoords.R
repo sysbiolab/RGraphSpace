@@ -29,6 +29,9 @@
     x_new <- y
     y_new <- ncol_img - x + 1
     x <- x_new; y <- y_new
+    # record: (x, y) -> (y, ncol + 1 - x)
+    gs <- .frame_compose_raw(gs, .affine3(matrix(c(0, -1, 1, 0), 2, 2),
+      c(0, ncol_img + 1)))
     # geometry: the same map, (x, y) -> (y, ncol + 1 - x)
     gs@coords <- .affine_geometry(gs@coords, 
       matrix(c(0, 1, -1, 0), 2, 2), c(0, ncol_img + 1))
@@ -44,10 +47,18 @@
 #-------------------------------------------------------------------------------
 # GRAPH-only case (no image): rotate about the coordinate extent center.
 .rotate_raw_graph <- function(gs, quarter_turns) {
+  
   piv <- .raw_pivot(gs)
   xy  <- .rotate90_xy_raw(gs@coords$x, gs@coords$y, quarter_turns, piv)
   gs  <- .set_raw_xy(gs, xy$x, xy$y)
   gs@coords <- .rotate90_coords_geometry(gs@coords, quarter_turns, piv)
+  
+  # record: one 90-deg CCW step about the pivot, per quarter turn
+  for (i in seq_len(quarter_turns)) {
+    gs <- .frame_compose_raw(gs, .affine3(matrix(c(0, 1, -1, 0), 2, 2),
+      c(piv$x + piv$y, piv$y - piv$x)))
+  }
+  
   gs
 }
 
@@ -80,8 +91,10 @@
   
   if (vertical) {
     gs <- .set_raw_xy(gs, gs@coords$x, nr - gs@coords$y + 1)
+    gs <- .frame_compose_raw(gs, .aff_axes(1, 0, -1, nr + 1))
   } else {
     gs <- .set_raw_xy(gs, nc - gs@coords$x + 1, gs@coords$y)
+    gs <- .frame_compose_raw(gs, .aff_axes(-1, nc + 1, 1, 0))
   }
   gs@image <- .flip_image(gs@image, vertical)
   # geometry: the same mirror, about the image mid-line
@@ -96,8 +109,10 @@
   piv <- .raw_pivot(gs)
   if (vertical) {
     gs <- .set_raw_xy(gs, gs@coords$x, 2 * piv$y - gs@coords$y)
+    gs <- .frame_compose_raw(gs, .aff_axes(1, 0, -1, 2 * piv$y))
   } else {
     gs <- .set_raw_xy(gs, 2 * piv$x - gs@coords$x, gs@coords$y)
+    gs <- .frame_compose_raw(gs, .aff_axes(-1, 2 * piv$x, 1, 0))
   }
   gs@coords <- .flip_coords_geometry(gs@coords, vertical, piv)
   gs
@@ -139,6 +154,11 @@
   # geometry: the same map, (x, y) -> (nrow + 1 - y, ncol + 1 - x)
   gs@coords <- .affine_geometry(gs@coords, 
     matrix(c(0, -1, -1, 0), 2, 2), c(nr + 1, nc + 1))
+  
+  # record: (x, y) -> (nrow + 1 - y, ncol + 1 - x)
+  gs <- .frame_compose_raw(gs, .affine3(matrix(c(0, -1, -1, 0), 2, 2),
+    c(nr + 1, nc + 1)))
+  
   gs
 }
 
@@ -150,6 +170,11 @@
   new_y <- piv$y + (gs@coords$x - piv$x)
   gs <- .set_raw_xy(gs, new_x, new_y)
   gs@coords <- .transpose_coords_geometry(gs@coords, piv)
+  
+  # record: swap x and y about the pivot
+  gs <- .frame_compose_raw(gs, .affine3(matrix(c(0, 1, 1, 0), 2, 2),
+    c(piv$x - piv$y, piv$y - piv$x)))
+  
   gs
 }
 
@@ -196,8 +221,9 @@
   gs@coords$x <- x
   gs@coords$y <- y
   sf <- gs_scale_factor(gs)
-  gs@graph <- igraph::set_vertex_attr(gs@graph, "x", value = x / sf)
-  gs@graph <- igraph::set_vertex_attr(gs@graph, "y", value = y / sf)
+  o <- gs_image_origin(gs)
+  gs@graph <- igraph::set_vertex_attr(gs@graph, "x", value = x / sf + o[["x"]])
+  gs@graph <- igraph::set_vertex_attr(gs@graph, "y", value = y / sf + o[["y"]])
   gs
 }
 
@@ -205,6 +231,7 @@
 # Drop derived/normalized state so the next normalizeGraphSpace() rebuilds
 # @nodes from the transformed raw sources.
 .denormalize_after_raw <- function(gs) {
+  
   gs@pars$is.normalized <- FALSE
   gs@pars$image.space   <- FALSE
   gs@canvas <- as.raster(matrix())
@@ -212,6 +239,10 @@
   for (col in .gs_geometry_cols(gs@coords)) {
     gs@nodes[[col]] <- gs@coords[[col]]
   }
+  
+  # reset the frame record: back to raw coordinates
+  gs <- .frame_reset_view(gs)
+  
   gs
 }
 
@@ -241,16 +272,12 @@
 }
 
 #-------------------------------------------------------------------------------
-# Apply to every geometry column of 'df' (@coords or @nodes) the affine map 
-# p -> p %*% M + b (row vectors), the map their node coordinates follow. 
-# Uses the fast affine helper, which applies (p - center) %*% M + center: 
-# the linear part about the origin, then the translation by b as two half 
-# turns, about the origin and about b/2 (p -> -p -> p + b)
+# Apply to every geometry column of 'df' (@coords or @nodes) the affine map
+# p -> p %*% M + b (row vectors), the map their node coordinates follow, 
+# in one pass
 .affine_geometry <- function(df, M, b) {
   for (col in .gs_geometry_cols(df)) {
-    g <- .fast_affine_sfc(df[[col]], M, c(0, 0))
-    g <- .fast_affine_sfc(g, -diag(2), c(0, 0))
-    df[[col]] <- .fast_affine_sfc(g, -diag(2), b / 2)
+    df[[col]] <- .fast_affine_sfc(df[[col]], M, c(0, 0), b)
   }
   df
 }

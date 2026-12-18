@@ -28,7 +28,7 @@ knitr::opts_chunk$set(
 
 ```{r Check required version, eval=TRUE, message=FALSE}
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.9"){
+if (packageVersion("RGraphSpace") < "1.5.9.9000"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -159,13 +159,8 @@ gs
 
 Observe that the nodes (open circles) are precisely aligned with the pixels (dark squares) to which they were mapped. In this plot, nodes remain proportional to the viewport regardless of the final output resolution. This behavior is especially critical when the network elements represent image features at specific positions and must stay anchored to those features, avoiding overlap with adjacent, unrelated areas.
 
-```{r Mapping-images-3, eval=TRUE, message=FALSE}
+```{r , eval=TRUE, message=FALSE}
 # Render the graph with the raster as background
-plotGraphSpace(gs, add.image = TRUE)
-```
-
-```{r Mapping-images-4, eval=TRUE, message=FALSE}
-# Alternatively, passing to the underlying geoms
 ggplot(gs) +
   annotation_gspace_image(gs) +
   geom_nodespace() +

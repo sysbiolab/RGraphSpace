@@ -18,6 +18,7 @@
 <url><loc>https://sysbiolab.github.io/RGraphSpace/articles/install.html</loc></url>
 <url><loc>https://sysbiolab.github.io/RGraphSpace/articles/interactive.html</loc></url>
 <url><loc>https://sysbiolab.github.io/RGraphSpace/articles/mapping-images.html</loc></url>
+<url><loc>https://sysbiolab.github.io/RGraphSpace/articles/molecules-in-cells.html</loc></url>
 <url><loc>https://sysbiolab.github.io/RGraphSpace/articles/nested-geometries.html</loc></url>
 <url><loc>https://sysbiolab.github.io/RGraphSpace/articles/physical-scales.html</loc></url>
 <url><loc>https://sysbiolab.github.io/RGraphSpace/articles/scales-and-offsets.html</loc></url>
@@ -71,9 +72,14 @@
 <url><loc>https://sysbiolab.github.io/RGraphSpace/reference/gs_add_nodes.html</loc></url>
 <url><loc>https://sysbiolab.github.io/RGraphSpace/reference/gs_after_trim.html</loc></url>
 <url><loc>https://sysbiolab.github.io/RGraphSpace/reference/gs_compute.html</loc></url>
+<url><loc>https://sysbiolab.github.io/RGraphSpace/reference/gs_consolidate.html</loc></url>
 <url><loc>https://sysbiolab.github.io/RGraphSpace/reference/gs_distances.html</loc></url>
+<url><loc>https://sysbiolab.github.io/RGraphSpace/reference/gs_frame.html</loc></url>
+<url><loc>https://sysbiolab.github.io/RGraphSpace/reference/gs_frame_map.html</loc></url>
 <url><loc>https://sysbiolab.github.io/RGraphSpace/reference/gs_image_toy.html</loc></url>
+<url><loc>https://sysbiolab.github.io/RGraphSpace/reference/gs_in_image.html</loc></url>
 <url><loc>https://sysbiolab.github.io/RGraphSpace/reference/gs_node_data.html</loc></url>
+<url><loc>https://sysbiolab.github.io/RGraphSpace/reference/gs_on_disk.html</loc></url>
 <url><loc>https://sysbiolab.github.io/RGraphSpace/reference/gs_set_edges.html</loc></url>
 <url><loc>https://sysbiolab.github.io/RGraphSpace/reference/gs_subset.html</loc></url>
 <url><loc>https://sysbiolab.github.io/RGraphSpace/reference/gtoys.html</loc></url>
@@ -82,6 +88,7 @@
 <url><loc>https://sysbiolab.github.io/RGraphSpace/reference/normalizeGraphSpace-methods.html</loc></url>
 <url><loc>https://sysbiolab.github.io/RGraphSpace/reference/plot.GraphSpaceInterface.html</loc></url>
 <url><loc>https://sysbiolab.github.io/RGraphSpace/reference/plotGraphSpace-methods.html</loc></url>
+<url><loc>https://sysbiolab.github.io/RGraphSpace/reference/saveGraphSpace.html</loc></url>
 <url><loc>https://sysbiolab.github.io/RGraphSpace/reference/sfshape_ngons.html</loc></url>
 <url><loc>https://sysbiolab.github.io/RGraphSpace/reference/sfshape_stars.html</loc></url>
 <url><loc>https://sysbiolab.github.io/RGraphSpace/reference/summary-GraphSpaceInterface-method.html</loc></url>

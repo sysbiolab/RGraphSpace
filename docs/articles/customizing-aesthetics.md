@@ -2,12 +2,12 @@
 
 \
 
-**Package**: RGraphSpace 1.5.9
+**Package**: RGraphSpace 1.5.9.9000
 
 ``` r
 
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.9"){
+if (packageVersion("RGraphSpace") < "1.5.9.9000"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -98,7 +98,7 @@ gs <- GraphSpace(gtoy2)
 
 gs
 #> A GraphSpace-class object for:
-#> IGRAPH fd125d8 UN-- 90 329 -- 
+#> IGRAPH 110e94b UN-- 90 329 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize (v/n),
 #> | nodeFillColor (v/c), module (v/n), node_group (v/c), node_var (v/n),
 #> | arrowType (e/c), edge_var (e/n)
@@ -218,7 +218,8 @@ ggplot(data = gs) +
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #> [1] ggnewscale_0.5.2  igraph_2.3.4      RGraphSpace_1.5.9 ggplot2_4.0.5    
+    #> [1] ggnewscale_0.5.2       igraph_2.3.4           RGraphSpace_1.5.9.9000
+    #> [4] ggplot2_4.0.5         
     #> 
     #> loaded via a namespace (and not attached):
     #>  [1] sass_0.5.0         generics_0.1.4     tidyr_1.3.2        class_7.3-24      
@@ -229,12 +230,12 @@ ggplot(data = gs) +
     #> [21] textshaping_1.1.0  jquerylib_0.1.4    cli_3.6.6          rlang_1.3.0       
     #> [25] units_1.0-1        tidygraph_1.3.1    withr_3.0.3        cachem_1.1.0      
     #> [29] yaml_2.3.12        otel_0.3.0         ggbeeswarm_0.7.3   tools_4.6.2       
-    #> [33] dplyr_1.2.1        vctrs_0.7.3        R6_2.6.1           proxy_0.4-29      
+    #> [33] dplyr_1.2.1        vctrs_0.7.4        R6_2.6.1           proxy_0.4-29      
     #> [37] classInt_0.4-11    lifecycle_1.0.5    fs_2.1.0           htmlwidgets_1.6.4 
-    #> [41] vipor_0.4.7        ragg_1.5.2         pkgconfig_2.0.3    beeswarm_0.4.0    
+    #> [41] vipor_0.4.7        ragg_1.6.0         pkgconfig_2.0.3    beeswarm_0.4.0    
     #> [45] desc_1.4.3         pkgdown_2.2.1      pillar_1.11.1      bslib_0.12.0      
     #> [49] gtable_0.3.6       Rcpp_1.1.2         glue_1.8.1         sf_1.1-4          
-    #> [53] systemfonts_1.3.5  xfun_0.63          tibble_3.3.1       tidyselect_1.2.1  
+    #> [53] systemfonts_1.3.6  xfun_0.63          tibble_3.3.1       tidyselect_1.2.1  
     #> [57] rstudioapi_0.19.0  knitr_1.52         dichromat_2.0-1    farver_2.1.2      
     #> [61] htmltools_0.5.9    labeling_0.4.3     rmarkdown_2.32     compiler_4.6.2    
     #> [65] S7_1.0.1

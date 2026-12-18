@@ -1,6 +1,6 @@
 # Downstream Analysis of a Spatial Region of Interest
 
-**Packages**: RGraphSpace 1.5.9; RGraphSpaceExperiment 0.1.3\
+**Packages**: RGraphSpace 1.5.9.9000; RGraphSpaceExperiment 0.1.4\
 
 ## Overview
 
@@ -50,14 +50,14 @@ are installed.
 ``` r
 
 # Check versions
-if (packageVersion("RGraphSpace") < "1.5.9"){
+if (packageVersion("RGraphSpace") < "1.5.9.9000"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
 if (!requireNamespace("RGraphSpaceExperiment", quietly = TRUE)){
   remotes::install_github("sysbiolab/RGraphSpaceExperiment")
 }
-if (packageVersion("RGraphSpaceExperiment") < "0.1.2"){
+if (packageVersion("RGraphSpaceExperiment") < "0.1.4"){
   message("Need to update 'RGraphSpaceExperiment' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpaceExperiment")
 }
@@ -88,38 +88,38 @@ assays, cell data, outlines, tissue image and coordinates, all aligned.
 
 # Download the demonstration data
 url <- paste0("https://github.com/sysbiolab/RGraphSpace-data/releases/download/",
-  "v1/gs_spatial_roi2.RData")
-f <- tempfile(fileext = ".RData")
+  "v2/gse_roi2.rds")
+f <- tempfile(fileext = ".rds")
 download.file(url, f, mode = "wb")
 
 # Load 'gse_roi2'
-load(f)
+gse_roi2 <- readGraphSpace(f)
 ```
 
 ``` r
 
 gse_roi2
 #> class: GraphSpaceExperiment 
-#> dim: 18132 8771 
+#> dim: 18132 8753 
 #> metadata(6): resouces spatialList ... scalefactors PCA
 #> assays(2): counts logcounts
 #> rownames(18132): SAMD11 NOC2L ... MT-ND6 MT-CYB
 #> rowData names(3): ID Symbol Type
-#> colnames(8771): cellid_000004100-1 cellid_000004316-1 ... cellid_000106479-1
+#> colnames(8753): cellid_000004100-1 cellid_000004316-1 ... cellid_000106479-1
 #> colData names(5): map sample_id celltype celltype_detailed clusters
 #> reducedDimNames(2): PCA UMAP
 #> mainExpName: NULL
 #> altExpNames(0):
-#> + graph: 8771 nodes, 0 edges
+#> + graph: 8753 nodes, 0 edges, undirected
 #> + node attributes(4): x y nodeLabel nodeSize
 #> + geometries(1): cellseg
 #> + feature source: counts
 #> + node spatial boundaries: normalized to image space
-#> | x: [4511, 4807] -> [0, 1] (cols)
-#> | y: [315, 611] -> [0, 1] (rows)
+#> | x: [38, 333] -> [0, 1] (cols)
+#> | y: [38, 333] -> [0, 1] (rows)
 #> + image spatial boundaries: cropped to graph space
-#> | x: [1, 6000] -> [1, 297] (cols)
-#> | y: [1, 3886] -> [1, 297] (rows)
+#> | x: [1, 370] -> [1, 296] (cols)
+#> | y: [1, 370] -> [1, 296] (rows)
 #> + scale factor: 0.07973
 #> + coordinate unit: 0.2737 um
 ```
@@ -136,7 +136,7 @@ in an area enriched in tumor cells.
 # Size of the ROI (width and height), in millimeters
 gs_coords_extent(gse_roi2, unit = "mm")
 #>    width   height
-#> 1.019503 1.019503
+#>  1.01607 1.01607
 ```
 
 We first plot the cells, each outline filled by its annotated cell type.
@@ -481,17 +481,17 @@ gs_set_edges(gse_roi2, directed = TRUE,
 
 # The graph now holds the signals as directed, weighted edges
 gs_graph(gse_roi2)
-#> IGRAPH 9ed5e21 DNW- 8771 2168 -- 
+#> IGRAPH 9ed5e21 DNW- 8736 2162 -- 
 #> + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize
 #> | (v/n), arrowType (e/c), weight (e/n), sender_type (e/x),
 #> | receiver_type (e/x)
-#> + edges from dbc9510 (vertex names):
-#>  [1] cellid_000006823-1->cellid_000007979-1
-#>  [2] cellid_000006823-1->cellid_000047132-1
-#>  [3] cellid_000006823-1->cellid_000048513-1
-#>  [4] cellid_000006823-1->cellid_000049922-1
-#>  [5] cellid_000006823-1->cellid_000049976-1
-#>  [6] cellid_000006823-1->cellid_000054938-1
+#> + edges from de612e4 (vertex names):
+#> [1] cellid_000007137-1->cellid_000048212-1
+#> [2] cellid_000007137-1->cellid_000052835-1
+#> [3] cellid_000007137-1->cellid_000054012-1
+#> [4] cellid_000007137-1->cellid_000055027-1
+#> [5] cellid_000007781-1->cellid_000007781-1
+#> [6] cellid_000007781-1->cellid_000050042-1
 #> + ... omitted several edges
 ```
 
@@ -819,14 +819,15 @@ comes mostly from one side.
 
 ### How far the signal reaches
 
-Within the signaling range, *COMMOT* weighs each transfer by distance:
-the signal decays exponentially, over a length of about a tenth of the
-range (here, about 25 µm). We check this on the cell-to-cell signals,
-with distances in micrometers.
+Within the signaling range, *COMMOT* weighs each transfer by distance,
+so signals between distant cells are weaker. We measure how fast the
+signal falls with distance on the cell-to-cell signals, with distances
+in micrometers.
 
 ``` r
 
-# Signals sent from cell to cell for the pathway: senders (rows) to receivers (columns)
+# Signals sent from cell to cell for the pathway:
+# senders (rows) to receivers (columns)
 P <- colPair(gse_roi2, pathway, asSparse = TRUE)
 
 # One row per signal: sender (i), receiver (j) and signal (x)
@@ -836,10 +837,15 @@ sig <- Matrix::summary(P)
 xy_um <- gs_coords(gse_roi2, unit = "um")
 sig$distance <- sqrt(rowSums((xy_um[sig$j, ] - xy_um[sig$i, ])^2))
 
-# Decay length: distance over which the signal falls by a factor e (~2.7)
+# Decay length: distance over which the signal falls by a factor of e (~2.7)
 fit <- lm(log(x) ~ distance, data = sig)
--1 / coef(fit)[["distance"]]
-#> [1] 27.77096
+lambda <- -1 / coef(fit)[["distance"]]
+lambda
+#> [1] 33.99241
+
+# The factor over one decay length
+exp(-coef(fit)[["distance"]] * lambda)
+#> [1] 2.718282
 ```
 
 ``` r
@@ -860,10 +866,10 @@ p
 
 ![](figs_dev/gs_roi10.png)
 
-The signal falls about threefold every 28 µm, close to the expected 25
-µm, so most of it reaches cells within about 50 µm, well inside the 250
-µm range. The arrows in the previous sections therefore mostly reflect
-nearby receivers and senders.
+The signal falls by a factor of *e* (about 2.7) every 34 µm, so most of
+it reaches cells within about 70 µm, well inside the 250 µm range. The
+arrows in the previous sections therefore mostly reflect nearby
+receivers and senders.
 
 ## Session information
 
@@ -900,17 +906,17 @@ nearby receivers and senders.
     #> [13] IRanges_2.48.0              S4Vectors_0.52.1           
     #> [15] BiocGenerics_0.60.1         generics_0.1.4             
     #> [17] MatrixGenerics_1.26.0       matrixStats_1.5.0          
-    #> [19] RGraphSpaceExperiment_0.1.3 RGraphSpace_1.5.9          
-    #> [21] ggplot2_4.0.5              
+    #> [19] RGraphSpaceExperiment_0.1.4 terra_1.9-60               
+    #> [21] RGraphSpace_1.5.9.9000      ggplot2_4.0.5              
     #> 
     #> loaded via a namespace (and not attached):
     #>   [1] RColorBrewer_1.1-3    rstudioapi_0.19.0     jsonlite_2.0.0       
     #>   [4] shape_1.4.6.1         magrittr_2.0.5        ggbeeswarm_0.7.3     
     #>   [7] magick_2.9.1          farver_2.1.2          rmarkdown_2.32       
-    #>  [10] GlobalOptions_0.1.4   fs_2.1.0              ragg_1.5.2           
-    #>  [13] vctrs_0.7.3           memoise_2.0.1         htmltools_0.5.9      
+    #>  [10] GlobalOptions_0.1.4   fs_2.1.0              ragg_1.6.0           
+    #>  [13] vctrs_0.7.4           memoise_2.0.1         htmltools_0.5.9      
     #>  [16] S4Arrays_1.14.0       forcats_1.0.1         BiocNeighbors_2.8.0  
-    #>  [19] SparseArray_1.13.5    sass_0.5.0            KernSmooth_2.23-27   
+    #>  [19] SparseArray_1.14.0    sass_0.5.0            KernSmooth_2.23-27   
     #>  [22] bslib_0.12.0          htmlwidgets_1.6.4     desc_1.4.3           
     #>  [25] fontawesome_0.5.3     plyr_1.8.9            cachem_1.1.0         
     #>  [28] igraph_2.3.4          lifecycle_1.0.5       iterators_1.0.14     
@@ -936,7 +942,7 @@ nearby receivers and senders.
     #>  [88] gridExtra_2.3.1       xfun_0.63             graphlayouts_1.3.0   
     #>  [91] stringi_1.8.9         ggfun_0.2.2           yaml_2.3.12          
     #>  [94] evaluate_1.0.5        codetools_0.2-20      ggraph_2.2.2         
-    #>  [97] tibble_3.3.1          cli_3.6.6             systemfonts_1.3.5    
+    #>  [97] tibble_3.3.1          cli_3.6.6             systemfonts_1.3.6    
     #> [100] jquerylib_0.1.4       dichromat_2.0-1       Rcpp_1.1.2           
     #> [103] png_0.1-9             ggrastr_1.0.3         parallel_4.6.2       
     #> [106] pkgdown_2.2.1         ggh4x_0.3.1           viridisLite_0.4.3    

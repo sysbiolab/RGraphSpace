@@ -49,14 +49,14 @@ This vignette assumes familiarity with [*SpatialExperiment*](https://www.biocond
 
 ```{r Check required versions, eval=TRUE, message=FALSE}
 # Check versions
-if (packageVersion("RGraphSpace") < "1.5.9"){
+if (packageVersion("RGraphSpace") < "1.5.9.9000"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
 if (!requireNamespace("RGraphSpaceExperiment", quietly = TRUE)){
   remotes::install_github("sysbiolab/RGraphSpaceExperiment")
 }
-if (packageVersion("RGraphSpaceExperiment") < "0.1.2"){
+if (packageVersion("RGraphSpaceExperiment") < "0.1.4"){
   message("Need to update 'RGraphSpaceExperiment' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpaceExperiment")
 }
@@ -98,15 +98,22 @@ We load the dataset with `readXenium()`, importing both the cell and nucleus seg
 localdir <- "path/to/data/directory"
 
 # Load data from 'localdir'
-sfe <- readXenium(localdir, 
-  segmentations = c("cell", "nucleus"), 
-  flip = "none")
+sfe <- readXenium(localdir, flip = "none")
 
 # Assign unique symbols to rownames
 rownames(sfe) <-  make.unique(rowData(sfe)$Symbol)
 ```
 
-The Xenium image is a four-channel fluorescence stack, where each channel captures a different aspect of tissue morphology: DAPI (nuclei), membrane markers (cell boundaries), 18S rRNA (cytoplasm), and αSMA/Vimentin (stroma). To use it as a spatial background, we load the stack as a *SpatRaster* object, which lets us combine channels into a false-color RGB image.
+# Creating a *GraphSpaceExperiment* object
+
+Create a `GraphSpaceExperiment` from the `SpatialFeatureExperiment`. The object keeps the Bioconductor data (assays, `colData()`) and adds the spatial graph used by *RGraphSpace*: each cell becomes a node, and the cell and nucleus outlines become part of the graph. The tissue image and the molecules are also added from the Xenium output folder, and are kept on disk.
+
+```{r , eval=FALSE, message=FALSE, results='hide'}
+# Create a GraphSpaceExperiment from the SpatialFeatureExperiment
+gse <- GraphSpaceExperiment(sfe, image_level = 4)
+```
+
+The Xenium image is a four-channel fluorescence stack, where each channel captures a different aspect of tissue morphology: DAPI (nuclei), membrane markers (cell boundaries), 18S rRNA (cytoplasm), and αSMA/Vimentin (stroma). It is stored as an OME-TIFF pyramid, with the same image at several resolutions. `GraphSpaceExperiment()` reads one level of it (`image_level`) and keeps it on disk as a *SpatRaster* object, which lets us combine channels into a false-color RGB image.
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # Xenium 'morphology_focus' is a 4-channel fluorescence image:
@@ -130,16 +137,26 @@ RBioFormats::read.metadata(imgSource(bfi))
 #> 1      4   3924  4278  4     1     1     4 
 #> ...
 
-# Extract one pyramid level and write it to disk at 4L
-# (we used 2L resolution for the plots in this tutorial)
-sri <- toSpatRasterImage(bfi, resolution = 4L)
+# Data kept on disk, read when needed: the image, molecules and assays
+gs_on_disk(gse)
+#>  image   molecules    assays
+#>   TRUE        TRUE      TRUE 
 
-# Read the extracted level as a SpatRaster, keeping the raster 
-# data on disk until accessed
-r_spat <- terra::rast(imgSource(sri))
+# The level read by GraphSpaceExperiment(): a SpatRaster on disk
+r_spat <- gs_image(gse, raw = TRUE)
+r_spat
+#> class       : SpatRaster
+#> size        : 4278, 3924, 4  (nrow, ncol, nlyr)
+#> resolution  : 1.7, 1.7  (x, y)
+#> extent      : 0, 6670.8, 0, 7272.6  (xmin, xmax, ymin, ymax)
+#> coord. ref. : 
+#> source      : morphology_focus_0000_res4.tiff
+#> names       : lyr.1, lyr.2, lyr.3, lyr.4
+#> min values  :     0,     0,     0,     0
+#> max values  :  5264, 10819, 10745,  9458
 
-# Quick visual check, rotated 90° clockwise. 
-# We down-sample BEFORE rotating: Transforming the full-resolution 
+# Quick visual check, rotated 90° clockwise.
+# We down-sample BEFORE rotating: transforming the full-resolution 
 # raster can cause a crash or memory overflow.
 r_small <- terra::spatSample(r_spat, size = 4e5, 
   method = "regular", as.raster = TRUE)
@@ -163,48 +180,30 @@ For this RGB image we set the fluorescence channels to show 'cytoplasm' in red, 
 knitr::include_graphics("figs_dev/spe2_main.png")
 ```
 
-# Creating a *GraphSpaceExperiment* object
+## Scale factor
 
-Create a `GraphSpaceExperiment` from the `SpatialFeatureExperiment`. The object keeps the Bioconductor data (assays, `colData()`) and adds the spatial graph used by *RGraphSpace*: each cell becomes a node, and the cell and nucleus outlines become part of the graph. The tissue image of a `SpatialFeatureExperiment` is not imported, so it is attached next.
-
-```{r , eval=FALSE, message=FALSE, results='hide'}
-# Create a GraphSpaceExperiment from the SpatialFeatureExperiment
-gse <- GraphSpaceExperiment(sfe)
-```
-
-## Attach tissue image
+Unlike datasets with pre-aligned image and coordinates, the tissue image of this Xenium dataset comes in pixels at several resolutions (the pyramid levels shown above), while the node coordinates are in micrometers. `GraphSpaceExperiment()` sets the scale factor from the extracted level: the image keeps its physical extent, so the size of a pixel in micrometers is known; two alternative derivations are shown in [other scale factor options](#supp-scale-factor).
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
-# Add tissue image
-gs_image(gse) <- r_spat
-```
-
-## Set the scale factor
-
-Unlike datasets with pre-aligned image and coordinates, the tissue image of this Xenium dataset comes in pixels at several resolutions (the pyramid levels shown above), so the node coordinates, in micrometers, must be rescaled to the extracted level.
-
-The extracted image keeps its physical extent, so *terra* reports the size of a pixel in micrometers; two alternative derivations are shown in [other scale factor options](#supp-scale-factor).
-
-```{r , eval=FALSE, message=FALSE, results='hide'}
-# Micrometers per image pixel, from the image resolution
-um_per_px <- terra::xres(r_spat)
-
-# Image pixels per coordinate unit (coordinates are in micrometers)
-px_per_um <- 1 / um_per_px
-px_per_um
+# Scale factor: image pixels per coordinate unit (micrometers), 
+# set by GraphSpaceExperiment() from the image resolution
+gs_scale_factor(gse)
 #> [1] 0.5882353
 
-# Scale factor: image pixels per coordinate unit
-gs_scale_factor(gse) <- px_per_um
+# The same, from the pixel size in micrometers
+1 / terra::xres(r_spat)
+#> [1] 0.5882353
 ```
 
-## Set the physical unit
+## Physical unit
 
-Optionally, set the physical unit, used to draw scale bars. Xenium coordinates are already provided in micrometers ([Xenium output documentation](https://www.10xgenomics.com/support/software/xenium-onboard-analysis/1.9/analysis/outputs/xoa-output-understanding-outputs){target="_blank" rel="noopener"}).
+The physical unit refers to the raw coordinates. Xenium coordinates are already provided in micrometers ([Xenium output documentation](https://www.10xgenomics.com/support/software/xenium-onboard-analysis/1.9/analysis/outputs/xoa-output-understanding-outputs){target="_blank" rel="noopener"}). The unit is kept through normalization, cropping and other transformations, and scale bars follow them.
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # For this dataset, one coordinate unit is one micrometer
-gs_coords_unit(gse) <- c(um = 1)
+gs_coords_unit(gse)
+#> um 
+#>  1 
 ```
 
 See [defining coordinate units](physical-scales.html#defining-coordinate-units) for the general rule.
@@ -226,7 +225,8 @@ gse
 #> reducedDimNames(0):
 #> mainExpName: NULL
 #> altExpNames(0):
-#> + graph: 340837 nodes, 0 edges
+#> molecules: on disk (transcripts.parquet)
+#> + graph: 340837 nodes, 0 edges, undirected
 #> + node attributes(4): x y nodeLabel nodeSize
 #> + geometries(2): cellSeg nucSeg
 #> + feature source: counts
@@ -236,6 +236,7 @@ gse
 #> + image spatial boundaries: raw image
 #> | x: [1, 3924] (cols)
 #> | y: [1, 4278] (rows)
+#> + image origin: (-0.85, -0.85)
 #> + scale factor: 0.5882
 #> + coordinate unit: 1 um
 ```
@@ -255,10 +256,10 @@ gse <- rotateGraphSpace(gse, clockwise = TRUE)
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # Inspect the data range
-# log2(range(gs_fdata(gse)) + 1)
+# log2(range(counts(gse)) + 1)
 
 # Set color palette and data range for use across plots
-cpal <- hcl.colors(100, palette = "Spectral", rev = T)
+cpal <- hcl.colors(100, palette = "Spectral", rev = TRUE)
 data_range <- c(0, 7)
 
 # Set a reusable theme
@@ -288,8 +289,8 @@ p
 ```
 
 ```{r spe2_seg1.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
-# ggsave(filename = "./vignettes/articles/figs_dev/spe2_seg1.png",
-#   height=5, width=5, units="in", device="png", dpi=200, plot=p)
+ggsave(filename = "./vignettes/articles/figs_dev/spe2_seg1.png",
+  height=7, width=7, units="in", device="png", dpi=200, plot=p)
 ```
 
 ```{r spe_seg2, echo=FALSE, out.width = '90%', purl=FALSE}
@@ -301,7 +302,7 @@ As we crop into smaller regions, *RGraphSpace* re-renders the viewed window into
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 # Current pixel budget for the display canvas (adjustable if needed)
 gs_image_maxpixels(gse)
-#> 4e+06
+#> [1] 4e+06
 
 # Crop to the marked region and re-normalize coordinates to the new space
 gse_crop1 <- cropGraphSpace(gse, 
@@ -335,8 +336,8 @@ p
 ```
 
 ```{r spe2_seg2.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
-# ggsave(filename = "./vignettes/articles/figs_dev/spe2_seg2.png",
-#   height=5, width=5, units="in", device="png", dpi=150, plot=p)
+ggsave(filename = "./vignettes/articles/figs_dev/spe2_seg2.png",
+  height=7, width=7, units="in", device="png", dpi=150, plot=p)
 ```
 
 ```{r spe2_seg2, echo=FALSE, out.width = '90%', purl=FALSE}
@@ -361,7 +362,7 @@ At this resolution, the real cell segmentation boundaries can be drawn side-by-s
 ```{r , eval=FALSE, message=FALSE, results='hide'}
 p1 <- ggplot(gse_crop2) + 
   annotation_gspace_image(gse_crop2, rgb_channels = c(3, 2, 1)) + 
-    annotation_gspace_scalebar(box = TRUE, 
+  annotation_gspace_scalebar(box = TRUE, 
     position = "topright") + my_theme
 
 p2 <- ggplot(gse_crop2) + 
@@ -382,7 +383,7 @@ p1 + p2
 
 ```{r spe2_seg3.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
 # ggsave(filename = "./vignettes/articles/figs_dev/spe2_seg3.png",
-#   height=5.4, width=10, units="in", device="png", dpi=200, plot=p1 + p2)
+#   height=6, width=12, units="in", device="png", dpi=200, plot=p1 + p2)
 ```
 
 ```{r spe2_seg3, echo=FALSE, out.width = '100%', purl=FALSE}
@@ -390,10 +391,17 @@ knitr::include_graphics("figs_dev/spe2_seg3.png")
 ```
 
 ```{r , eval=FALSE, message=FALSE, results='hide'}
-# Crop to the smaller region and re-normalize coordinates
+# Crop to the region marked in red and re-normalize coordinates
 gse_crop3 <- cropGraphSpace(gse_crop2, 
   xmin = 0.2, xmax = 0.7, 
   ymin = 0.2, ymax = 0.7)
+
+# Increase image resolution by reading
+# another level of the OME-TIFF pyramid
+gse_crop3 <- switchImageLevel(gse_crop3, level = 1)
+#> Reading pyramid level 1 (2166 x 2165 pixels, 4 channel(s))...
+
+# Re-normalize
 gse_crop3 <- normalizeGraphSpace(gse_crop3, 
   mar = 0, norm.geometry = TRUE)
 gse_crop3 <- rotateGraphSpace(gse_crop3, 
@@ -421,11 +429,11 @@ p1 + p2
 ```
 
 ```{r spe2_seg4.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
-# ggsave(filename = "./vignettes/articles/cards/segmentation3.png",
-#   height=3.5, width=3.5, units="in", device="png", dpi=200, plot=p2)
-# #---
-# ggsave(filename = "./vignettes/articles/figs_dev/spe2_seg4.png",
-#   height=5.5, width=10, units="in", device="png", dpi=200, plot=p1 + p2)
+ggsave(filename = "./vignettes/articles/cards/segmentation3.png",
+  height=3.5, width=3.5, units="in", device="png", dpi=200, plot=p2)
+#---
+ggsave(filename = "./vignettes/articles/figs_dev/spe2_seg4.png",
+  height=5.5, width=10, units="in", device="png", dpi=200, plot=p1 + p2)
 ```
 
 ```{r spe_seg4, echo=FALSE, out.width = '100%', purl=FALSE}
@@ -472,8 +480,8 @@ p
 ```
 
 ```{r spe2_seg5.png, eval=FALSE, message=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
-# ggsave(filename = "./vignettes/articles/figs_dev/spe2_seg5.png",
-#   height=5, width=5, units="in", device="png", dpi=150, plot=p)
+ggsave(filename = "./vignettes/articles/figs_dev/spe2_seg5.png",
+  height=5, width=5, units="in", device="png", dpi=150, plot=p)
 ```
 
 ```{r spe_seg5, echo=FALSE, out.width = '100%', purl=FALSE}
@@ -482,9 +490,38 @@ knitr::include_graphics("figs_dev/spe2_seg5.png")
 
 This deliberately naive example illustrates one possible approach to downstream graph manipulation. The edges have no biological meaning and are included solely to demonstrate how a graph can be modified at this later stage of the pipeline (see [*GraphSpace accessors*](graphspace-accessors.html) for an overview of the available graph transformations). For edges with a biological meaning, inferred from cell-cell communication, see [*spatial-roi-analysis*](spatial-roi-analysis.html).
 
+# Save the region of interest
+
+A cropped object still reads its image, molecules and assays from the files of the full dataset. `gs_consolidate()` brings what the region needs into memory, so a saved file no longer depends on those files. It is then saved with `saveGraphSpace()` for downstream analysis and loaded with `readGraphSpace()`.
+
+```{r, eval=FALSE}
+gs_on_disk(gse_crop3)
+#>  image   molecules    assays
+#>  FALSE        TRUE     TRUE
+
+# Make the region of interest independent of files on disk
+gse_roi3 <- gs_consolidate(gse_crop3)
+
+gs_on_disk(gse_roi3)
+#>  image   molecules    assays
+#>  FALSE       FALSE     FALSE
+
+# Save the region of interest
+saveGraphSpace(gse_roi3, file = "gse_roi3.rds")
+
+# Read it back, e.g. in another session
+gse_roi3 <- readGraphSpace("gse_roi3.rds")
+```
+
+```{r save-roi-data, eval=FALSE, echo=FALSE, include=FALSE, purl=FALSE}
+saveGraphSpace(gse_roi3, file = "../gse_roi3.rds")
+```
+
+Continued in [*working with molecules inside cells*](molecules-in-cells.html).
+
 # Other scale factor options {#supp-scale-factor}
 
-The scale factor used in [set the scale factor](#set-the-scale-factor) can also be derived in two other ways, which give the same value.
+The scale factor (see [scale factor](#scale-factor)) can also be derived in two other ways, which give the same value.
 
 **From the Xenium manifest**: the `experiment.xenium` file records the pixel size of the full-resolution image; each pyramid level halves the resolution, doubling the pixel size.
 
@@ -496,7 +533,7 @@ xe_manifest <- jsonlite::fromJSON(file.path(localdir, "experiment.xenium"))
 xe_manifest$pixel_size
 #> [1] 0.2125
 
-# Set the pyramid level used in toSpatRasterImage()
+# Set the pyramid level read by GraphSpaceExperiment()
 level <- 4
 
 # Pixel size at that level, in micrometers

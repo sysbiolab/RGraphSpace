@@ -14,6 +14,9 @@
 - [`updateGraphSpace(`*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/updateGraphSpace.md)
   [`updateGraphSpace(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/updateGraphSpace.md)
   : Update a GraphSpace object
+- [`saveGraphSpace(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/saveGraphSpace.md)
+  [`readGraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/saveGraphSpace.md)
+  : Save and read a GraphSpace
 - [`summary(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/summary-GraphSpaceInterface-method.md)
   : Summarise a GraphSpace object
 
@@ -66,6 +69,12 @@
   [`gs_image_maxpixels(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-image.md)
   [`` `gs_image_maxpixels<-`( ``*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-image.md)
   : Get or set the image of a GraphSpace object
+- [`gs_consolidate(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/gs_consolidate.md)
+  : Consolidate a GraphSpace on the view it shows
+- [`gs_in_image(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/gs_in_image.md)
+  : Find nodes within the image of a GraphSpace
+- [`gs_on_disk(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/gs_on_disk.md)
+  : Find the data of a GraphSpace held on disk
 
 ## Payload and geometry accessors
 
@@ -81,7 +90,7 @@
 - [`` `[`( ``*`<GraphSpace>`*`,`*`<ANY>`*`,`*`<ANY>`*`,`*`<ANY>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-subscript.md)
   : Subscript operator for GraphSpace objects
 - [`` `[[`( ``*`<GraphSpace>`*`,`*`<ANY>`*`,`*`<ANY>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
-  [`` `[[<-`( ``*`<GraphSpace>`*`,`*`<ANY>`*`,`*`<ANY>`*`,`*`<ANY>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
+  [`` `[[<-`( ``*`<GraphSpace>`*`,`*`<ANY>`*`,`*`<ANY>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
   [`` `$`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
   [`` `$<-`( ``*`<GraphSpace>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-extraction.md)
   : Extraction operators for node attributes and payloads
@@ -109,11 +118,20 @@
   [`` `gs_coords<-`( ``*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-coords.md)
   [`gs_scale_factor(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-coords.md)
   [`` `gs_scale_factor<-`( ``*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-coords.md)
+  [`gs_image_origin(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-coords.md)
+  [`` `gs_image_origin<-`( ``*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-coords.md)
   : Get or set node coordinates
 - [`` `gs_coords_unit<-`( ``*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-unit.md)
   [`gs_coords_unit(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-unit.md)
   [`gs_coords_extent(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-unit.md)
   : Get or set the physical unit of a GraphSpace object
+
+## Coordinate frame
+
+- [`gs_frame(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/gs_frame.md)
+  : Get the frame of a GraphSpace
+- [`gs_frame_map(`*`<GraphSpaceInterface>`*`)`](https://sysbiolab.github.io/RGraphSpace/reference/gs_frame_map.md)
+  : Map coordinates into the plotted frame of a GraphSpace
 
 ## ggplot2 integration
 

@@ -34,7 +34,7 @@ sets a pixel budget for large SpatRaster images."><style>
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.9.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,6 +73,7 @@ sets a pixel budget for large SpatRaster images."><style>
     <li><a class="dropdown-item" href="../articles/spatial-segmentation2.html">Spatial segmentation</a></li>
     <li><a class="dropdown-item" href="../articles/nested-geometries.html">Nested geometries</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-roi-analysis.html">Spatial region of interest</a></li>
+    <li><a class="dropdown-item" href="../articles/molecules-in-cells.html">Molecules in cells</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Index</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -101,7 +102,7 @@ sets a pixel budget for large <code>SpatRaster</code> images.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># S4 method for class 'GraphSpaceInterface'</span></span>
-<span><span class="fu">gs_image</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span><span class="fu">gs_image</span><span class="op">(</span><span class="va">x</span>, raw <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S4 method for class 'GraphSpaceInterface'</span></span>
 <span><span class="fu">gs_image</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">value</span></span>
@@ -119,6 +120,10 @@ sets a pixel budget for large <code>SpatRaster</code> images.</p>
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>A <a href="GraphSpace-class.html">GraphSpace</a> object.</p></dd>
+
+
+<dt id="arg-raw">raw<a class="anchor" aria-label="anchor" href="#arg-raw"></a></dt>
+<dd><p>For <code>gs_image()</code>: if <code>TRUE</code>, return the source image.</p></dd>
 
 
 <dt id="arg-value">value<a class="anchor" aria-label="anchor" href="#arg-value"></a></dt>
@@ -142,7 +147,9 @@ matrices are rescaled to \([0, 1]\) when needed and converted to a
 (see <code><a href="normalizeGraphSpace-methods.html">normalizeGraphSpace</a></code>), <code>gs_image()</code>
 returns the region around the nodes, aligned with their positions.
 Setting a new image on an object normalized to image space denormalizes
-it, since its node positions derive from the previous image.</p>
+it, since its node positions derive from the previous image. A new image
+replacing another also resets the scale factor and the image origin set
+for it (see <code><a href="GraphSpace-coords.html">gs_scale_factor</a></code>).</p>
 <p>For large images, <code>gs_image&lt;-</code> also accepts a <code>SpatRaster</code>,
 which is stored as it is, so an image read from a file stays on disk.
 A <a href="GraphSpace-class.html">GraphSpace</a> object keeps its image in two forms:</p><ul><li><p><strong>Source image</strong>, as set by <code>gs_image&lt;-</code>.</p></li>
@@ -150,7 +157,7 @@ A <a href="GraphSpace-class.html">GraphSpace</a> object keeps its image in two f
 when the object is normalized to image space: the region around the
 nodes, aligned with their positions.</p></li>
 </ul><p><code>gs_image()</code> returns the canvas image when available, otherwise
-the source image.</p>
+the source image; with <code>raw = TRUE</code>, the source image.</p>
 <p><code>gs_image_maxpixels()</code> limits the size of <code>SpatRaster</code> images:
 when an image is normalized or plotted, it is downsampled to about that
 many pixels. Other images are used at full resolution. The default is
@@ -159,7 +166,8 @@ many pixels. Other images are used at full resolution. The default is
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="normalizeGraphSpace-methods.html">normalizeGraphSpace</a></code>, <code><a href="plotGraphSpace-methods.html">plotGraphSpace</a></code>,
-<code><a href="as_colorraster.html">as_colorraster</a></code>, <code><a href="GraphSpace-accessors.html">GraphSpace-accessors</a></code></p></div>
+<code><a href="as_colorraster.html">as_colorraster</a></code>, <code><a href="GraphSpace-accessors.html">GraphSpace-accessors</a></code>,
+<code><a href="GraphSpace-coords.html">gs_image_origin</a></code></p></div>
     </div>
 
     <div class="section level2">

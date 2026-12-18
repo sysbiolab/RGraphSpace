@@ -18,6 +18,12 @@ gs_scale_factor(x)
 
 # S4 method for class 'GraphSpaceInterface'
 gs_scale_factor(x) <- value
+
+# S4 method for class 'GraphSpaceInterface'
+gs_image_origin(x)
+
+# S4 method for class 'GraphSpaceInterface'
+gs_image_origin(x) <- value
 ```
 
 ## Arguments
@@ -48,7 +54,7 @@ gs_scale_factor(x) <- value
   (x, y) and one row per node. Columns named `x` and `y` are matched by
   name, and rows named after nodes are matched by node name; otherwise,
   both are taken in order. For `gs_scale_factor<-`: a single positive
-  number.
+  number. For `gs_image_origin<-`: two numbers (x, y).
 
 ## Value
 
@@ -68,8 +74,8 @@ object keeps two sets of node coordinates:
   `gs_coords<-`, `$` or `[[` without changing the raw coordinates.
 
 - **Raw coordinates** (`raw = TRUE`): the `x` and `y` vertex attributes
-  of the graph, with the scale factor applied. Setting them edits the
-  graph, as
+  of the graph, with the image origin and the scale factor applied.
+  Setting them edits the graph, as
   [`gs_vertex_attr`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-attributes.md)
   does, and resets the node positions; a normalized object is
   denormalized.
@@ -83,6 +89,11 @@ The scale factor multiplies the graph's `x` and `y` attributes to give
 the raw coordinates (default `1`). Setting it recomputes the raw
 coordinates, and rescales geometries to match, and resets the node
 positions; a normalized object is denormalized.
+
+The image origin (default `c(0, 0)`) is subtracted from the node
+coordinates before the scale factor applies, for an image that does not
+start at 0. Setting it shifts the raw coordinates and geometries; a
+normalized object is denormalized.
 
 ## See also
 
@@ -150,4 +161,8 @@ gs_scale_factor(gs) <- 0.1
 
 # Undo scaling 
 gs_scale_factor(gs) <- 1
+
+# Shift the image origin, and undo it
+gs_image_origin(gs) <- c(10, 10)
+gs_image_origin(gs) <- c(0, 0)
 ```

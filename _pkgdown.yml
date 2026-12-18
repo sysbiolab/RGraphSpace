@@ -86,6 +86,8 @@ navbar:
         href: articles/nested-geometries.html
       - text: "Spatial region of interest"
         href: articles/spatial-roi-analysis.html
+      - text: "Molecules in cells"
+        href: articles/molecules-in-cells.html
     - text: Index
       href: reference/index.html
     - text: Changelog
@@ -100,6 +102,7 @@ reference:
     - GraphSpace
     - getGraphSpace
     - updateGraphSpace
+    - saveGraphSpace
     - summary,GraphSpaceInterface-method
     
 - title: Node and edge attributes
@@ -120,6 +123,9 @@ reference:
 - title: Image-related accessors
   contents:
     - GraphSpace-image
+    - gs_consolidate
+    - gs_in_image
+    - gs_on_disk
     
 - title: Payload and geometry accessors
   contents:
@@ -143,6 +149,11 @@ reference:
   contents:
     - GraphSpace-coords
     - GraphSpace-unit
+    
+- title: Coordinate frame
+  contents:
+    - gs_frame
+    - gs_frame_map
     
 - title: ggplot2 integration
   contents:

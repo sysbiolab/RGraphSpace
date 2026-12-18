@@ -8,7 +8,7 @@ large `SpatRaster` images.
 
 ``` r
 # S4 method for class 'GraphSpaceInterface'
-gs_image(x)
+gs_image(x, raw = FALSE)
 
 # S4 method for class 'GraphSpaceInterface'
 gs_image(x) <- value
@@ -27,6 +27,10 @@ gs_image_maxpixels(x) <- value
   A
   [GraphSpace](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-class.md)
   object.
+
+- raw:
+
+  For `gs_image()`: if `TRUE`, return the source image.
 
 - value:
 
@@ -51,7 +55,9 @@ When the object is normalized to image space (see
 `gs_image()` returns the region around the nodes, aligned with their
 positions. Setting a new image on an object normalized to image space
 denormalizes it, since its node positions derive from the previous
-image.
+image. A new image replacing another also resets the scale factor and
+the image origin set for it (see
+[`gs_scale_factor`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-coords.md)).
 
 For large images, `gs_image<-` also accepts a `SpatRaster`, which is
 stored as it is, so an image read from a file stays on disk. A
@@ -65,7 +71,7 @@ object keeps its image in two forms:
   aligned with their positions.
 
 `gs_image()` returns the canvas image when available, otherwise the
-source image.
+source image; with `raw = TRUE`, the source image.
 
 `gs_image_maxpixels()` limits the size of `SpatRaster` images: when an
 image is normalized or plotted, it is downsampled to about that many
@@ -76,7 +82,8 @@ pixels. Other images are used at full resolution. The default is `4e6`.
 [`normalizeGraphSpace`](https://sysbiolab.github.io/RGraphSpace/reference/normalizeGraphSpace-methods.md),
 [`plotGraphSpace`](https://sysbiolab.github.io/RGraphSpace/reference/plotGraphSpace-methods.md),
 [`as_colorraster`](https://sysbiolab.github.io/RGraphSpace/reference/as_colorraster.md),
-[`GraphSpace-accessors`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md)
+[`GraphSpace-accessors`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-accessors.md),
+[`gs_image_origin`](https://sysbiolab.github.io/RGraphSpace/reference/GraphSpace-coords.md)
 
 ## Examples
 

@@ -447,7 +447,8 @@ setReplaceMethod("gs_geometry", "GraphSpaceInterface", function(x,
 #' two columns (x, y) and one row per node. Columns named \code{x} and
 #' \code{y} are matched by name, and rows named after nodes are matched by
 #' node name; otherwise, both are taken in order. For
-#' \code{gs_scale_factor<-}: a single positive number.
+#' \code{gs_scale_factor<-}: a single positive number. For 
+#' \code{gs_image_origin<-}: two numbers (x, y).
 #'
 #' @details
 #' A \linkS4class{GraphSpace} object keeps two sets of node coordinates:
@@ -457,7 +458,8 @@ setReplaceMethod("gs_geometry", "GraphSpaceInterface", function(x,
 #'   \code{gs_coords<-}, \code{$} or \code{[[} without changing the raw
 #'   coordinates.
 #'   \item \strong{Raw coordinates} (\code{raw = TRUE}): the \code{x} and
-#'   \code{y} vertex attributes of the graph, with the scale factor applied.
+#'   \code{y} vertex attributes of the graph, with the image origin and the 
+#'   scale factor applied.
 #'   Setting them edits the graph, as \code{\link{gs_vertex_attr}} does, and
 #'   resets the node positions; a normalized object is denormalized.
 #' }
@@ -469,6 +471,11 @@ setReplaceMethod("gs_geometry", "GraphSpaceInterface", function(x,
 #' attributes to give the raw coordinates (default \code{1}). Setting it
 #' recomputes the raw coordinates, and rescales geometries to match, and 
 #' resets the node positions; a normalized object is denormalized.
+#' 
+#' The image origin (default \code{c(0, 0)}) is subtracted from the node 
+#' coordinates before the scale factor applies, for an image that does 
+#' not start at 0. Setting it shifts the raw coordinates and geometries; 
+#' a normalized object is denormalized.
 #' 
 #' @return
 #' \code{gs_coords()} returns a numeric matrix with columns \code{x} and
@@ -510,10 +517,16 @@ setReplaceMethod("gs_geometry", "GraphSpaceInterface", function(x,
 #' # Undo scaling 
 #' gs_scale_factor(gs) <- 1
 #' 
+#' # Shift the image origin, and undo it
+#' gs_image_origin(gs) <- c(10, 10)
+#' gs_image_origin(gs) <- c(0, 0)
+#' 
 #' @aliases gs_coords 
 #' @aliases gs_coords<-
 #' @aliases gs_scale_factor
 #' @aliases gs_scale_factor<-
+#' @aliases gs_image_origin
+#' @aliases gs_image_origin<-
 #' @name GraphSpace-coords
 NULL
 
@@ -548,8 +561,9 @@ setMethod("gs_coords<-", "GraphSpaceInterface", function(x, raw = FALSE,
   g <- x@graph
   idx <- match(igraph::V(g)$name, x@nodes$name)
   sf <- gs_scale_factor(x)
-  igraph::vertex_attr(g, "x") <- xy[idx, 1] / sf
-  igraph::vertex_attr(g, "y") <- xy[idx, 2] / sf
+  o <- gs_image_origin(x)
+  igraph::vertex_attr(g, "x") <- xy[idx, 1] / sf + o[["x"]]
+  igraph::vertex_attr(g, "y") <- xy[idx, 2] / sf + o[["y"]]
   .updateNodeSpace(x, g, keep_xy = FALSE)
 })
 
@@ -596,12 +610,40 @@ setReplaceMethod("gs_scale_factor", "GraphSpaceInterface", function(x, value) {
   }
   ratio <- value / gs_scale_factor(x)
   x@pars$scale.factor <- value
-  x@coords$x <- igraph::V(x@graph)$x * value
-  x@coords$y <- igraph::V(x@graph)$y * value
+  o <- gs_image_origin(x)
+  x@coords$x <- (igraph::V(x@graph)$x - o[["x"]]) * value
+  x@coords$y <- (igraph::V(x@graph)$y - o[["y"]]) * value
   # pristine geometries live in the same raw frame as the coordinates
   for (col in .gs_geometry_cols(x@coords)) {
-    x@coords[[col]] <- .fast_affine_sfc(x@coords[[col]], diag(ratio, 2), 
-      c(0, 0))
+    x@coords[[col]] <- .fast_affine_sfc(x@coords[[col]], 
+      diag(ratio, 2), c(0, 0))
+  }
+  x <- .denormalize_graph_space(x, verbose = .is_normalized(x))
+  x
+})
+
+#' @rdname GraphSpace-coords
+#' @export
+setMethod("gs_image_origin", "GraphSpaceInterface", function(x) {
+  x@pars$image.origin %||% c(x = 0, y = 0)
+})
+
+#' @rdname GraphSpace-coords
+#' @export
+setReplaceMethod("gs_image_origin", "GraphSpaceInterface", function(x, value) {
+  if (!is.numeric(value) || length(value) != 2L || !all(is.finite(value))) {
+    rlang::abort("`value` must be two finite numbers (x, y).")
+  }
+  if (all(c("x", "y") %in% names(value))) value <- value[c("x", "y")]
+  value <- c(x = value[[1]], y = value[[2]])
+  sf <- gs_scale_factor(x)
+  shift <- (gs_image_origin(x) - value) * sf
+  x@pars$image.origin <- value
+  x@coords$x <- (igraph::V(x@graph)$x - value[["x"]]) * sf
+  x@coords$y <- (igraph::V(x@graph)$y - value[["y"]]) * sf
+  # pristine geometries live in the same raw frame as the coordinates
+  for (col in .gs_geometry_cols(x@coords)) {
+    x@coords[[col]] <- .shift_sfc(x@coords[[col]], shift)
   }
   x <- .denormalize_graph_space(x, verbose = .is_normalized(x))
   x
@@ -721,6 +763,10 @@ setMethod("[[", "GraphSpace", function(x, i, j, ...) {
   if (length(dim(v)) == 2L) v[k, , drop = FALSE] else v[[k]]
 })
 
+# The S4 alias roxygen writes for this method follows the `[[<-` signature 
+# of the R and roxygen2 versions in use, so man/GraphSpace-extraction.Rd 
+# may change with them (e.g. GraphSpace,ANY,ANY vs GraphSpace,ANY,ANY,ANY); 
+# expected and harmless.
 #' @rdname GraphSpace-extraction
 #' @export
 setReplaceMethod("[[", "GraphSpace", function(x, i, j, ..., value) {

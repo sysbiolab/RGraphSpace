@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.9.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,7 @@
     <li><a class="dropdown-item" href="../articles/spatial-segmentation2.html">Spatial segmentation</a></li>
     <li><a class="dropdown-item" href="../articles/nested-geometries.html">Nested geometries</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-roi-analysis.html">Spatial region of interest</a></li>
+    <li><a class="dropdown-item" href="../articles/molecules-in-cells.html">Molecules in cells</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Index</a></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -88,10 +89,19 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.5.9.9000" id="rgraphspace-1599000">RGraphSpace 1.5.9.9000<a class="anchor" aria-label="anchor" href="#rgraphspace-1599000"></a></h2>
+<ul><li>New image origin, to place images that don’t start at 0</li>
+<li>New method to find nodes within the image</li>
+<li>A new image resets the scale factor and image origin</li>
+<li>Summary shows whether the graph is directed</li>
+<li>Added a method to consolidate external resources</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.5.9" id="rgraphspace-159">RGraphSpace 1.5.9<a class="anchor" aria-label="anchor" href="#rgraphspace-159"></a></h2>
 <ul><li>Faster edge building and validation for large graphs</li>
 <li>Faster large-image handling, with fixes to single-node and crop windows</li>
-<li>‘[’ selects edges before nodes, fixing combined selections with parallel edges</li>
+<li>‘[’ selects edges first, fixing selections with parallel edges</li>
+<li>New methods to place external coordinates in the plotted frame</li>
 <li>New glyph annotation function</li>
 </ul></div>
     <div class="section level2">

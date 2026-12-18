@@ -1,7 +1,7 @@
 # Interoperability with 'ggraph' and 'sf'
 
 \
-**Package**: RGraphSpace 1.5.9
+**Package**: RGraphSpace 1.5.9.9000
 
 ## Overview
 
@@ -28,7 +28,7 @@ are installed.
 ``` r
 
 # Check required version
-if (packageVersion("RGraphSpace") < "1.5.9"){
+if (packageVersion("RGraphSpace") < "1.5.9.9000"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
@@ -254,13 +254,14 @@ computes the scale from the projection.
     #> [1] stats     graphics  grDevices utils     datasets  methods   base     
     #> 
     #> other attached packages:
-    #>  [1] units_1.0-1       geometry_0.5.2    maps_3.4.4        sf_1.1-4         
-    #>  [5] ggraph_2.2.2      dplyr_1.2.1       tidygraph_1.3.1   igraph_2.3.4     
-    #>  [9] RGraphSpace_1.5.9 ggplot2_4.0.5    
+    #>  [1] units_1.0-1            geometry_0.5.2         maps_3.4.4            
+    #>  [4] sf_1.1-4               ggraph_2.2.2           dplyr_1.2.1           
+    #>  [7] tidygraph_1.3.1        igraph_2.3.4           RGraphSpace_1.5.9.9000
+    #> [10] ggplot2_4.0.5         
     #> 
     #> loaded via a namespace (and not attached):
     #>  [1] gtable_0.3.6       beeswarm_0.4.0     xfun_0.63          bslib_0.12.0      
-    #>  [5] htmlwidgets_1.6.4  ggrepel_0.9.8      lattice_0.23-1     vctrs_0.7.3       
+    #>  [5] htmlwidgets_1.6.4  ggrepel_0.9.8      lattice_0.23-1     vctrs_0.7.4       
     #>  [9] tools_4.6.2        generics_0.1.4     tibble_3.3.1       proxy_0.4-29      
     #> [13] pkgconfig_2.0.3    Matrix_1.7-6       KernSmooth_2.23-27 RColorBrewer_1.1-3
     #> [17] S7_1.0.1           desc_1.4.3         lifecycle_1.0.5    compiler_4.6.2    
@@ -273,10 +274,10 @@ computes the scale from the projection.
     #> [45] polyclip_1.10-7    fastmap_1.2.0      grid_4.6.2         cli_3.6.6         
     #> [49] magrittr_2.0.5     dichromat_2.0-1    e1071_1.7-17       withr_3.0.3       
     #> [53] scales_1.4.0       ggbeeswarm_0.7.3   rmarkdown_2.32     otel_0.3.0        
-    #> [57] gridExtra_2.3.1    ragg_1.5.2         memoise_2.0.1      evaluate_1.0.5    
+    #> [57] gridExtra_2.3.1    ragg_1.6.0         memoise_2.0.1      evaluate_1.0.5    
     #> [61] knitr_1.52         ggrastr_1.0.3      viridisLite_0.4.3  rlang_1.3.0       
     #> [65] Rcpp_1.1.2         glue_1.8.1         DBI_1.4.0          tweenr_2.0.3      
-    #> [69] rstudioapi_0.19.0  jsonlite_2.0.0     R6_2.6.1           systemfonts_1.3.5 
+    #> [69] rstudioapi_0.19.0  jsonlite_2.0.0     R6_2.6.1           systemfonts_1.3.6 
     #> [73] fs_2.1.0
 
 ## References

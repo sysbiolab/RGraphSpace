@@ -45,7 +45,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RGraphSpace</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.9.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,6 +86,7 @@
     <li><a class="dropdown-item" href="../articles/spatial-segmentation2.html">Spatial segmentation</a></li>
     <li><a class="dropdown-item" href="../articles/nested-geometries.html">Nested geometries</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-roi-analysis.html">Spatial region of interest</a></li>
+    <li><a class="dropdown-item" href="../articles/molecules-in-cells.html">Molecules in cells</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Index</a></li>
@@ -113,7 +114,7 @@
                         <h4 data-toc-skip class="author">Sysbiolab
 Team</h4>
             
-            <h4 data-toc-skip class="date">2026-12-06</h4>
+            <h4 data-toc-skip class="date">2026-12-17</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sysbiolab/RGraphSpace/blob/HEAD/vignettes/articles/spatial-roi-analysis.Rmd" class="external-link"><code>vignettes/articles/spatial-roi-analysis.Rmd</code></a></small>
       <div class="d-none name"><code>spatial-roi-analysis.Rmd</code></div>
@@ -138,8 +139,8 @@ details.aside[open] summary {
   margin-bottom: 0.8em;
 }
 </style>
-<p><strong>Packages</strong>: RGraphSpace 1.5.9; RGraphSpaceExperiment
-0.1.3 <br></p>
+<p><strong>Packages</strong>: RGraphSpace 1.5.9.9000;
+RGraphSpaceExperiment 0.1.4 <br></p>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
@@ -186,14 +187,14 @@ Before proceeding, ensure that all packages described in the <a href="install.ht
 installed.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Check versions</span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"RGraphSpace"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="st">"1.5.9"</span><span class="op">)</span><span class="op">{</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"RGraphSpace"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="st">"1.5.9.9000"</span><span class="op">)</span><span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"Need to update 'RGraphSpace' for this vignette"</span><span class="op">)</span></span>
 <span>  <span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"sysbiolab/RGraphSpace"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"RGraphSpaceExperiment"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">{</span></span>
 <span>  <span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"sysbiolab/RGraphSpaceExperiment"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"RGraphSpaceExperiment"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="st">"0.1.2"</span><span class="op">)</span><span class="op">{</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"RGraphSpaceExperiment"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="st">"0.1.4"</span><span class="op">)</span><span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"Need to update 'RGraphSpaceExperiment' for this vignette"</span><span class="op">)</span></span>
 <span>  <span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"sysbiolab/RGraphSpaceExperiment"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
@@ -220,35 +221,35 @@ aligned.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Download the demonstration data</span></span>
 <span><span class="va">url</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"https://github.com/sysbiolab/RGraphSpace-data/releases/download/"</span>,</span>
-<span>  <span class="st">"v1/gs_spatial_roi2.RData"</span><span class="op">)</span></span>
-<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".RData"</span><span class="op">)</span></span>
+<span>  <span class="st">"v2/gse_roi2.rds"</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".rds"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/download.file.html" class="external-link">download.file</a></span><span class="op">(</span><span class="va">url</span>, <span class="va">f</span>, mode <span class="op">=</span> <span class="st">"wb"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Load 'gse_roi2'</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/load.html" class="external-link">load</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">gse_roi2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/saveGraphSpace.html">readGraphSpace</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gse_roi2</span></span>
 <span><span class="co">#&gt; class: GraphSpaceExperiment </span></span>
-<span><span class="co">#&gt; dim: 18132 8771 </span></span>
+<span><span class="co">#&gt; dim: 18132 8753 </span></span>
 <span><span class="co">#&gt; metadata(6): resouces spatialList ... scalefactors PCA</span></span>
 <span><span class="co">#&gt; assays(2): counts logcounts</span></span>
 <span><span class="co">#&gt; rownames(18132): SAMD11 NOC2L ... MT-ND6 MT-CYB</span></span>
 <span><span class="co">#&gt; rowData names(3): ID Symbol Type</span></span>
-<span><span class="co">#&gt; colnames(8771): cellid_000004100-1 cellid_000004316-1 ... cellid_000106479-1</span></span>
+<span><span class="co">#&gt; colnames(8753): cellid_000004100-1 cellid_000004316-1 ... cellid_000106479-1</span></span>
 <span><span class="co">#&gt; colData names(5): map sample_id celltype celltype_detailed clusters</span></span>
 <span><span class="co">#&gt; reducedDimNames(2): PCA UMAP</span></span>
 <span><span class="co">#&gt; mainExpName: NULL</span></span>
 <span><span class="co">#&gt; altExpNames(0):</span></span>
-<span><span class="co">#&gt; + graph: 8771 nodes, 0 edges</span></span>
+<span><span class="co">#&gt; + graph: 8753 nodes, 0 edges, undirected</span></span>
 <span><span class="co">#&gt; + node attributes(4): x y nodeLabel nodeSize</span></span>
 <span><span class="co">#&gt; + geometries(1): cellseg</span></span>
 <span><span class="co">#&gt; + feature source: counts</span></span>
 <span><span class="co">#&gt; + node spatial boundaries: normalized to image space</span></span>
-<span><span class="co">#&gt; | x: [4511, 4807] -&gt; [0, 1] (cols)</span></span>
-<span><span class="co">#&gt; | y: [315, 611] -&gt; [0, 1] (rows)</span></span>
+<span><span class="co">#&gt; | x: [38, 333] -&gt; [0, 1] (cols)</span></span>
+<span><span class="co">#&gt; | y: [38, 333] -&gt; [0, 1] (rows)</span></span>
 <span><span class="co">#&gt; + image spatial boundaries: cropped to graph space</span></span>
-<span><span class="co">#&gt; | x: [1, 6000] -&gt; [1, 297] (cols)</span></span>
-<span><span class="co">#&gt; | y: [1, 3886] -&gt; [1, 297] (rows)</span></span>
+<span><span class="co">#&gt; | x: [1, 370] -&gt; [1, 296] (cols)</span></span>
+<span><span class="co">#&gt; | y: [1, 370] -&gt; [1, 296] (rows)</span></span>
 <span><span class="co">#&gt; + scale factor: 0.07973</span></span>
 <span><span class="co">#&gt; + coordinate unit: 0.2737 um</span></span></code></pre></div>
 </div>
@@ -262,7 +263,7 @@ enriched in tumor cells.</p>
 <code class="sourceCode R"><span><span class="co"># Size of the ROI (width and height), in millimeters</span></span>
 <span><span class="fu"><a href="../reference/GraphSpace-unit.html">gs_coords_extent</a></span><span class="op">(</span><span class="va">gse_roi2</span>, unit <span class="op">=</span> <span class="st">"mm"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    width   height</span></span>
-<span><span class="co">#&gt; 1.019503 1.019503</span></span></code></pre></div>
+<span><span class="co">#&gt;  1.01607 1.01607</span></span></code></pre></div>
 <p>We first plot the cells, each outline filled by its annotated cell
 type.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
@@ -442,7 +443,7 @@ of a receptor complex on its own.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Parse ligand and receptor genes</span></span>
 <span><span class="va">parse_genes</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">genes</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">intersect</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/strsplit.html" class="external-link">strsplit</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"_"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="va">genes</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rspatial.github.io/terra/reference/intersect.html" class="external-link">intersect</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/strsplit.html" class="external-link">strsplit</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"_"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="va">genes</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">ligands</span> <span class="op">&lt;-</span> <span class="fu">parse_genes</span><span class="op">(</span><span class="va">db_question</span><span class="op">$</span><span class="va">ligand</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">gse_roi2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">receptors</span> <span class="op">&lt;-</span> <span class="fu">parse_genes</span><span class="op">(</span><span class="va">db_question</span><span class="op">$</span><span class="va">receptor</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">gse_roi2</span><span class="op">)</span><span class="op">)</span></span>
@@ -495,7 +496,7 @@ vignette makes the signaling range a real distance: here, 250 µm.</p>
 them into <code>gse_roi2</code>, each to its standard place: the
 settings of the run, with the LR pairs used, to <code>metadata()</code>;
 the sender and receiver scores of each cell, for every LR pair and for
-the pathway as a whole, to <code><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData()</a></code>, where their columns
+the pathway as a whole, to <code>colData()</code>, where their columns
 can be used by name in plots; and the cell-to-cell signals to
 <code><a href="https://rdrr.io/pkg/SingleCellExperiment/man/colPairs.html" class="external-link">colPairs()</a></code>, the slot of a <code>SingleCellExperiment</code>
 for values between pairs of cells. From here on, all results are read
@@ -560,17 +561,17 @@ now holds the inferred communication.</p>
 <span></span>
 <span><span class="co"># The graph now holds the signals as directed, weighted edges</span></span>
 <span><span class="fu"><a href="../reference/GraphSpace-accessors.html">gs_graph</a></span><span class="op">(</span><span class="va">gse_roi2</span><span class="op">)</span></span>
-<span><span class="co">#&gt; IGRAPH 9ed5e21 DNW- 8771 2168 -- </span></span>
+<span><span class="co">#&gt; IGRAPH 9ed5e21 DNW- 8736 2162 -- </span></span>
 <span><span class="co">#&gt; + attr: x (v/n), y (v/n), name (v/c), nodeLabel (v/c), nodeSize</span></span>
 <span><span class="co">#&gt; | (v/n), arrowType (e/c), weight (e/n), sender_type (e/x),</span></span>
 <span><span class="co">#&gt; | receiver_type (e/x)</span></span>
-<span><span class="co">#&gt; + edges from dbc9510 (vertex names):</span></span>
-<span><span class="co">#&gt;  [1] cellid_000006823-1-&gt;cellid_000007979-1</span></span>
-<span><span class="co">#&gt;  [2] cellid_000006823-1-&gt;cellid_000047132-1</span></span>
-<span><span class="co">#&gt;  [3] cellid_000006823-1-&gt;cellid_000048513-1</span></span>
-<span><span class="co">#&gt;  [4] cellid_000006823-1-&gt;cellid_000049922-1</span></span>
-<span><span class="co">#&gt;  [5] cellid_000006823-1-&gt;cellid_000049976-1</span></span>
-<span><span class="co">#&gt;  [6] cellid_000006823-1-&gt;cellid_000054938-1</span></span>
+<span><span class="co">#&gt; + edges from de612e4 (vertex names):</span></span>
+<span><span class="co">#&gt; [1] cellid_000007137-1-&gt;cellid_000048212-1</span></span>
+<span><span class="co">#&gt; [2] cellid_000007137-1-&gt;cellid_000052835-1</span></span>
+<span><span class="co">#&gt; [3] cellid_000007137-1-&gt;cellid_000054012-1</span></span>
+<span><span class="co">#&gt; [4] cellid_000007137-1-&gt;cellid_000055027-1</span></span>
+<span><span class="co">#&gt; [5] cellid_000007781-1-&gt;cellid_000007781-1</span></span>
+<span><span class="co">#&gt; [6] cellid_000007781-1-&gt;cellid_000050042-1</span></span>
 <span><span class="co">#&gt; + ... omitted several edges</span></span></code></pre></div>
 </div>
 </div>
@@ -743,7 +744,7 @@ al. 2023)</span>, which by default averages the directions to each
 cell’s five strongest receivers, regardless of their distance, and so
 points toward the nearest partners; here we use all receivers. As with
 the sender and receiver scores, we store the results in
-<code><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData()</a></code>.</p>
+<code>colData()</code>.</p>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Signals sent from cell to cell for the pathway: senders (rows) to receivers (columns)</span></span>
 <span><span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/colPairs.html" class="external-link">colPair</a></span><span class="op">(</span><span class="va">gse_roi2</span>, <span class="va">pathway</span>, asSparse <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -860,11 +861,12 @@ comes mostly from one side.</p>
 <h3 id="how-far-the-signal-reaches">How far the signal reaches<a class="anchor" aria-label="anchor" href="#how-far-the-signal-reaches"></a>
 </h3>
 <p>Within the signaling range, <em>COMMOT</em> weighs each transfer by
-distance: the signal decays exponentially, over a length of about a
-tenth of the range (here, about 25 µm). We check this on the
-cell-to-cell signals, with distances in micrometers.</p>
+distance, so signals between distant cells are weaker. We measure how
+fast the signal falls with distance on the cell-to-cell signals, with
+distances in micrometers.</p>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Signals sent from cell to cell for the pathway: senders (rows) to receivers (columns)</span></span>
+<code class="sourceCode R"><span><span class="co"># Signals sent from cell to cell for the pathway:</span></span>
+<span><span class="co"># senders (rows) to receivers (columns)</span></span>
 <span><span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/SingleCellExperiment/man/colPairs.html" class="external-link">colPair</a></span><span class="op">(</span><span class="va">gse_roi2</span>, <span class="va">pathway</span>, asSparse <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># One row per signal: sender (i), receiver (j) and signal (x)</span></span>
@@ -874,10 +876,15 @@ cell-to-cell signals, with distances in micrometers.</p>
 <span><span class="va">xy_um</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/GraphSpace-coords.html">gs_coords</a></span><span class="op">(</span><span class="va">gse_roi2</span>, unit <span class="op">=</span> <span class="st">"um"</span><span class="op">)</span></span>
 <span><span class="va">sig</span><span class="op">$</span><span class="va">distance</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="op">(</span><span class="va">xy_um</span><span class="op">[</span><span class="va">sig</span><span class="op">$</span><span class="va">j</span>, <span class="op">]</span> <span class="op">-</span> <span class="va">xy_um</span><span class="op">[</span><span class="va">sig</span><span class="op">$</span><span class="va">i</span>, <span class="op">]</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Decay length: distance over which the signal falls by a factor e (~2.7)</span></span>
+<span><span class="co"># Decay length: distance over which the signal falls by a factor of e (~2.7)</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">~</span> <span class="va">distance</span>, data <span class="op">=</span> <span class="va">sig</span><span class="op">)</span></span>
-<span><span class="op">-</span><span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[[</span><span class="st">"distance"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="co">#&gt; [1] 27.77096</span></span></code></pre></div>
+<span><span class="va">lambda</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[[</span><span class="st">"distance"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">lambda</span></span>
+<span><span class="co">#&gt; [1] 33.99241</span></span>
+<span></span>
+<span><span class="co"># The factor over one decay length</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[[</span><span class="st">"distance"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="va">lambda</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 2.718282</span></span></code></pre></div>
 <div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Signal by distance, on a log scale; dashed: the signaling range</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sig</span><span class="op">)</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">distance</span>, <span class="va">x</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -892,10 +899,10 @@ cell-to-cell signals, with distances in micrometers.</p>
 <span></span>
 <span><span class="va">p</span></span></code></pre></div>
 <p><img src="figs_dev/gs_roi10.png" class="r-plt" alt="" width="70%" style="display: block; margin: auto;"></p>
-<p>The signal falls about threefold every 28 µm, close to the expected
-25 µm, so most of it reaches cells within about 50 µm, well inside the
-250 µm range. The arrows in the previous sections therefore mostly
-reflect nearby receivers and senders.</p>
+<p>The signal falls by a factor of <em>e</em> (about 2.7) every 34 µm,
+so most of it reaches cells within about 70 µm, well inside the 250 µm
+range. The arrows in the previous sections therefore mostly reflect
+nearby receivers and senders.</p>
 </div>
 </div>
 <div class="section level2">
@@ -934,17 +941,17 @@ reflect nearby receivers and senders.</p>
 <span><span class="co">#&gt; [13] IRanges_2.48.0              S4Vectors_0.52.1           </span></span>
 <span><span class="co">#&gt; [15] BiocGenerics_0.60.1         generics_0.1.4             </span></span>
 <span><span class="co">#&gt; [17] MatrixGenerics_1.26.0       matrixStats_1.5.0          </span></span>
-<span><span class="co">#&gt; [19] RGraphSpaceExperiment_0.1.3 RGraphSpace_1.5.9          </span></span>
-<span><span class="co">#&gt; [21] ggplot2_4.0.5              </span></span>
+<span><span class="co">#&gt; [19] RGraphSpaceExperiment_0.1.4 terra_1.9-60               </span></span>
+<span><span class="co">#&gt; [21] RGraphSpace_1.5.9.9000      ggplot2_4.0.5              </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;   [1] RColorBrewer_1.1-3    rstudioapi_0.19.0     jsonlite_2.0.0       </span></span>
 <span><span class="co">#&gt;   [4] shape_1.4.6.1         magrittr_2.0.5        ggbeeswarm_0.7.3     </span></span>
 <span><span class="co">#&gt;   [7] magick_2.9.1          farver_2.1.2          rmarkdown_2.32       </span></span>
-<span><span class="co">#&gt;  [10] GlobalOptions_0.1.4   fs_2.1.0              ragg_1.5.2           </span></span>
-<span><span class="co">#&gt;  [13] vctrs_0.7.3           memoise_2.0.1         htmltools_0.5.9      </span></span>
+<span><span class="co">#&gt;  [10] GlobalOptions_0.1.4   fs_2.1.0              ragg_1.6.0           </span></span>
+<span><span class="co">#&gt;  [13] vctrs_0.7.4           memoise_2.0.1         htmltools_0.5.9      </span></span>
 <span><span class="co">#&gt;  [16] S4Arrays_1.14.0       forcats_1.0.1         BiocNeighbors_2.8.0  </span></span>
-<span><span class="co">#&gt;  [19] SparseArray_1.13.5    sass_0.5.0            KernSmooth_2.23-27   </span></span>
+<span><span class="co">#&gt;  [19] SparseArray_1.14.0    sass_0.5.0            KernSmooth_2.23-27   </span></span>
 <span><span class="co">#&gt;  [22] bslib_0.12.0          htmlwidgets_1.6.4     desc_1.4.3           </span></span>
 <span><span class="co">#&gt;  [25] fontawesome_0.5.3     plyr_1.8.9            cachem_1.1.0         </span></span>
 <span><span class="co">#&gt;  [28] igraph_2.3.4          lifecycle_1.0.5       iterators_1.0.14     </span></span>
@@ -970,7 +977,7 @@ reflect nearby receivers and senders.</p>
 <span><span class="co">#&gt;  [88] gridExtra_2.3.1       xfun_0.63             graphlayouts_1.3.0   </span></span>
 <span><span class="co">#&gt;  [91] stringi_1.8.9         ggfun_0.2.2           yaml_2.3.12          </span></span>
 <span><span class="co">#&gt;  [94] evaluate_1.0.5        codetools_0.2-20      ggraph_2.2.2         </span></span>
-<span><span class="co">#&gt;  [97] tibble_3.3.1          cli_3.6.6             systemfonts_1.3.5    </span></span>
+<span><span class="co">#&gt;  [97] tibble_3.3.1          cli_3.6.6             systemfonts_1.3.6    </span></span>
 <span><span class="co">#&gt; [100] jquerylib_0.1.4       dichromat_2.0-1       Rcpp_1.1.2           </span></span>
 <span><span class="co">#&gt; [103] png_0.1-9             ggrastr_1.0.3         parallel_4.6.2       </span></span>
 <span><span class="co">#&gt; [106] pkgdown_2.2.1         ggh4x_0.3.1           viridisLite_0.4.3    </span></span>

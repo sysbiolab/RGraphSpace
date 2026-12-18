@@ -1040,3 +1040,98 @@ test_that("protected attributes are rejected or removed", {
   p <- ggplot2::ggplot(gs) + geom_edgespace() + geom_nodespace()
   expect_s3_class(ggplot2::ggplot_build(p), "ggplot_built")
 })
+
+#-------------------------------------------------------------------------------
+test_that("gs_frame_map() and gs_frame() follow node transformations", {
+  data("gs_image_toy", package = "RGraphSpace", envir = environment())
+  xy <- gs_coords(gs_image_toy, raw = TRUE)
+  gs <- normalizeGraphSpace(gs_image_toy, verbose = FALSE)
+  gs <- cropGraphSpace(gs, 0.3, 0.8, 0.3, 0.8, verbose = FALSE)
+  gs <- rotateGraphSpace(gs, verbose = FALSE)
+  expect_equal(gs_frame_map(gs, xy[rownames(gs), ]), gs_coords(gs))
+  w <- gs_frame(gs)$data.window
+  inside <- xy[, "x"] >= w["xmin"] & xy[, "x"] <= w["xmax"] &
+    xy[, "y"] >= w["ymin"] & xy[, "y"] <= w["ymax"]
+  expect_setequal(rownames(xy)[inside], rownames(gs))
+})
+
+#-------------------------------------------------------------------------------
+test_that("gs_in_image() finds nodes within the image", {
+  data("gs_image_toy", package = "RGraphSpace", envir = environment())
+  expect_true(all(gs_in_image(gs_image_toy)))
+  gs <- gs_image_toy
+  gs_scale_factor(gs) <- 10
+  expect_false(all(gs_in_image(gs)))
+  expect_named(gs_in_image(gs), rownames(gs))
+})
+
+#-------------------------------------------------------------------------------
+test_that("gs_image_origin() shifts the image placement", {
+  data("gs_image_toy", package = "RGraphSpace", envir = environment())
+  gs <- gs_image_toy
+  expect_equal(gs_image_origin(gs), c(x = 0, y = 0))
+  xy <- gs_coords(gs, raw = TRUE)
+  # The origin moves to coordinate 0: raw coordinates shift by it
+  gs_image_origin(gs) <- c(100, 50)
+  expect_equal(gs_image_origin(gs), c(x = 100, y = 50))
+  expect_equal(gs_coords(gs, raw = TRUE), sweep(xy, 2, c(100, 50)))
+  # With a scale factor, the shift is in input units
+  gs_scale_factor(gs) <- 0.5
+  expect_equal(gs_coords(gs, raw = TRUE), sweep(xy, 2, c(100, 50)) * 0.5)
+  # Input coordinates still map to the node positions
+  gn <- normalizeGraphSpace(gs, verbose = FALSE)
+  expect_equal(gs_frame_map(gn, xy), gs_coords(gn))
+  # Setting raw coordinates keeps the input coordinates
+  gs_coords(gs, raw = TRUE) <- gs_coords(gs, raw = TRUE)
+  expect_equal(igraph::V(gs_graph(gs))$x, unname(xy[, "x"]))
+  # Flip and flip back with persist = TRUE: nothing moves, even once raw 
+  # coordinates are recomputed from the graph
+  raw <- gs_coords(gs, raw = TRUE)
+  gs <- suppressMessages(flipGraphSpace(gs, persist = TRUE))
+  gs <- suppressMessages(flipGraphSpace(gs, persist = TRUE))
+  gs_scale_factor(gs) <- 0.5
+  expect_equal(gs_coords(gs, raw = TRUE), raw)
+  # A new image resets the scale factor and the origin
+  suppressMessages(gs_image(gs) <- gs_image(gs)[1:100, 1:100])
+  expect_equal(gs_coords(gs, raw = TRUE), xy)
+  expect_error(gs_image_origin(gs) <- 1)
+  # A geometry given in input units sits on its node
+  skip_if_not_installed("sf")
+  gs_image_origin(gs) <- c(100, 50)
+  pts <- sf::st_as_sfc(sf::st_as_sf(as.data.frame(xy), coords = c("x", "y")))
+  gs_geometry(gs, "pt") <- pts
+  expect_equal(unname(sf::st_coordinates(gs_geometry(gs, "pt", raw = TRUE))),
+    unname(gs_coords(gs, raw = TRUE)))
+})
+
+#-------------------------------------------------------------------------------
+test_that("saveGraphSpace() keeps an image read from its file", {
+  skip_if_not_installed("terra")
+  data("gtoy1", package = "RGraphSpace", envir = environment())
+  gs <- suppressMessages(GraphSpace(gtoy1, verbose = FALSE))
+  tif <- tempfile(fileext = ".tif")
+  terra::writeRaster(terra::rast(nrows = 20, ncols = 20, vals = 1:400), tif)
+  gs_image(gs) <- terra::rast(tif)
+  f <- tempfile(fileext = ".rds")
+  suppressMessages(saveGraphSpace(gs, f))
+  gs2 <- readGraphSpace(f)
+  expect_true(inherits(gs_image(gs2, raw = TRUE), "SpatRaster"))
+  expect_equal(terra::sources(gs_image(gs2, raw = TRUE)), tif)
+  # saved by saveRDS(): the image is lost, and the accessors stop on it
+  saveRDS(gs, f)
+  gs2 <- suppressWarnings(readGraphSpace(f))
+  expect_error(gs_image(gs2, raw = TRUE), "lost")
+})
+
+#-------------------------------------------------------------------------------
+test_that("gs_consolidate() keeps the view, with the region as source image", {
+  data("gs_image_toy", package = "RGraphSpace", envir = environment())
+  gs <- normalizeGraphSpace(gs_image_toy, verbose = FALSE)
+  gs <- cropGraphSpace(gs, xmin = 0.2, xmax = 0.8, verbose = FALSE)
+  gs2 <- gs_consolidate(gs)
+  expect_equal(gs2@nodes[, c("x", "y")], gs@nodes[, c("x", "y")])
+  expect_true(all(gs_in_image(gs2)))
+  # not normalized: coordinates kept
+  expect_equal(gs_coords(gs_consolidate(gs_image_toy), raw = TRUE),
+    gs_coords(gs_image_toy, raw = TRUE))
+})

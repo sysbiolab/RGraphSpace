@@ -1,6 +1,6 @@
 # Spatial-Segmented Data with RGraphSpaceExperiment
 
-**Packages**: RGraphSpace 1.5.9; RGraphSpaceExperiment 0.1.3
+**Packages**: RGraphSpace 1.5.9.9000; RGraphSpaceExperiment 0.1.4
 
 \
 
@@ -63,14 +63,14 @@ are installed.
 ``` r
 
 # Check versions
-if (packageVersion("RGraphSpace") < "1.5.9"){
+if (packageVersion("RGraphSpace") < "1.5.9.9000"){
   message("Need to update 'RGraphSpace' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpace")
 }
 if (!requireNamespace("RGraphSpaceExperiment", quietly = TRUE)){
   remotes::install_github("sysbiolab/RGraphSpaceExperiment")
 }
-if (packageVersion("RGraphSpaceExperiment") < "0.1.2"){
+if (packageVersion("RGraphSpaceExperiment") < "0.1.4"){
   message("Need to update 'RGraphSpaceExperiment' for this vignette")
   remotes::install_github("sysbiolab/RGraphSpaceExperiment")
 }
@@ -81,6 +81,7 @@ if (packageVersion("RGraphSpaceExperiment") < "0.1.2"){
 ``` r
 
 # Load packages
+library("RGraphSpace")
 library("RGraphSpaceExperiment")
 library("SpatialExperiment")
 library("OSTA.data")
@@ -91,13 +92,16 @@ library("SingleR")
 library("sf")
 ```
 
-### Loading the dataset
+### Load the dataset
 
 The original Visium HD dataset is available from the [10x
 Genomics](https://www.10xgenomics.com/platforms/visium/product-family/dataset-human-crc)
 repository. For convenience, we retrieve this dataset from the Open
 Science Framework (OSF) repository using OSTA, then load it into a
 `SpatialExperiment`.
+
+![](data:image/svg+xml;base64,PHN2ZyBhcmlhLWhpZGRlbj0idHJ1ZSIgcm9sZT0iaW1nIiB2aWV3Ym94PSIwIDAgNjQwIDUxMiIgc3R5bGU9ImhlaWdodDoxZW07d2lkdGg6MS4yNWVtO3ZlcnRpY2FsLWFsaWduOi0wLjEyNWVtO21hcmdpbi1sZWZ0OmF1dG87bWFyZ2luLXJpZ2h0OmF1dG87Zm9udC1zaXplOmluaGVyaXQ7ZmlsbDpjdXJyZW50Q29sb3I7b3ZlcmZsb3c6dmlzaWJsZTtwb3NpdGlvbjpyZWxhdGl2ZTsiPjxwYXRoIGQ9Ik0zOTIuOCAxLjJjLTE3LTQuOS0zNC43IDUtMzkuNiAyMmwtMTI4IDQ0OGMtNC45IDE3IDUgMzQuNyAyMiAzOS42czM0LjctNSAzOS42LTIybDEyOC00NDhjNC45LTE3LTUtMzQuNy0yMi0zOS42em04MC42IDEyMC4xYy0xMi41IDEyLjUtMTIuNSAzMi44IDAgNDUuM0w1NjIuNyAyNTZsLTg5LjQgODkuNGMtMTIuNSAxMi41LTEyLjUgMzIuOCAwIDQ1LjNzMzIuOCAxMi41IDQ1LjMgMGwxMTItMTEyYzEyLjUtMTIuNSAxMi41LTMyLjggMC00NS4zbC0xMTItMTEyYy0xMi41LTEyLjUtMzIuOC0xMi41LTQ1LjMgMHptLTMwNi43IDBjLTEyLjUtMTIuNS0zMi44LTEyLjUtNDUuMyAwbC0xMTIgMTEyYy0xMi41IDEyLjUtMTIuNSAzMi44IDAgNDUuM2wxMTIgMTEyYzEyLjUgMTIuNSAzMi44IDEyLjUgNDUuMyAwczEyLjUtMzIuOCAwLTQ1LjNMNzcuMyAyNTZsODkuNC04OS40YzEyLjUtMTIuNSAxMi41LTMyLjggMC00NS4zeiIgLz48L3N2Zz4=)
+Show the loading steps
 
 ``` r
 
@@ -112,20 +116,21 @@ unzip(OSTA.data_load(id), exdir = td)
 fpath <- file.path(td, "segmented_outputs")
 spe <- TENxVisiumHD(
   segmented_outputs = fpath,
-  format = "h5",
+  format = "h5", 
+  loadImage = FALSE,
   images = "hires") |>
   import()
 
 # Assign unique symbols to rownames
 rownames(spe) <- make.unique(rowData(spe)$Symbol)
 
-# Optionally, keep the counts in memory for faster processing
-counts(spe) <- as(counts(spe), "dgCMatrix")
-
-# Optionally, load the physical scale of node coordinates
-# directly from Space Ranger, to set the physical unit below
+# Optionally, load detailed scale factors directly from
+# Space Ranger, to set the physical unit below
 fpath <- file.path(fpath, "spatial", "scalefactors_json.json")
 metadata(spe)$scalefactors <- jsonlite::fromJSON(fpath)
+
+# Optionally, keep the counts in memory for faster processing
+counts(spe) <- as(counts(spe), "dgCMatrix")
 ```
 
 ### Prepare cell geometries
@@ -167,15 +172,24 @@ keeps the Bioconductor data (assays,
 [`colData()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html))
 and adds the spatial graph used by *RGraphSpace*: each cell becomes a
 node, placed at its spatial coordinates, and the cell outlines and the
-tissue image become part of the graph.
+tissue image become part of the graph; few cells fall outside the image
+and will be treated later. A few cells fall outside the image (see the
+message); they are handled later.
 
 ``` r
 
 # Create a GraphSpaceExperiment from the SpatialExperiment
 gse <- GraphSpaceExperiment(spe)
+#> Creating 'GraphSpace' from 'SpatialExperiment'...
+#> Converting input data to an 'igraph' object...
+#> Validating the 'igraph' object...
+#> Creating a 'GraphSpace' object...
+#> Adding image as a 'SpatRaster' object on disk...
+#> ! 5 of 220703 cells fall outside the image.
+#> This message is displayed once every 8 hours.
 ```
 
-### Set the scale factor
+### Image and scale factor
 
 The `hires` image is imported with its scale factor. The node
 coordinates refer to the original full-resolution image, which is not
@@ -190,7 +204,7 @@ the data, it can be added at this point:
 # gs_scale_factor(gse) <- scaleFactors(spe, image_id = "hires")
 ```
 
-### Set the physical unit
+### Physical unit
 
 Optionally, set the physical unit, used to draw scale bars. Visium HD
 coordinates are provided in pixels of the full-resolution image ([Space
@@ -208,7 +222,7 @@ See [defining coordinate
 units](https://sysbiolab.github.io/RGraphSpace/articles/physical-scales.html#defining-coordinate-units)
 for the general rule.
 
-## Annotate and cluster cells
+### Cell annotation
 
 We first remove low-quality cells and log-normalize the counts. Each
 cell is then labelled with the most similar cell type of a matched
@@ -270,12 +284,24 @@ counts(sce_ref) <- as(counts(sce_ref), "dgCMatrix")
 # Log-normalize the reference
 size.factors <- centerSizeFactors(Matrix::colSums(counts(sce_ref)))
 logcounts(sce_ref) <- normalizeCounts(counts(sce_ref), size.factors)
+
+# Cell annotation is the reference
+table(sce_ref$Level1)
+#>               B cells           Endothelial            Fibroblast 
+#>                  6610                  1969                  7355 
+#> Intestinal Epithelial               Myeloid              Neuronal 
+#>                  5949                  6353                  1216 
+#>         Smooth Muscle               T cells                 Tumor 
+#>                 16428                  6662                 15026 
 ```
 
-Each cell of `gse` is labelled with the most similar reference cell
-type, at both levels: coarse cell types (`Level1`, including tumor
+Next, each cell of `gse` is labelled with the most similar reference
+cell type, at both levels: coarse cell types (`Level1`, including tumor
 cells) and more detailed subtypes (`Level2`). Cells without a confident
-match are labelled “Unassigned”.
+match are labelled “Unassigned” (for adjusting the annotation
+classifier, see
+[`?SingleR::SingleR`](https://rdrr.io/pkg/SingleR/man/SingleR.html) and
+[`?SingleR::trainSingleR`](https://rdrr.io/pkg/SingleR/man/trainSingleR.html)).
 
 ``` r
 
@@ -283,7 +309,7 @@ match are labelled “Unassigned”.
 pred_level1 <- SingleR::SingleR(test = gse, 
   ref = sce_ref, labels = sce_ref$Level1, 
   de.method = "wilcox", aggr.ref = TRUE,
-  aggr.args = list(ncenters = 20))
+  aggr.args = list(power = 0.3))
 pred_level1$pruned.labels[is.na(pred_level1$pruned.labels)] <- "Unassigned"
 gse$celltype <- factor(pred_level1$pruned.labels)
 
@@ -291,17 +317,9 @@ gse$celltype <- factor(pred_level1$pruned.labels)
 pred_level2 <- SingleR::SingleR(test = gse, 
   ref = sce_ref, labels = sce_ref$Level2, 
   de.method = "wilcox", aggr.ref = TRUE,
-  aggr.args = list(ncenters = 20))
+  aggr.args = list(power = 0.3))
 pred_level2$pruned.labels[is.na(pred_level2$pruned.labels)] <- "Unassigned"
 gse$celltype_detailed <- factor(pred_level2$pruned.labels)
-
-table(gse$celltype)
-#> B cells           Endothelial            Fibroblast Intestinal Epithelial 
-#>   14550                  9308                 36374                 16718 
-#> Myeloid              Neuronal         Smooth Muscle               T cells 
-#>   18802                   285                 10879                  5167 
-#> Tumor            Unassigned 
-#> 99017                   961 
 ```
 
 The clustering step is optional: none of the plots below use clusters,
@@ -341,7 +359,7 @@ umap_theme <- theme(legend.position = "bottom",
   legend.title.position = "top",
   legend.text = element_text(size = 7), 
   legend.title = element_text(size = 8),
-  legend.key.size = unit(0.3, "cm"), 
+  legend.key.size = ggplot2::unit(0.3, "cm"), 
   aspect.ratio = 1)
 
 p1 <- ggplot(df, aes(UMAP1, UMAP2, colour = Clusters)) +
@@ -382,7 +400,7 @@ gse
 #> reducedDimNames(2): PCA UMAP
 #> mainExpName: NULL
 #> altExpNames(0):
-#> + graph: 212061 nodes, 0 edges
+#> + graph: 212061 nodes, 0 edges, undirected
 #> + node attributes(4): x y nodeLabel nodeSize
 #> + geometries(1): cellseg
 #> + feature source: counts
@@ -401,8 +419,12 @@ step.
 
 ``` r
 
-# Remove out-of-bounds nodes
-gse <- gs_subset_nodes(gse, y >= 1)
+# Cells outside the image
+sum(!gs_in_image(gse))
+#> 5
+
+# Keep only the cells within the image
+gse <- gse[, gs_in_image(gse)]
 
 # Normalize node coordinates to the image space, cropping 
 # the image tightly around the nodes (no margin)
@@ -568,23 +590,35 @@ p
 ## Save the region of interest
 
 The selected GraphSpaceExperiment, `gse_roi1`, holds the cells of the
-ROI with their assays, outlines, image and coordinates aligned. It is
-saved for downstream analysis, continued in [downstream analysis of a
-spatial region of
-interest](https://sysbiolab.github.io/RGraphSpace/articles/spatial-roi-analysis.md).
+ROI with their assays, outlines, image and coordinates aligned. Before
+saving,
+[`gs_consolidate()`](https://sysbiolab.github.io/RGraphSpace/reference/gs_consolidate.md)
+makes it independent of files on disk: it keeps in memory the part of
+the image the ROI needs, reads any assays held on disk into memory, and
+consolidates all transformations, with the same view. It is then saved
+with
+[`saveGraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/saveGraphSpace.md)
+for downstream analysis and loaded with
+[`readGraphSpace()`](https://sysbiolab.github.io/RGraphSpace/reference/saveGraphSpace.md).
 
 ``` r
 
-# Assays as in-memory matrices, so the saved file is self-contained
-counts(gse_roi1) <- as(counts(gse_roi1), "dgCMatrix")
-logcounts(gse_roi1) <- as(logcounts(gse_roi1), "dgCMatrix")
+gs_on_disk(gse_roi1)
+#>   image   assays   reducedDims 
+#>    TRUE    FALSE         FALSE 
 
-# If the image is a 'SpatRaster', store it as a raster
-# gs_image(gse_roi1) <- as.raster(terra::as.array(gs_image(gse_roi1)), max = 255)
+# Make the region of interest independent of files on disk
+gse_roi1 <- gs_consolidate(gse_roi1)
 
 # Save the region of interest
-save(gse_roi1, file = "gs_spatial_roi1.RData")
+saveGraphSpace(gse_roi1, file = "gse_roi1.rds")
+
+# Read it back, e.g. in another session
+gse_roi1 <- readGraphSpace("gse_roi1.rds")
 ```
+
+Continued in [*downstream analysis of a spatial region of
+interest*](https://sysbiolab.github.io/RGraphSpace/articles/spatial-roi-analysis.md).
 
 ## Coercing *SpatialExperiment* objects
 
@@ -666,17 +700,18 @@ gs_coords_unit(gs) <- c(um = metadata(spe)$scalefactors$microns_per_pixel)
     #> [13] Seqinfo_1.4.0               IRanges_2.48.0             
     #> [15] S4Vectors_0.52.1            BiocGenerics_0.60.1        
     #> [17] generics_0.1.4              MatrixGenerics_1.26.0      
-    #> [19] matrixStats_1.5.0           RGraphSpaceExperiment_0.1.3
-    #> [21] RGraphSpace_1.5.9           ggplot2_4.0.5              
+    #> [19] matrixStats_1.5.0           RGraphSpaceExperiment_0.1.4
+    #> [21] terra_1.9-60                RGraphSpace_1.5.9.9000     
+    #> [23] ggplot2_4.0.5              
     #> 
     #> loaded via a namespace (and not attached):
     #>  [1] DBI_1.4.0            httr2_1.3.0          rlang_1.3.0         
     #>  [4] magrittr_2.0.5       otel_0.3.0           e1071_1.7-17        
-    #>  [7] compiler_4.6.2       RSQLite_3.54.1       systemfonts_1.3.5   
-    #> [10] vctrs_0.7.3          httpcode_0.3.0       pkgconfig_2.0.3     
+    #>  [7] compiler_4.6.2       RSQLite_3.54.1       systemfonts_1.3.6   
+    #> [10] vctrs_0.7.4          httpcode_0.3.0       pkgconfig_2.0.3     
     #> [13] fastmap_1.2.0        dbplyr_2.6.0         magick_2.9.1        
     #> [16] XVector_0.54.0       fontawesome_0.5.3    rmarkdown_2.32      
-    #> [19] tzdb_0.5.0           ggbeeswarm_0.7.3     ragg_1.5.2          
+    #> [19] tzdb_0.5.0           ggbeeswarm_0.7.3     ragg_1.6.0          
     #> [22] purrr_1.2.2          bit_4.6.0            xfun_0.63           
     #> [25] beachmat_2.30.0      cachem_1.1.0         jsonlite_2.0.0      
     #> [28] blob_1.3.0           DelayedArray_0.40.0  parallel_4.6.2      
@@ -685,22 +720,23 @@ gs_coords_unit(gs) <- c(um = metadata(spe)$scalefactors$microns_per_pixel)
     #> [37] knitr_1.52           readr_2.2.0          BiocBaseUtils_1.16.0
     #> [40] Matrix_1.7-6         igraph_2.3.4         tidyselect_1.2.1    
     #> [43] rstudioapi_0.19.0    dichromat_2.0-1      abind_1.4-8         
-    #> [46] yaml_2.3.12          curl_8.2.0           lattice_0.23-1      
-    #> [49] tibble_3.3.1         withr_3.0.3          S7_1.0.1            
-    #> [52] evaluate_1.0.5       ggrastr_1.0.3        desc_1.4.3          
-    #> [55] units_1.0-1          proxy_0.4-29         BiocFileCache_3.4.0 
-    #> [58] pillar_1.11.1        filelock_1.0.3       KernSmooth_2.23-27  
-    #> [61] hms_1.1.4            scales_1.4.0         class_7.3-24        
-    #> [64] glue_1.8.1           tools_4.6.2          BiocIO_1.24.0       
-    #> [67] BiocNeighbors_2.8.0  fs_2.1.0             tidygraph_1.3.1     
-    #> [70] grid_4.6.2           tidyr_1.3.2          beeswarm_0.4.0      
-    #> [73] vipor_0.4.7          cli_3.6.6            textshaping_1.1.0   
-    #> [76] S4Arrays_1.14.0      dplyr_1.2.1          gtable_0.3.6        
-    #> [79] sass_0.5.0           digest_0.6.39        classInt_0.4-11     
-    #> [82] SparseArray_1.13.5   crul_1.6.0           osfr_0.2.9          
-    #> [85] rjson_0.2.23         htmlwidgets_1.6.4    farver_2.1.2        
-    #> [88] memoise_2.0.1        htmltools_0.5.9      pkgdown_2.2.1       
-    #> [91] lifecycle_1.0.5      httr_1.4.9           bit64_4.8.6
+    #> [46] yaml_2.3.12          codetools_0.2-20     curl_8.3.0          
+    #> [49] lattice_0.23-1       tibble_3.3.1         withr_3.0.3         
+    #> [52] S7_1.0.1             evaluate_1.0.5       ggrastr_1.0.3       
+    #> [55] desc_1.4.3           units_1.0-1          proxy_0.4-29        
+    #> [58] BiocFileCache_3.4.0  pillar_1.11.1        filelock_1.0.3      
+    #> [61] KernSmooth_2.23-27   hms_1.1.4            scales_1.4.0        
+    #> [64] class_7.3-24         glue_1.8.1           tools_4.6.2         
+    #> [67] BiocIO_1.24.0        BiocNeighbors_2.8.0  fs_2.1.0            
+    #> [70] tidygraph_1.3.1      grid_4.6.2           tidyr_1.3.2         
+    #> [73] beeswarm_0.4.0       vipor_0.4.7          cli_3.6.6           
+    #> [76] textshaping_1.1.0    S4Arrays_1.14.0      dplyr_1.2.1         
+    #> [79] gtable_0.3.6         sass_0.5.0           digest_0.6.39       
+    #> [82] classInt_0.4-11      SparseArray_1.14.0   crul_1.6.0          
+    #> [85] osfr_0.2.9           rjson_0.2.23         htmlwidgets_1.6.4   
+    #> [88] farver_2.1.2         memoise_2.0.1        htmltools_0.5.9     
+    #> [91] pkgdown_2.2.1        lifecycle_1.0.5      httr_1.4.9          
+    #> [94] bit64_4.8.6
 
 ## References
 
